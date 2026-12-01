@@ -60,7 +60,6 @@ import { cn } from "@/lib/utils";
 import { needsFirstRun, onboardingApi } from "@/lib/luna-onboarding";
 import { SidebarFooter } from "@/components/SidebarFooter";
 import { SidebarStatusStrip, gatewayLine } from "@/components/SidebarStatusStrip";
-import { useBelowBreakpoint } from "@nous-research/ui/hooks/use-below-breakpoint";
 import { useSidebarStatus } from "@/hooks/useSidebarStatus";
 import { PageHeaderProvider } from "@/contexts/PageHeaderProvider";
 import { ProfileProvider } from "@/contexts/ProfileProvider";
@@ -345,6 +344,8 @@ function buildRoutes(
 }
 
 const SIDEBAR_COLLAPSED_KEY = "hermes-sidebar-collapsed";
+// Match Tailwind's lg breakpoint, including the browser's default font size.
+const DESKTOP_NAV_QUERY = "(min-width: 64rem)";
 
 export default function App() {
   const { t } = useI18n();
@@ -372,7 +373,7 @@ export default function App() {
       return next;
     });
   }, []);
-  const isMobile = useBelowBreakpoint(1024);
+  const [isMobile, setIsMobile] = useState(() => !window.matchMedia(DESKTOP_NAV_QUERY).matches);
   const isDesktopCollapsed = collapsed && !isMobile;
   const tooltipWarmRef = useRef(0);
   const sidebarStatus = useSidebarStatus();
@@ -380,6 +381,7 @@ export default function App() {
   const normalizedPath = pathname.replace(/\/$/, "") || "/";
   const isChatRoute = normalizedPath === "/chat";
   const isSetupRoute = normalizedPath === "/onboarding";
+  const mobileDrawerOpen = isMobile && mobileOpen && !isSetupRoute;
   const embeddedChat = isDashboardEmbeddedChatEnabled();
   // Defer mounting the persistent chat host (and its xterm chunk) until the
   // user has actually opened /chat at least once. Sticky after that so the
@@ -467,7 +469,7 @@ export default function App() {
   const layoutVariant = theme.layoutVariant ?? "standard";
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!mobileDrawerOpen) return;
     const panel = sidebarRef.current;
     const menu = menuRef.current;
     const focusable = () => Array.from(panel?.querySelectorAll<HTMLElement>(
@@ -495,15 +497,17 @@ export default function App() {
       document.body.style.overflow = prevOverflow;
       menu?.focus();
     };
-  }, [mobileOpen]);
+  }, [mobileDrawerOpen]);
 
   useEffect(() => {
-    const mql = window.matchMedia("(min-width: 1024px)");
-    const onChange = (e: MediaQueryListEvent) => {
-      if (e.matches) setMobileOpen(false);
+    const mql = window.matchMedia(DESKTOP_NAV_QUERY);
+    const sync = () => {
+      setIsMobile(!mql.matches);
+      if (mql.matches) setMobileOpen(false);
     };
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
+    sync();
+    mql.addEventListener("change", sync);
+    return () => mql.removeEventListener("change", sync);
   }, []);
 
   return (
@@ -542,7 +546,7 @@ export default function App() {
           size="icon"
           onClick={() => setMobileOpen(true)}
           aria-label={t.app.openNavigation}
-          aria-expanded={mobileOpen}
+          aria-expanded={mobileDrawerOpen}
           aria-controls="app-sidebar"
           className="text-text-secondary hover:text-midground"
         >
@@ -553,7 +557,7 @@ export default function App() {
         <span className="luna-wordmark text-foreground">Luna</span>
       </header>
 
-      {mobileOpen && !isSetupRoute && (
+      {mobileDrawerOpen && (
         <Button
           ghost
           aria-label={t.app.closeNavigation}
@@ -578,7 +582,6 @@ export default function App() {
         <div className="flex min-h-0 min-w-0 flex-1">
           <aside
             ref={sidebarRef}
-            inert={isSetupRoute || (isMobile && !mobileOpen)}
             id="app-sidebar"
             aria-label={t.app.navigation}
             className={cn(
@@ -586,8 +589,8 @@ export default function App() {
               "border-r border-border/60",
               "bg-background-base",
               "transition-[transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]",
-              mobileOpen ? "translate-x-0" : "-translate-x-full",
-              "lg:sticky lg:top-0 lg:translate-x-0 lg:shrink-0 lg:overflow-hidden",
+              mobileDrawerOpen ? "visible translate-x-0" : "invisible -translate-x-full",
+              "lg:visible lg:sticky lg:top-0 lg:translate-x-0 lg:shrink-0 lg:overflow-hidden",
               "lg:transition-[width] lg:duration-300 lg:ease-[cubic-bezier(0.23,1,0.32,1)]",
               collapsed && "lg:w-[4.5rem]",
             )}

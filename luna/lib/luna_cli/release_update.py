@@ -105,7 +105,10 @@ def discover(current):
 
 def _uv(root):
     bundled = root / "runtime/uv" / ("uv.exe" if os.name == "nt" else "uv")
-    return str(bundled) if bundled.is_file() else shutil.which("uv")
+    if bundled.is_file():
+        return str(bundled)
+    source_tool = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "luna/bin/uv"
+    return str(source_tool) if source_tool.is_file() else shutil.which("uv")
 
 
 def can_install(root):

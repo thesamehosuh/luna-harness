@@ -1,3 +1,10 @@
+# Luna 0.1.0-alpha.13
+
+- Run Luna alongside Hermes. Luna uses its own data directory, gateway service names and a free local dashboard port. On Linux, the updater migrates a stopped Luna user service that still uses the old name.
+- Fix dashboard navigation when the browser's default font size made the visible sidebar ignore clicks.
+
+Stop your companion in Control Center before updating. Reopen Luna after the update, then start your companion when you're ready.
+
 # Luna 0.1.0-alpha.12
 
 Shared room sessions now have a local operator reset that targets their exact live route, retains previous history and refuses busy rooms or stale requests. Personal `/new` commands keep their existing scope. This maintenance tool uses the owning gateway's control socket; it is not a new group command or dashboard control.

@@ -9,5 +9,7 @@ bash "$ROOT/luna/deploy/install.sh" "$@"
 # Interactive installs open setup. CI/packaging captures stdout and stays non-interactive.
 OPEN_SETUP="${LUNA_OPEN_DASHBOARD:-auto}"
 if [[ "$OPEN_SETUP" == "1" || ( "$OPEN_SETUP" == "auto" && -t 1 ) ]]; then
-  exec env -u LUNA_HOME -u HERMES_HOME "$HOME/.local/bin/luna" dashboard
+  INSTALL_HOME="${1:-${LUNA_HOME:-$HOME/.luna}}"
+  [[ "$INSTALL_HOME" != '~/'* ]] || INSTALL_HOME="$HOME/${INSTALL_HOME:2}"
+  exec env -u LUNA_HOME -u HERMES_HOME "$INSTALL_HOME/bin/luna" dashboard
 fi

@@ -22,7 +22,8 @@ def rollback(home: Path) -> None:
     for unit in units:
         if not isinstance(unit, str) or "/" in unit or not unit.endswith((".service", ".timer")):
             raise ValueError("invalid unit manifest")
-        subprocess.run(["systemctl", "--user", "disable", "--now", unit], check=True)
+        if unit.startswith("luna-"):
+            subprocess.run(["systemctl", "--user", "disable", "--now", unit], check=True)
     print("Trial units stopped. All files retained; start the previous gateway when ready.")
 
 

@@ -2229,6 +2229,10 @@ def cmd_uninstall(args):
     ``--yes`` paths run from the desktop app's non-interactive cleanup scripts,
     so the TTY gate applies only when we actually need to prompt.
     """
+    from hermes_cli.product_runtime import enabled
+
+    if enabled():
+        raise SystemExit("Remove the Luna desktop app through your system's app manager.")
     # Machine-readable snapshot for the desktop uninstall UI; before any TTY gate.
     if getattr(args, "gui_summary", False):
         from hermes_cli.gui_uninstall import gui_install_summary

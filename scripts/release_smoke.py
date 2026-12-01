@@ -53,12 +53,18 @@ from acp_adapter import edit_approval
 from hermes_cli.update_contract import evaluate_update_admission
 assert evaluate_update_admission(home).code == "luna-release"
 units = Path(os.environ["XDG_CONFIG_HOME"]) / "systemd/user"
+from hermes_cli.gateway import get_service_name
+gateway_unit = units / f"{get_service_name()}.service"
+assert gateway_unit.name.startswith("luna-gateway") and gateway_unit.is_file()
 for path in units.glob("luna-*.service"):
     command = next(line.removeprefix("ExecStart=") for line in path.read_text().splitlines() if line.startswith("ExecStart="))
     arguments = shlex.split(command)
-    assert arguments[0] == str(home / "venv/bin/python"), command
-    assert Path(arguments[1]).is_relative_to(home), command
-assert len(list(units.glob("hermes-gateway*.service"))) == 1
+    assert Path(arguments[0]).parent.parent.resolve() == (home / "venv").resolve(), command
+    if path == gateway_unit:
+        assert arguments[1:] == ["-m", "luna_cli.main", "gateway", "run"], command
+    else:
+        assert Path(arguments[1]).is_relative_to(home), command
+assert (units / "hermes-gateway.service").read_text() == "[Service]\nExecStart=/opt/hermes/bin/hermes gateway run\n"
 print(json.dumps({"installed_imports": True, "dashboard_and_assets": True,
                   "authenticated_companion_api": True, "plugins": 4,
                   "source_removed": True, "upstream_update_blocked": True,
@@ -96,6 +102,9 @@ def smoke(artifact: Path, *, keep=False) -> dict:
         systemctl = fakebin / "systemctl"
         systemctl.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$LUNA_TEST_SYSTEMCTL_LOG"\n')
         systemctl.chmod(0o755)
+        upstream = user / ".config/systemd/user/hermes-gateway.service"
+        upstream.parent.mkdir(parents=True)
+        upstream.write_text("[Service]\nExecStart=/opt/hermes/bin/hermes gateway run\n")
         env.update(HOME=str(user), PYTHON=python, SKIP_SYSTEMD="0", BUILD_DASHBOARD="0",
                    XDG_CONFIG_HOME=str(user / ".config"), PATH=str(fakebin) + os.pathsep + env.get("PATH", ""),
                    LUNA_TEST_SYSTEMCTL_LOG=str(root / "systemctl.log"))

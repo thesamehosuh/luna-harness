@@ -365,6 +365,10 @@ def list_profile_names() -> List[str]:
 
 def check_alias_collision(name: str) -> Optional[str]:
     """Return a human-readable collision message, or None if the name is safe."""
+    from hermes_cli.product_runtime import enabled
+
+    if enabled():
+        return "Luna profiles are selected in the dashboard or with luna --profile."
     canon = normalize_profile_name(name)
     try:
         validate_alias_name(canon)
@@ -397,6 +401,10 @@ def _is_wrapper_dir_in_path() -> bool:
 def create_wrapper_script(name: str, target: Optional[str] = None) -> Optional[Path]:
     """Create ``~/.local/bin/<name>`` activating profile *target* (default: *name*), so a
     custom alias can point at a differently-named profile without a post-hoc rewrite."""
+    from hermes_cli.product_runtime import enabled
+
+    if enabled():
+        return None
     canon = normalize_profile_name(name)
     profile = normalize_profile_name(target) if target else canon
     validate_alias_name(canon)  # alias is a verbatim filename: no traversal
@@ -422,6 +430,10 @@ def create_wrapper_script(name: str, target: Optional[str] = None) -> Optional[P
 
 def remove_wrapper_script(name: str) -> bool:
     """Remove the wrapper script for a profile. Returns True if removed."""
+    from hermes_cli.product_runtime import enabled
+
+    if enabled():
+        return False
     canon = normalize_profile_name(name)
     # A traversal-shaped name could point unlink() outside the wrapper dir; refuse it.
     try:
@@ -480,6 +492,10 @@ def build_alias_map() -> dict[str, str]:
     Scans the wrapper dir ONCE, reading only a head slice of each candidate and skipping
     binaries. A custom alias (file name != profile) wins over the profile-named wrapper;
     deterministic via sorted iteration."""
+    from hermes_cli.product_runtime import enabled
+
+    if enabled():
+        return {}
     wrapper_dir = _get_wrapper_dir()
     result: dict[str, str] = {}
     if not wrapper_dir.is_dir():
@@ -1727,6 +1743,8 @@ def _inside_git_checkout(path: Path) -> bool:
 def _profile_export_directory() -> Path:
     """Choose an export directory that cannot become source-tree input."""
     import tempfile
+    from hermes_cli.product_runtime import default_home_name
+
     export_dir = _get_default_hermes_home() / "profile-exports"
     if not _inside_git_checkout(export_dir):
         return export_dir
@@ -1736,8 +1754,9 @@ def _profile_export_directory() -> Path:
     # repo). Per-uid temp name: a fixed /tmp/hermes-profile-exports is a predictable shared
     # path another local user could pre-create (or symlink) first.
     uid_suffix = f"-{os.getuid()}" if hasattr(os, "getuid") else ""
+    export_name = f"{default_home_name()}-profile-exports"
     candidates = (
-        Path.home() / ".hermes-profile-exports", Path(tempfile.gettempdir()) / f"hermes-profile-exports{uid_suffix}"
+        Path.home() / export_name, Path(tempfile.gettempdir()) / f"{export_name.lstrip('.')}{uid_suffix}"
     )
     for candidate in candidates:
         if not _inside_git_checkout(candidate):

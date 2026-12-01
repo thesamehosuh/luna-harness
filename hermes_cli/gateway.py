@@ -136,7 +136,7 @@ def _get_service_pids(all_profiles: bool = False) -> set:
 
     # --- systemd (Linux): user and system scopes ---
     if supports_systemd_services():
-        pattern = "hermes-gateway*" if all_profiles else get_service_name()
+        pattern = f"{_service_base()}*" if all_profiles else get_service_name()
         for scope_args in [["systemctl", "--user"], ["systemctl"]]:
             try:
                 # Belt-and-suspenders for the EXCLUDE use case (#74075): a bare ``launchctl list`` prefix
@@ -194,7 +194,7 @@ def _get_service_pids(all_profiles: bool = False) -> set:
                 if result.returncode == 0:
                     for line in result.stdout.strip().splitlines():
                         parts = line.split()
-                        if len(parts) >= 3 and parts[-1].startswith("ai.hermes.gateway"):
+                        if len(parts) >= 3 and parts[-1].startswith(_launchd_base()):
                             try:
                                 pid = int(parts[0])
                                 if pid > 0:
@@ -204,6 +204,8 @@ def _get_service_pids(all_profiles: bool = False) -> set:
             except (FileNotFoundError, subprocess.TimeoutExpired):
                 pass
 
+    if _luna_service_product() and all_profiles:
+        return {pid for pid in pids if _luna_pid_belongs_to_install(pid)}
     return pids
 
 
@@ -563,6 +565,25 @@ def _iter_proc_cmdlines(exclude_pids: set[int]):
         yield pid, cmdline.replace("\x00", " ")
 
 
+def _luna_pid_belongs_to_install(pid: int, *, profile: str | None = None, exact: bool = False) -> bool:
+    from hermes_cli.dashboard_procs import _pid_environ
+    from hermes_cli.product_runtime import installation_home
+
+    env = _pid_environ(pid) or {}
+    raw_home = env.get("LUNA_HOME") or env.get("HERMES_HOME", "")
+    if not raw_home:
+        return False
+    try:
+        home = Path(raw_home).resolve()
+        root = installation_home(home)
+        if profile and profile != "default" and root == home:
+            home = (root / "profiles" / profile).resolve()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    current = get_hermes_home().resolve()
+    return home == current if exact else installation_home(home) == installation_home(current)
+
+
 def _scan_gateway_pids(
     exclude_pids: set[int], all_profiles: bool = False, include_restart_managers: bool = False
 ) -> list[int]:
@@ -582,6 +603,7 @@ def _scan_gateway_pids(
     current_profile_arg = _profile_arg(current_home)
     current_profile_name = current_profile_arg.split()[-1] if current_profile_arg else ""
     current_profile_name_lc = current_profile_name.lower()
+    is_luna = _luna_service_product()
 
     def _matches_current_profile(command: str) -> bool:
         command_lc = command.lower().replace("\\", "/")
@@ -604,8 +626,17 @@ def _scan_gateway_pids(
         matches_runtime = looks_like_gateway_command_line(command) or (
             include_restart_managers and looks_like_gateway_runtime_command_line(command)
         )
-        if matches_runtime and (all_profiles or _matches_current_profile(command)):
-            _append_unique_pid(pids, pid, exclude_pids)
+        if not matches_runtime:
+            return
+        if is_luna:
+            # A profile flag on a gateway-shaped command does not prove ownership.
+            if "luna_cli.main" not in command.split() or not _luna_pid_belongs_to_install(
+                pid, profile=profile_flag_value(command), exact=not all_profiles
+            ):
+                return
+        elif not all_profiles and not _matches_current_profile(command):
+            return
+        _append_unique_pid(pids, pid, exclude_pids)
 
     try:
         if is_windows():
@@ -1688,6 +1719,8 @@ def _reap_unsupervised_gateway_orphans(extra_exclude: set | None = None) -> bool
             from hermes_cli.gateway_windows import get_task_name  # profile-aware task name
             _task_name = get_task_name()
         except Exception:
+            if _luna_service_product():
+                return False
             _task_name = "Hermes_Gateway"
         if _windows_scheduled_task_supervises(_task_name):
             return False
@@ -2059,6 +2092,14 @@ SERVICE_DESCRIPTION = "Luna Gateway - Chat connections" if _luna_service_product
 _SYSTEM_UNIT_DIR = Path("/etc/systemd/system")
 
 
+def _service_base() -> str:
+    return "luna-gateway" if _luna_service_product() else _SERVICE_BASE
+
+
+def _launchd_base() -> str:
+    return "org.luna.companion.gateway" if _luna_service_product() else "ai.hermes.gateway"
+
+
 def _profile_name_from_home(home: Path, default: Path) -> str | None:
     """Profile name when ``home`` is ``<default>/profiles/<name>`` with a service-safe name, else None."""
     import re
@@ -2098,7 +2139,7 @@ def _bare_unit_pinned_home() -> Path | None:
     """
     if not is_linux() or os.geteuid() != 0:  # windows-footgun: ok — behind is_linux()
         return None
-    pinned = _hermes_home_pinned_by_unit(_SYSTEM_UNIT_DIR / f"{_SERVICE_BASE}.service")
+    pinned = _hermes_home_pinned_by_unit(_SYSTEM_UNIT_DIR / f"{_service_base()}.service")
     if not pinned:
         return None
     try:
@@ -2129,8 +2170,11 @@ def _profile_suffix() -> str:
     import hashlib
     from hermes_constants import get_default_hermes_root
     home = get_hermes_home().resolve()
-    if home in _native_service_homes() or home == _bare_unit_pinned_home():
+    native_homes = _native_service_homes()
+    if home in native_homes or home == _bare_unit_pinned_home():
         return ""
+    if _luna_service_product() and not any(home.parent == native / "profiles" for native in native_homes):
+        return hashlib.sha256(str(home).encode()).hexdigest()[:8]
     name = _profile_name_from_home(home, get_default_hermes_root().resolve())
     return name or hashlib.sha256(str(home).encode()).hexdigest()[:8]
 
@@ -2159,13 +2203,17 @@ def get_service_name() -> str:
     """Systemd service name: ``hermes-gateway`` for default HERMES_HOME, ``hermes-gateway-<profile>``
     or ``-<hash>`` otherwise."""
     suffix = _profile_suffix()
-    return f"{_SERVICE_BASE}-{suffix}" if suffix else _SERVICE_BASE
+    base = _service_base()
+    return f"{base}-{suffix}" if suffix else base
 
 
 def get_systemd_unit_path(system: bool = False) -> Path:
     name = get_service_name()
     if system:
         return _SYSTEM_UNIT_DIR / f"{name}.service"
+    if _luna_service_product():
+        config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+        return config / "systemd" / "user" / f"{name}.service"
     return Path.home() / ".config" / "systemd" / "user" / f"{name}.service"
 
 
@@ -2418,6 +2466,8 @@ def _find_legacy_hermes_units() -> list[tuple[str, Path, bool]]:
     a legacy unit and the current ``hermes-gateway.service`` are active, they fight over the same bot token
     — the PR #5646 signal-recovery change turns this into a 30-second SIGTERM flap loop.
     """
+    if _luna_service_product():
+        return []
     results: list[tuple[str, Path, bool]] = []
     for is_system, base in _legacy_unit_search_paths():
         for name in _LEGACY_SERVICE_NAMES:
@@ -2754,8 +2804,7 @@ def get_systemd_linger_status(username: str | None = None) -> tuple[bool | None,
 def get_launchd_plist_path() -> Path:
     """``~/Library/LaunchAgents/ai.hermes.gateway[-<profile>].plist`` under the real account home."""
     import pwd
-    suffix = _profile_suffix()
-    name = f"ai.hermes.gateway-{suffix}" if suffix else "ai.hermes.gateway"
+    name = get_launchd_label()
     # Real account home: profile mode may point HOME at a profile dir.
     home = Path(pwd.getpwuid(os.getuid()).pw_dir)  # windows-footgun: ok — POSIX launchd (macOS) helper, never invoked on Windows
     return home / "Library" / "LaunchAgents" / f"{name}.plist"
@@ -2767,13 +2816,24 @@ def launchd_gateway_labels_for_install() -> list[str]:
     restarts another install's fleet. Names that can't map to a suffix are skipped."""
     import re as _re
     from hermes_cli.profiles import list_profiles
+    if _luna_service_product():
+        from hermes_constants import reset_hermes_home_override, set_hermes_home_override
+
+        labels = []
+        for profile in list_profiles():
+            token = set_hermes_home_override(profile.path)
+            try:
+                labels.append(get_launchd_label())
+            finally:
+                reset_hermes_home_override(token)
+        return labels
     root_label: list[str] = []
     profile_labels: list[str] = []
     for profile in list_profiles():
         if profile.is_default:
-            root_label.append("ai.hermes.gateway")
+            root_label.append(_launchd_base())
         elif _re.match(r"^[a-z0-9][a-z0-9_-]{0,63}$", profile.name):
-            profile_labels.append(f"ai.hermes.gateway-{profile.name}")
+            profile_labels.append(f"{_launchd_base()}-{profile.name}")
     return root_label + sorted(profile_labels)
 
 
@@ -2803,7 +2863,7 @@ def legacy_launchd_labels_for_install(exclude=()) -> list[str]:
         return []
     excluded = set(exclude)
     labels: set[str] = set()
-    for plist_path in sorted(agents_dir.glob("ai.hermes.gateway*.plist")):
+    for plist_path in sorted(agents_dir.glob(f"{_launchd_base()}*.plist")):
         try:
             data = plistlib.loads(plist_path.read_bytes())
             label = data["Label"]
@@ -2811,7 +2871,7 @@ def legacy_launchd_labels_for_install(exclude=()) -> list[str]:
             rel = pinned.relative_to(root).parts
         except Exception:
             continue  # unreadable plist, no pinned home, or a home outside this root: not ours — fail closed
-        if not isinstance(label, str) or label in excluded or not label.startswith("ai.hermes.gateway"):
+        if not isinstance(label, str) or label in excluded or not label.startswith(_launchd_base()):
             continue
         if not rel or (len(rel) == 2 and rel[0] == "profiles"):
             labels.add(label)
@@ -2913,11 +2973,13 @@ def _remap_path_for_user(path: str, target_home_dir: str) -> str:
 def _hermes_home_for_target_user(target_home_dir: str) -> str:
     """Remap the current HERMES_HOME (root's, under sudo) to the target user's equivalent:
     ``/root/.hermes[/profiles/x]`` → ``/home/alice/.hermes[/profiles/x]``; custom paths kept as-is."""
+    from hermes_cli.product_runtime import default_home_name
+
     current_hermes_raw = os.environ.get("HERMES_HOME", "").strip()
     current_hermes = Path(current_hermes_raw).expanduser() if current_hermes_raw else get_hermes_home()
     # Keep paths lexical: resolving a non-existent path can bake a different HERMES_HOME into the unit.
-    current_default = Path.home() / ".hermes"
-    target_default = Path(target_home_dir) / ".hermes"
+    current_default = Path.home() / default_home_name()
+    target_default = Path(target_home_dir) / default_home_name()
     try:
         # Default ~/.hermes or a profile/subdir of it → preserve the relative structure under the target.
         return str(target_default / current_hermes.relative_to(current_default))
@@ -3020,7 +3082,7 @@ def _service_venv_dir() -> str:
 
 
 def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) -> str:
-    from hermes_cli.product_runtime import cli_module
+    from hermes_cli.product_runtime import cli_module, default_home_name
     python_path = get_python_path()
     working_dir = _stable_service_working_dir()
     venv_dir = _service_venv_dir()
@@ -3037,7 +3099,7 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
         username, group_name, home_dir, uid = _system_service_identity(run_as_user)
         hermes_home = _hermes_home_for_target_user(home_dir)
         # Profile arg relative to the TARGET user's ~/.hermes when hermes_home lives under it.
-        target_root = Path(home_dir) / ".hermes"
+        target_root = Path(home_dir) / default_home_name()
         try:
             Path(hermes_home).resolve().relative_to(target_root.resolve())
             profile_arg = _profile_arg(hermes_home, default_root=target_root)
@@ -3079,6 +3141,16 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
     path_entries.extend(_build_wsl_interop_paths(path_entries))
     path_entries.extend(["/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"])
     sane_path = ":".join(path_entries)
+    exec_python, stop_python = python_path, f"-{python_path}"
+    product_env = ""
+    if _luna_service_product():
+        # A release and its interpreter can live under a user-selected path with spaces.
+        def quote(value: str) -> str:
+            return '"' + value.replace("\\", "\\\\").replace('"', '\\"').replace("%", "%%") + '"'
+
+        exec_python, stop_python = quote(python_path), quote(stop_python)
+        working_dir = working_dir.replace("%", "%%")
+        product_env = f"Environment={quote(f'LUNA_HOME={hermes_home}')}\n"
     return f"""[Unit]
 Description={SERVICE_DESCRIPTION}
 After=network-online.target
@@ -3087,12 +3159,12 @@ Wants=network-online.target
 
 [Service]
 Type={systemd_type}
-{systemd_watchdog_directives}{identity_lines}ExecStart={python_path} -m {cli_module()}{f" {profile_arg}" if profile_arg else ""} gateway run
+{systemd_watchdog_directives}{identity_lines}ExecStart={exec_python} -m {cli_module()}{f" {profile_arg}" if profile_arg else ""} gateway run
 WorkingDirectory={working_dir}
 {env_lines}Environment="PATH={sane_path}"
 Environment="VIRTUAL_ENV={venv_dir}"
 Environment="HERMES_HOME={hermes_home}"
-Environment="HERMES_SUPERVISED_CHILD=1"
+{product_env}Environment="HERMES_SUPERVISED_CHILD=1"
 Restart=always
 RestartSec=5
 RestartForceExitStatus={GATEWAY_SERVICE_RESTART_EXIT_CODE}
@@ -3101,8 +3173,8 @@ RestartPreventExitStatus={GATEWAY_FATAL_CONFIG_EXIT_CODE}
 KillMode=mixed
 KillSignal=SIGTERM
 ExecReload=/bin/kill -USR1 $MAINPID
-ExecStop=-{python_path} -m gateway.systemd_stop_mark
-ExecStopPost=-{python_path} -m gateway.cgroup_cleanup
+ExecStop={stop_python} -m gateway.systemd_stop_mark
+ExecStopPost={stop_python} -m gateway.cgroup_cleanup
 TimeoutStopSec={restart_timeout}
 StandardOutput=journal
 StandardError=journal
@@ -3729,7 +3801,8 @@ def systemd_status(deep: bool = False, system: bool = False, full: bool = False)
 def get_launchd_label() -> str:
     """Return the launchd service label, scoped per profile."""
     suffix = _profile_suffix()
-    return f"ai.hermes.gateway-{suffix}" if suffix else "ai.hermes.gateway"
+    base = _launchd_base()
+    return f"{base}-{suffix}" if suffix else base
 
 
 # Cached launchd domain — probe once per process invocation.

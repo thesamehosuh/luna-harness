@@ -20,13 +20,17 @@ fi
 if [[ "${SKIP_VENV:-0}" != "1" ]] && ! command -v uv >/dev/null 2>&1; then
   if command -v curl >/dev/null 2>&1; then
     echo "==> installing uv (Python environment manager)"
+    UV_BIN_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/luna/bin"
     curl --proto '=https' --tlsv1.2 -LsSf https://astral.sh/uv/install.sh \
-      | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh
-    export PATH="$HOME/.local/bin:$PATH"
+      | env UV_INSTALL_DIR="$UV_BIN_DIR" UV_NO_MODIFY_PATH=1 sh
+    export PATH="$UV_BIN_DIR:$PATH"
   else
     echo "install: curl or uv is required" >&2; exit 1
   fi
 fi
+export UV_PYTHON_INSTALL_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/luna/python"
+export UV_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/luna/uv"
+export UV_NO_CONFIG=1
 PYTHON_BIN="${PYTHON:-}"
 if [[ -z "$PYTHON_BIN" ]]; then
   if command -v uv >/dev/null 2>&1 && [[ "${SKIP_VENV:-0}" != "1" ]]; then
@@ -40,6 +44,7 @@ if [[ -z "$PYTHON_BIN" ]]; then
   fi
 fi
 HERMES_HOME="$("$PYTHON_BIN" -c 'import os,sys; print(os.path.abspath(os.path.expanduser(sys.argv[1])))' "$HERMES_HOME")"
+HERMES_HOME="$("$PYTHON_BIN" -I -c 'import sys; sys.path.insert(0, sys.argv[1]); from hermes_cli.product_runtime import validate_luna_home; print(validate_luna_home(sys.argv[2]))' "$REPO_ROOT" "$HERMES_HOME")"
 export HERMES_HOME LUNA_HOME="$HERMES_HOME"
 
 # Refuse a live code swap. Stopping and restarting a gateway is the operator's action.
@@ -74,6 +79,7 @@ if [[ "${SKIP_VENV:-0}" != "1" ]]; then
   uv pip install --python "$RELEASE_ROOT/venv/bin/python" -e "$PRODUCT_ROOT/lib"
   "$PYTHON_BIN" "$RELEASE_ROOT/luna/deploy/node_runtime.py" "$RELEASE_ROOT"
   (cd / && "$RELEASE_ROOT/venv/bin/python" -I -c 'import luna_core, luna_cli, gateway, model_tools, hermes_cli.web_server')
+  "$RELEASE_ROOT/venv/bin/python" "$PRODUCT_ROOT/deploy/install_units.py" --migrate-only
 fi
 printf 'verified\n' > "$RELEASE_ROOT/.ready"
 "$PYTHON_BIN" "$REPO_ROOT/luna/deploy/releases.py" publish "$RELEASE_ROOT" "$HERMES_HOME"
@@ -117,7 +123,9 @@ fi
 cp "$PRODUCT_ROOT/bin/luna" "$HERMES_HOME/bin/luna"
 chmod 0755 "$HERMES_HOME/bin/luna"
 mkdir -p "$HOME/.local/bin"
-ln -sf "$HERMES_HOME/bin/luna" "$HOME/.local/bin/luna"
+if [[ ! -e "$HOME/.local/bin/luna" && ! -L "$HOME/.local/bin/luna" ]]; then
+  ln -s "$HERMES_HOME/bin/luna" "$HOME/.local/bin/luna"
+fi
 
 # Install service definitions only. Do not invoke the engine systemd_install helper: its
 # legacy-unit cleanup can stop an unrelated working Hermes deployment. Generate the same
@@ -128,5 +136,5 @@ if [[ "${SKIP_SYSTEMD:-0}" == "0" ]] && command -v systemctl >/dev/null 2>&1; th
 fi
 
 echo "==> Luna installed at $HERMES_HOME"
-echo "    Open setup: $HOME/.local/bin/luna dashboard"
+echo "    Open setup: $HERMES_HOME/bin/luna dashboard"
 echo "    Gateway services have not been started. Connect from the dashboard when ready."

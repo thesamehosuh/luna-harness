@@ -199,7 +199,9 @@ def _launch_elevated_gateway_command(command: str, extra_args: list[str] | None 
     All operator decisions are already collected in the parent shell before this point. See #54220, #56747.
     """
     _assert_windows()
-    args = ["-m", "hermes_cli.main", *_current_profile_cli_args(), "gateway", command, *(extra_args or [])]
+    from hermes_cli.product_runtime import cli_module
+
+    args = ["-m", cli_module(), *_current_profile_cli_args(), "gateway", command, *(extra_args or [])]
     params = subprocess.list2cmdline(args)
     cwd = str(Path(__file__).resolve().parent.parent)
     try:
@@ -244,9 +246,11 @@ def get_task_name() -> str:
     """Scheduled Task name, scoped per profile."""
     _assert_windows()
     from hermes_cli.gateway import _profile_suffix  # local: avoids circular init during boot
+    from hermes_cli.product_runtime import enabled
 
     suffix = _profile_suffix()
-    return f"{_TASK_NAME_DEFAULT}_{suffix}" if suffix else _TASK_NAME_DEFAULT
+    base = "Luna_Gateway" if enabled() else _TASK_NAME_DEFAULT
+    return f"{base}_{suffix}" if suffix else base
 
 
 def _sanitize_filename(value: str) -> str:
@@ -306,7 +310,9 @@ def _stable_gateway_working_dir(project_root: Path) -> str:
 
 def _gateway_run_argv(python_exe: str, profile_arg: str) -> list[str]:
     """``python -m hermes_cli.main [--profile X] gateway run`` — shared by every launcher renderer."""
-    argv = [python_exe, "-m", "hermes_cli.main"]
+    from hermes_cli.product_runtime import cli_module
+
+    argv = [python_exe, "-m", cli_module()]
     if profile_arg:
         argv.extend(profile_arg.split())
     argv.extend(["gateway", "run"])

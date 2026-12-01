@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 from hermes_cli.cli_output import line_input
+from hermes_cli.product_runtime import enabled as _luna_dashboard
 
 _PRE_BUILD_HINT = "  Pre-build first:  npm install --workspace web && npm run build -w web"
 
@@ -38,6 +39,10 @@ def _find_stale_dashboard_pids(*, exclude_pids: set[int] | None = None,
     # 'hermes dashboard --stop'``); killing it takes down the invoking terminal.
     ancestors = _caller_ancestor_pids()
     pids = [pid for pid in pids if not _is_caller_wrapper_shell(pid, ancestors)]
+    if scope_home is None and _luna_dashboard():
+        from hermes_constants import get_hermes_home
+
+        scope_home = str(get_hermes_home())
     return _pids_owned_by_hermes_home(pids, scope_home) if scope_home else pids
 
 
@@ -45,14 +50,15 @@ def _parse_dashboard_runtime(command: str) -> tuple[str, str, int] | None:
     """Best-effort parse of a dashboard/server cmdline into mode, host, and port."""
     mode = None
     for candidate in ("dashboard", "serve"):
-        patterns = (f"hermes {candidate}", f"hermes_cli.main {candidate}", f"hermes_cli/main.py {candidate}")
+        patterns = (f"hermes {candidate}", f"hermes_cli.main {candidate}",
+                    f"hermes_cli/main.py {candidate}", f"luna_cli.main {candidate}")
         if any(pattern in command for pattern in patterns):
             mode = candidate
             break
     if mode is None:
         return None
 
-    port = 9119
+    port = 0 if _luna_dashboard() else 9119
     host = "127.0.0.1"
 
     port_match = re.search(r"(?:^|\s)--port(?:=|\s+)(\d+)", command)
@@ -95,7 +101,7 @@ def _restart_managed_dashboard_service(reason: str, unit: str = _DASHBOARD_SYSTE
     deliberately stops the caller's ``os.kill`` fallback: systemd treats a direct
     SIGTERM as a clean stop, so ``Restart=on-failure`` won't bring it back.
     """
-    if sys.platform == "win32":
+    if sys.platform == "win32" or (_luna_dashboard() and unit == _DASHBOARD_SYSTEMD_UNIT):
         return False
 
     def _systemctl(*args: str, timeout: int = 10) -> subprocess.CompletedProcess:
@@ -504,17 +510,31 @@ def _report_dashboard_status() -> int:
     Ledger-registered serves (profiled launches the argv scan can't match) surface via the spawn-ledger
     augmentation in _scan_dashboard_processes. See #81564.
     """
-    from hermes_cli.dashboard_procs import _scan_dashboard_processes
+    from hermes_cli.dashboard_procs import _pids_owned_by_hermes_home, _scan_dashboard_processes
     from gateway.status import _pid_exists
+    running = _scan_dashboard_processes()
     live: list[tuple[int, str, str]] = []
-    for pid, command in _scan_dashboard_processes():
+    owned_pids = None
+    bound_servers = {}
+    if _luna_dashboard():
+        from hermes_cli.process_identity import ledger_entries
+        from hermes_constants import get_hermes_home
+
+        owned_pids = set(_pids_owned_by_hermes_home([pid for pid, _ in running], str(get_hermes_home())))
+        bound_servers = {row["pid"]: row for row in ledger_entries()
+                         if row.get("purpose") in {"dashboard", "serve"}}
+    for pid, command in running:
+        if owned_pids is not None and pid not in owned_pids:
+            continue
         runtime = _parse_dashboard_runtime(command)
         if runtime is None:
             continue
         mode, host, port = runtime
+        if not port and (bound := bound_servers.get(pid)):
+            host, port = bound.get("host") or host, bound.get("port") or 0
         if port <= 0 or not _pid_exists(pid) or not _dashboard_listening(host, port):
             continue
-        live.append((pid, command, mode))
+        live.append((pid, f"{command} [{host}:{port}]" if _luna_dashboard() else command, mode))
 
     if not live:
         print("No hermes dashboard or serve processes running.")
@@ -776,7 +796,9 @@ def _route_named_profile_dashboard(
         return
 
     url = f"http://{args.host or '127.0.0.1'}:{args.port}/?profile={_launch_profile}"
-    if _dashboard_listening(args.host, args.port):
+    from hermes_cli.product_runtime import cli_module, enabled
+
+    if not enabled() and _dashboard_listening(args.host, args.port):
         print(f"Machine dashboard already running on port {args.port}.")
         print(f"  Managing profile '{_launch_profile}': {url}")
         if not args.no_open:
@@ -790,7 +812,7 @@ def _route_named_profile_dashboard(
         f"preselected). Use --isolated for a dedicated per-profile server."
     )
     reexec_argv = [
-        sys.executable, "-m", "hermes_cli.main",
+        sys.executable, "-m", cli_module(),
         "-p", "default",
         # Preserve the lean serve path so a named-profile `serve` doesn't
         # silently rebuild the UI as `dashboard`.
@@ -818,6 +840,8 @@ def _route_named_profile_dashboard(
     try:
         from hermes_constants import get_default_hermes_root
         env["HERMES_HOME"] = str(get_default_hermes_root())
+        if enabled():
+            env["LUNA_HOME"] = env["HERMES_HOME"]
     except Exception:
         env.pop("HERMES_HOME", None)  # prior behaviour rather than blocking the reroute
     # On Windows os.execvpe() spawns via CreateProcess then exits, which under

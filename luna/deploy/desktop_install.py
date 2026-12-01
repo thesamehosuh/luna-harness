@@ -28,10 +28,12 @@ def atomic_json(path, value):
 
 
 def install(release, home, uv):
-    home = home.resolve()
-    home.mkdir(parents=True, exist_ok=True, mode=0o700)
     sys.path.insert(0, str(release.resolve()))
     from hermes_cli._file_lock import acquire
+    from hermes_cli.product_runtime import validate_luna_home
+
+    home = validate_luna_home(home)
+    home.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (home / ".release.lock").open("a+") as lock:
         acquire(lock)
         return _install(release, home, uv)
@@ -81,9 +83,8 @@ def _install(release, home, uv):
     # Fail closed for installed services until their executable handoff is verified.
     # This is independent of the disabled automatic pause/resume workflow.
     from update_gateways import _check_owner
-    check_python = old_python if (old / ".ready").is_file() else python
     for profile in [home, *sorted(p for p in (home / "profiles").glob("*") if p.is_dir())]:
-        _check_owner(check_python, profile)
+        _check_owner(python, profile)
     # Automatic pause/resume is deliberately disabled until its lifecycle can be verified.
     with nullcontext():
         print("LUNA_STAGE personal-home", flush=True)
@@ -102,6 +103,7 @@ def _install(release, home, uv):
             if (old / ".ready").is_file():
                 from releases import _snapshot_state
                 _snapshot_state(home)
+            run(python, release / "luna/deploy/install_units.py", "--migrate-only")
             (release / ".ready").write_text("verified\n", encoding="utf-8")
             if prior_record and (old / ".ready").is_file():
                 prior = prior_record

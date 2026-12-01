@@ -619,3 +619,21 @@ Validation is run after implementation and before installing, per the operator's
   reserves bounded space for names, background, query matches and room summary, preserving their
   headings/order. Explicit recall resolves the selected observed person and searches historical
   messages; a query with no selected person no longer silently returns only a fixed summary.
+
+### Hermes coexistence and dashboard navigation
+
+- `hermes_cli/product_runtime.py` rejects Hermes data roots at Luna entry points. The Tauri launcher
+  (`apps/bootstrap-installer/src-tauri/src/launcher.rs`) also checks the destination before staging
+  a release and clears inherited Hermes runtime overrides from its children.
+- `hermes_cli/gateway.py` and `hermes_cli/gateway_windows.py` give Luna distinct systemd, launchd,
+  and Windows task names. Luna process scans require installation ownership and skip Hermes's
+  legacy-unit cleanup. `gateway/status.py` retains the shared adapter lock and limits Luna's
+  replacement operation to its own installation. `hermes_cli/service_manager.py` keeps Luna out
+  of the vendored Hermes container supervisor's service slots.
+- `hermes_cli/subcommands/dashboard.py`, `hermes_cli/main_dashboard.py`, and
+  `hermes_cli/dashboard_procs.py` make the Luna CLI dashboard use an OS-assigned port and report
+  the address from its own process ledger. Profile launches cannot attach to a Hermes listener.
+- `hermes_cli/profiles.py` skips global shell aliases for Luna. `hermes_cli/main.py` refuses the
+  vendored Hermes uninstaller when running Luna.
+- `web/src/App.tsx` aligns the sidebar's media query with its CSS and hides the closed mobile
+  drawer with CSS visibility so the desktop sidebar stays clickable.

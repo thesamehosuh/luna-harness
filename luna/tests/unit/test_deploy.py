@@ -151,6 +151,9 @@ def test_reinstall_preserves_persona_settings_and_uses_internal_plugins(tmp_path
     runtime = tmp_path / "runtime with spaces"
     user = tmp_path / "user"
     user.mkdir()
+    hermes_bin = user / ".local/bin/hermes"
+    hermes_bin.parent.mkdir(parents=True)
+    hermes_bin.write_text("upstream executable")
     env = {key: value for key, value in os.environ.items() if not key.startswith(("LUNA_", "HERMES_"))}
     env.update(HOME=str(user), SKIP_VENV="1", BUILD_DASHBOARD="0", SKIP_SYSTEMD="1")
     # Actual packaged assets are exercised by the release smoke check; this test verifies
@@ -162,13 +165,18 @@ def test_reinstall_preserves_persona_settings_and_uses_internal_plugins(tmp_path
     web.write_text("<html>Luna</html>")
     command = ["bash", str(packaged / "install.sh"), str(runtime)]
     subprocess.run(command, env=env, cwd=tmp_path, check=True, capture_output=True)
+    luna_bin = user / ".local/bin/luna"
+    assert luna_bin.resolve() == runtime / "bin/luna"
+    luna_bin.unlink()
+    luna_bin.write_text("upstream profile alias")
     for name in ("SOUL.md", "config.yaml", "honcho.json", "skins/luna.yaml"):
         (runtime / name).write_text("user-owned " + name)
     subprocess.run(command, env=env, cwd=tmp_path, check=True, capture_output=True)
     for name in ("SOUL.md", "config.yaml", "honcho.json", "skins/luna.yaml"):
         assert (runtime / name).read_text() == "user-owned " + name
     assert (runtime / "plugins/luna-room").resolve() == (runtime / "luna/plugins/luna-room").resolve()
-    assert (user / ".local/bin/luna").resolve() == runtime / "bin/luna"
+    assert luna_bin.read_text() == "upstream profile alias"
+    assert hermes_bin.read_text() == "upstream executable"
     assert (runtime / "skills/creative/humanizer/SKILL.md").is_file()
     assert (runtime / "skills/luna/local-jev/SKILL.md").is_file()
     assert not (user / ".config/systemd").exists()
@@ -181,8 +189,97 @@ def test_rollback_targets_only_recorded_units(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(rollback.subprocess, "run", lambda command, **kwargs: calls.append(command))
     rollback.rollback(tmp_path)
-    assert calls == [["systemctl", "--user", "disable", "--now", unit] for unit in units]
+    assert calls == [["systemctl", "--user", "disable", "--now", units[1]]]
     assert (tmp_path / ".luna-units.json").exists()
+
+
+def test_migrate_stopped_luna_service_alongside_hermes(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    units = module("install_units")
+    home = tmp_path / ".luna"
+    legacy = tmp_path / "hermes-gateway-luna-old.service"
+    target = tmp_path / "luna-gateway.service"
+    upstream = tmp_path / "hermes-gateway.service"
+    upstream_body = 'Environment="HERMES_HOME=/some/hermes"\nExecStart=/bin/python -m hermes_cli.main gateway run\n'
+    upstream.write_text(upstream_body)
+    definition = f'Environment="HERMES_HOME={home}"\nExecStart=/bin/python -m luna_cli.main gateway run\n'
+    legacy.write_text(definition)
+    calls = []
+
+    def run(command, **_kwargs):
+        calls.append(command[2:])
+        return SimpleNamespace(stdout=(f"FragmentPath={legacy}\nActiveState=inactive\nUnitFileState=enabled\n"
+                                       f'ExecStart=/bin/python -m luna_cli.main gateway run\nEnvironment="HERMES_HOME={home}"\n'))
+
+    monkeypatch.setattr(units.subprocess, "run", run)
+    assert units.migrate_legacy_user_gateway(home, target)
+    assert target.read_text() == definition
+    assert upstream.read_text() == upstream_body
+    assert not legacy.exists()
+    assert [args for args in calls if args[0] != "show"] == [
+        ["disable", legacy.name], ["daemon-reload"], ["enable", target.name],
+    ]
+    calls.clear()
+    assert not units.migrate_legacy_user_gateway(home, target)
+    assert calls == []
+
+
+def test_running_luna_service_is_not_migrated(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    units = module("install_units")
+    legacy = tmp_path / "hermes-gateway.service"
+    target = tmp_path / "luna-gateway.service"
+    legacy.write_text(f'Environment="HERMES_HOME={tmp_path}"\nExecStart=/bin/python -m luna_cli.main gateway run\n')
+
+    def run(command, **_kwargs):
+        assert command[2] == "show"
+        return SimpleNamespace(stdout=f"FragmentPath={legacy}\nActiveState=active\nUnitFileState=enabled\n")
+
+    monkeypatch.setattr(units.subprocess, "run", run)
+    with pytest.raises(ValueError, match="Stop the legacy Luna gateway"):
+        units.migrate_legacy_user_gateway(tmp_path, target)
+    assert legacy.exists() and not target.exists()
+
+
+def test_legacy_launchd_detection_only_claims_luna(tmp_path):
+    import plistlib
+
+    units = module("install_units")
+    home = tmp_path / ".luna"
+    path = tmp_path / "ai.hermes.gateway.plist"
+    plist = {
+        "Label": path.stem,
+        "EnvironmentVariables": {"HERMES_HOME": str(tmp_path / ".hermes")},
+        "ProgramArguments": ["/bin/python", "-m", "hermes_cli.main", "gateway", "run"],
+    }
+    path.write_bytes(plistlib.dumps(plist))
+    assert not units.has_legacy_launchd_gateway(home, tmp_path)
+    plist["EnvironmentVariables"]["HERMES_HOME"] = str(home)
+    plist["ProgramArguments"][2] = "luna_cli.main"
+    path.write_bytes(plistlib.dumps(plist))
+    assert units.has_legacy_launchd_gateway(home, tmp_path)
+
+
+def test_legacy_windows_task_detection_checks_its_launcher(tmp_path, monkeypatch):
+    from hermes_cli import gateway_windows
+    import hermes_constants
+
+    units = module("install_units")
+    home = tmp_path / "Luna"
+    monkeypatch.setattr(hermes_constants, "_get_platform_default_hermes_home", lambda: home)
+    monkeypatch.setattr(gateway_windows, "_startup_dir", lambda: tmp_path / "Startup")
+
+    def task_xml(launcher):
+        return f'<Task><Actions><Exec><Arguments>"{launcher}"</Arguments></Exec></Actions></Task>'
+
+    foreign = tmp_path / "hermes/gateway-service/Hermes_Gateway.vbs"
+    monkeypatch.setattr(gateway_windows, "_query_scheduled_task_xml", lambda _: task_xml(foreign))
+    assert not units.has_legacy_windows_gateway(home)
+    owned = home / "gateway-service/Hermes_Gateway.vbs"
+    monkeypatch.setattr(gateway_windows, "_query_scheduled_task_xml", lambda _: task_xml(owned))
+    assert units.has_legacy_windows_gateway(home)
 
 
 def test_luna_update_cannot_replace_product_with_engine(tmp_path):

@@ -11,11 +11,15 @@ from __future__ import annotations
 import argparse
 from typing import Callable
 
+from hermes_cli.product_runtime import enabled
+
 
 def _add_server_runtime_args(parser) -> None:
     """Runtime flags shared by ``dashboard`` and ``serve`` (same ``web_server.start_server``)."""
+    default_port = 0 if enabled() else 9119
+    port_help = "Port (automatically assigned by default)" if default_port == 0 else "Port (default 9119, 0 for auto-assign by OS)"
     parser.add_argument(
-        "--port", type=int, default=9119, help="Port (default 9119, 0 for auto-assign by OS)")
+        "--port", type=int, default=default_port, help=port_help)
     parser.add_argument("--host", default="127.0.0.1", help="Host (default 127.0.0.1)")
     parser.add_argument(
         "--insecure", action="store_true",

@@ -22,6 +22,22 @@ def installation_home(home):
     return home.parent.parent if home.parent.name == "profiles" else home
 
 
+def validate_luna_home(home):
+    """Reject Hermes data roots, including aliases and nested profile paths."""
+    requested = Path(home).expanduser()
+    home = requested.resolve()
+    native_hermes = Path.home() / ".hermes"
+    if os.name == "nt":
+        native_hermes = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData/Local") / "hermes"
+    upstream_root = native_hermes.resolve()
+    for path in (requested, *requested.parents, home, *home.parents):
+        if (path == upstream_root or path.name.casefold() == ".hermes"
+                or (path / "hermes-agent" / "hermes_cli").is_dir()
+                or (path / ".hermes-bootstrap-complete").is_file()):
+            raise ValueError(f"Luna needs a separate data directory from Hermes: {home}")
+    return home
+
+
 def code_root(home):
     install = installation_home(home).resolve()
     marker = install / "current-release.json"

@@ -24,7 +24,7 @@ PRODUCT_DESCRIPTION = "Luna - a member of the group"
 
 
 def luna_home() -> str:
-    """Resolve the Luna home: ``$LUNA_HOME`` → ``$HERMES_HOME`` → ``~/.luna``."""
+    """Resolve the product override, installed state binding, or Luna default."""
     installed = Path(sys.prefix).parent
     marker = installed / ".luna-state-home"
     if marker.is_file():
@@ -32,7 +32,16 @@ def luna_home() -> str:
     else:
         from hermes_constants import _get_platform_default_hermes_home
         default = str(installed) if (installed / ".luna-assemble-manifest.json").is_file() else str(_get_platform_default_hermes_home())
-    raw = os.getenv("LUNA_HOME") or os.getenv("HERMES_HOME") or default
+    raw = os.getenv("LUNA_HOME") or default
+    # Legacy services carried only the engine variable. Honor it for profiles
+    # belonging to this runtime, never as a user-level product override.
+    inherited = os.getenv("HERMES_HOME")
+    if not os.getenv("LUNA_HOME") and inherited and marker.is_file():
+        from hermes_cli.product_runtime import installation_home
+
+        candidate = Path(os.path.expandvars(inherited)).expanduser().resolve()
+        if installation_home(candidate) == Path(default).resolve():
+            raw = inherited
     return os.path.expanduser(os.path.expandvars(raw))
 
 
@@ -71,7 +80,13 @@ def _handoff_selected_runtime():
 
 
 def main() -> int:
-    os.environ["HERMES_HOME"] = luna_home()
+    from hermes_cli.product_runtime import validate_luna_home
+
+    try:
+        os.environ["HERMES_HOME"] = str(validate_luna_home(luna_home()))
+    except ValueError as exc:
+        print(f"luna: {exc}", file=sys.stderr)
+        return 2
     # The entry alias must not override a named profile selected later by the engine.
     os.environ.pop("LUNA_HOME", None)
     _handoff_selected_runtime()

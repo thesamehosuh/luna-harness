@@ -12,13 +12,14 @@ import threading
 
 def main():
     from luna_cli.main import luna_home
-    os.environ["HERMES_HOME"] = luna_home()
+    from hermes_cli.product_runtime import seed_home, validate_luna_home
+
+    os.environ["HERMES_HOME"] = str(validate_luna_home(luna_home()))
     os.environ.pop("LUNA_HOME", None)
     root = Path(__file__).resolve().parents[3]
     os.environ["HERMES_WEB_DIST"] = str(root / "hermes_cli/web_dist")
     if not os.environ.get("LUNA_DESKTOP_NONCE") or not os.environ.get("HERMES_DASHBOARD_SESSION_TOKEN"):
         raise RuntimeError("The desktop backend must be started by its launcher")
-    from hermes_cli.product_runtime import seed_home
     seed_home(Path(os.environ["HERMES_HOME"]))
     # Finish the engine's import/bootstrap chain before any restore thread can
     # import its legacy `utils` alias concurrently.

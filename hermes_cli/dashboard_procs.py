@@ -15,7 +15,7 @@ from pathlib import Path
 _DASHBOARD_PATTERNS = tuple(
     f"{launcher} {cmd}"
     for cmd in ("dashboard", "serve")
-    for launcher in ("hermes", "hermes_cli.main", "hermes_cli/main.py"))
+    for launcher in ("hermes", "hermes_cli.main", "hermes_cli/main.py", "luna_cli.main"))
 _PS_RUN_KWARGS = dict(capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
@@ -141,7 +141,8 @@ def _hermes_home_for_pid(pid: int) -> str | None:
     from hermes_cli.main_dashboard import _dashboard_cmdline_for_pid
     from hermes_cli.profiles import get_active_profile, normalize_profile_name, profile_root_for_env_home
     argv = _dashboard_cmdline_for_pid(pid) or []
-    env_home = env.get("HERMES_HOME", "").strip()
+    is_luna = "luna_cli.main" in argv or "luna_cli.desktop" in argv
+    env_home = ((env.get("LUNA_HOME") if is_luna else None) or env.get("HERMES_HOME", "")).strip()
     profile = _profile_flag_value(argv)
     if profile is None and env_home and (
         Path(env_home).parent.name == "profiles" or env.get("HERMES_UPDATE_POST_SWAP") == "1"
@@ -150,9 +151,9 @@ def _hermes_home_for_pid(pid: int) -> str | None:
     if sys.platform == "win32":
         local_appdata = env.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else Path(env.get("USERPROFILE") or Path.home()) / "AppData" / "Local"
-        default_home = base / "hermes"
+        default_home = base / ("Luna" if is_luna else "hermes")
     else:
-        default_home = Path(env.get("HOME") or Path.home()) / ".hermes"
+        default_home = Path(env.get("HOME") or Path.home()) / (".luna" if is_luna else ".hermes")
     root = profile_root_for_env_home(env_home, default_home)
     fixed_identity = any(env.get(k) for k in ("HERMES_SUPERVISED_CHILD", "HERMES_S6_SUPERVISED_CHILD",
                                                "HERMES_GATEWAY_EXTERNAL_SUPERVISOR")) or "--ssh-session-token-file" in argv

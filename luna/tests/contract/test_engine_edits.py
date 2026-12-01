@@ -21,6 +21,13 @@ VENDOR_DOC = REPO_ROOT / "luna" / "docs" / "engine-vendor.md"
 EDITED_ENGINE_FILES = (
     "hermes_constants.py",
     "hermes_cli/product_runtime.py",
+    "hermes_cli/gateway_windows.py",
+    "hermes_cli/service_manager.py",
+    "hermes_cli/subcommands/dashboard.py",
+    "hermes_cli/main_dashboard.py",
+    "hermes_cli/dashboard_procs.py",
+    "gateway/status.py",
+    "web/src/App.tsx",
     "hermes_cli/config_home.py",
     "hermes_cli/profiles.py",
     "hermes_cli/plugins_discovery.py",

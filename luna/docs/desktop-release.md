@@ -61,9 +61,12 @@ explicitly afterwards. Automatic pause/resume is not enabled. Source checkouts a
 managed containers keep their own installation workflow; the vendored engine updater cannot
 replace Luna.
 
-For now, the installer conservatively blocks updates when it detects an installed companion
-service, even if stopped. Some service commands can hand off to the selected runtime; that path
-has not yet been verified broadly enough for the installer to distinguish safe configurations.
+Luna uses its own gateway service names and an automatically assigned local dashboard port. During
+the upgrade to alpha.13, the installer can rename a stopped Linux user service whose definition
+identifies it as Luna, preserving its login enablement. Other installed companion services still
+need operator attention before updating. If a legacy service on macOS or Windows blocks the update,
+remove it in Control Center, apply the update, then enable Luna's service again if you use it.
+Keep separate Telegram bot tokens for Hermes and Luna.
 
 - POSIX default: `~/.luna`; Windows default: `%LOCALAPPDATA%\Luna`.
 - A legacy/nonempty unowned home is preserved. The desktop chooses a separate clean sibling home

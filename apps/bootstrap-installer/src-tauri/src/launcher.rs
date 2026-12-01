@@ -43,14 +43,32 @@ fn home() -> Result<PathBuf> {
     if let Some(value) = explicit.or_else(|| std::env::var_os("LUNA_HOME")).filter(|s| !s.is_empty()) {
         let path = PathBuf::from(value);
         if !path.is_absolute() { bail!("LUNA_HOME must be an absolute path") }
-        return Ok(path);
+        return validate_home(path);
     }
     let base = if cfg!(windows) {
         dirs::data_local_dir().context("Cannot locate your local data directory")?.join("Luna")
     } else {
         dirs::home_dir().context("Cannot locate your home directory")?.join(".luna")
     };
-    Ok(clean_home(base))
+    validate_home(clean_home(base))
+}
+
+fn validate_home(path: PathBuf) -> Result<PathBuf> {
+    let upstream = if cfg!(windows) { dirs::data_local_dir().map(|base| base.join("hermes")) }
+        else { dirs::home_dir().map(|base| base.join(".hermes")) };
+    let upstream = upstream.map(|root| fs::canonicalize(&root).unwrap_or(root));
+    let resolved = path.ancestors().find_map(|ancestor| {
+        fs::canonicalize(ancestor).ok().map(|base| base.join(path.strip_prefix(ancestor).unwrap()))
+    });
+    if path.ancestors().chain(resolved.iter().flat_map(|path| path.ancestors())).any(|root| {
+            upstream.as_deref() == Some(root)
+                || root.file_name().is_some_and(|name| name.to_string_lossy().eq_ignore_ascii_case(".hermes"))
+                || root.join("hermes-agent/hermes_cli").is_dir()
+                || root.join(".hermes-bootstrap-complete").is_file()
+    }) {
+        bail!("Luna needs a separate data directory from Hermes")
+    }
+    Ok(path)
 }
 
 fn clean_home(base: PathBuf) -> PathBuf {
@@ -203,6 +221,11 @@ fn unpack(archive: &Path, target: &Path, uv_only: bool) -> Result<()> {
 
 fn command(program: &Path, home: &Path) -> Command {
     let mut cmd = Command::new(program);
+    for (name, _) in std::env::vars_os() {
+        if name.to_str().is_some_and(|name| name.to_ascii_uppercase().starts_with("HERMES_")) {
+            cmd.env_remove(name);
+        }
+    }
     cmd.env("HERMES_HOME", home).env("LUNA_HOME", home)
         .env("UV_PYTHON_INSTALL_DIR", home.join("runtime/python"))
         .env("UV_CACHE_DIR", home.join("cache/uv"))
@@ -636,6 +659,16 @@ mod tests {
         fs::write(base.join("SOUL.md"), "legacy character").unwrap();
         assert_eq!(clean_home(base.clone()), temp.0.join(".luna-desktop"));
         assert_eq!(fs::read_to_string(base.join("SOUL.md")).unwrap(), "legacy character");
+    }
+
+    #[test]
+    fn a_hermes_home_cannot_be_used_as_a_luna_destination() {
+        let temp = Scratch::new();
+        let upstream = temp.0.join("custom-hermes");
+        fs::create_dir_all(upstream.join("hermes-agent/hermes_cli")).unwrap();
+        assert!(validate_home(upstream.join("profiles/default")).is_err());
+        assert!(validate_home(temp.0.join(".hermes/profiles/default")).is_err());
+        assert!(validate_home(temp.0.join(".luna")).is_ok());
     }
     #[test]
     fn an_owned_interrupted_install_keeps_the_same_home_on_retry() {

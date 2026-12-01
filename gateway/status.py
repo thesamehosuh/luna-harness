@@ -1556,6 +1556,12 @@ def take_over_scoped_lock_holder(
     if owner is None:
         return None
     owner_pid, owner_start_time, target_home = owner
+    from hermes_cli.product_runtime import enabled, installation_home
+
+    # Keep the shared platform lock to prevent duplicate pollers, but Luna can
+    # only replace a gateway inside its own installation.
+    if enabled() and installation_home(target_home) != installation_home(_get_process_hermes_home().resolve()):
+        return None
     # Snapshot while the owner is alive; afterwards children are reparented.
     owner_children = _snapshot_gateway_children(owner_pid)
     if not write_takeover_marker(
