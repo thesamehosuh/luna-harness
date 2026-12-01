@@ -64,6 +64,15 @@ def main():
         os.environ.update(HERMES_HOME=str(home), LUNA_HOME=str(home), LUNA_MEMORY_API_KEY='synthetic-fixture-key', NO_PROXY='localhost,127.0.0.1', no_proxy='localhost,127.0.0.1')
         stack = home / 'honcho';shutil.copytree(ROOT / 'luna/honcho', stack)
         compose = yaml.safe_load((stack / 'docker-compose.yml').read_text())
+        # The fixture has one worker and must observe derivation inside the
+        # readiness window, even when the real stack would jitter idle polls.
+        deriver = compose['services']['deriver']
+        deriver['environment'] = {
+            **deriver['environment'],
+            'DERIVER_POLLING_STARTUP_JITTER_SECONDS': '0',
+            'DERIVER_POLLING_JITTER_RATIO': '0',
+            'DERIVER_POLLING_BACKOFF_ENABLED': 'false',
+        }
         compose['services']['models'] = {'image': 'python:3.11-slim', 'entrypoint': ['python', '/fixture.py', '--fixture-server'], 'volumes': [str(Path(__file__).resolve()) + ':/fixture.py:ro']}
         (stack / 'docker-compose.yml').write_text(yaml.safe_dump(compose, sort_keys=False))
         model_url = 'http://models:8001/v1' 
