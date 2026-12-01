@@ -64,7 +64,7 @@ def _start_luna_update():
         existing = _ACTION_PROCS.get("hermes-update")
         if existing is not None and existing.poll() is None:
             return {"ok": True, "pid": existing.pid, "name": "hermes-update", "already_running": True}
-        info = release_update.check(True)
+        info = release_update.check()
         if not info["can_apply"] or not info["update_available"]:
             return {"ok": False, "pid": None, "name": "hermes-update", "message": info["message"]}
         release_update.require_stopped(release_update.installation())

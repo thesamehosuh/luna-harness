@@ -162,7 +162,8 @@ alongside every existing lock audit. These development trees stay out of the run
 
 Luna release updates use `luna_cli.release_update` from the existing dashboard endpoints.
 `hermes_cli/web_routers/actions.py` delegates Luna discovery and installation to that overlay,
-serializes update launches and reports when the selected runtime needs reopening.
+serializes update launches, reuses recent release checks on apply, and reports when
+the selected runtime needs reopening.
 `hermes_cli/web_server_gateway.py` accepts an internal module override for its existing detached
 action runner; ordinary engine and gateway actions retain their command paths.
 `web/src/{App.tsx,pages/SystemPage.tsx,contexts/SystemActions.tsx,lib/api.ts}` show release versions,

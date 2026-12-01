@@ -2,7 +2,9 @@
 import io
 import json
 from pathlib import Path
+import ssl
 import tarfile
+from urllib.error import HTTPError, URLError
 
 import pytest
 
@@ -28,6 +30,49 @@ def test_stable_channel_does_not_silently_select_alpha(monkeypatch):
     releases = [published("0.2.0-alpha.1"), published("0.1.1", prerelease=False)]
     monkeypatch.setattr(update, "_request", lambda url, limit: releases if url == update.RELEASES_URL else descriptor("0.1.1"))
     assert update.discover("0.1.0")["version"] == "0.1.1"
+
+
+def rate_limit_error():
+    return HTTPError(update.RELEASES_URL, 403, "rate limited", {"x-ratelimit-remaining": "0"}, None)
+
+
+def test_rate_limited_preview_uses_public_feed(monkeypatch):
+    entries = [update.TAG_BASE + f"v0.1.0-alpha.{number}" for number in (9, 10, 11)]
+    entries.append("https://example.com/releases/tag/v9.0.0")
+    feed = '<feed xmlns="http://www.w3.org/2005/Atom">' + ''.join(
+        f'<entry><link rel="alternate" href="{href}" /></entry>' for href in entries
+    ) + '</feed>'
+    requests = []
+
+    def request(url, limit):
+        requests.append(url)
+        if url == update.RELEASES_URL:
+            raise rate_limit_error()
+        if "/v0.1.0-alpha.11/" in url:
+            raise HTTPError(url, 404, "no Luna descriptor", {}, None)
+        return descriptor()
+
+    def fetch(url, limit, accept):
+        assert url == update.RELEASE_FEED
+        return feed.encode()
+
+    monkeypatch.setattr(update, "_request", request)
+    monkeypatch.setattr(update, "_fetch", fetch)
+    assert update.discover("0.1.0-alpha.8")["version"] == "0.1.0-alpha.10"
+    assert requests == [update.RELEASES_URL, *(
+        update.DOWNLOAD_BASE + f"v0.1.0-alpha.{number}/luna-launcher-release.json" for number in (11, 10)
+    )]
+
+
+def test_rate_limited_stable_install_does_not_use_uncategorized_feed(monkeypatch):
+    def request(url, limit):
+        assert url == update.RELEASES_URL
+        raise rate_limit_error()
+
+    monkeypatch.setattr(update, "_request", request)
+    monkeypatch.setattr(update, "_fetch", lambda *a: pytest.fail("Stable install used the preview fallback"))
+    with pytest.raises(HTTPError, match="rate limited"):
+        update.discover("0.1.0")
 
 
 @pytest.mark.parametrize("bad", [
@@ -69,6 +114,60 @@ def test_release_outage_does_not_report_latest(home, monkeypatch):
     result = update.check()
     assert result["behind"] is None
     assert "Could not reach" in result["message"]
+
+
+def test_release_metadata_retries_a_transient_timeout(monkeypatch):
+    class Response(io.BytesIO):
+        def geturl(self):
+            return update.RELEASES_URL
+
+    timeouts = []
+
+    def open_url(request, *, timeout):
+        timeouts.append(timeout)
+        if len(timeouts) == 1:
+            raise URLError(TimeoutError("TLS handshake timed out"))
+        return Response(b'[]')
+
+    monkeypatch.setattr(update.urllib.request, "urlopen", open_url)
+    monkeypatch.setattr(update.time, "sleep", lambda seconds: None)
+    assert update._request(update.RELEASES_URL, 1024) == []
+    assert timeouts == [8, 12]
+
+
+def test_release_metadata_does_not_retry_invalid_tls_certificates(monkeypatch):
+    def open_url(*args, **kwargs):
+        raise URLError(ssl.SSLCertVerificationError("invalid certificate"))
+
+    monkeypatch.setattr(update.urllib.request, "urlopen", open_url)
+    monkeypatch.setattr(update.time, "sleep", lambda seconds: pytest.fail("Retried certificate failure"))
+    with pytest.raises(URLError):
+        update._request(update.RELEASES_URL, 1024)
+
+
+def test_install_reuses_a_valid_recent_check(home, monkeypatch):
+    release = descriptor()
+    monkeypatch.setattr(update, "discover", lambda current: release)
+    assert update.check(force=True)["update_available"]
+    monkeypatch.setattr(update, "discover", lambda current: pytest.fail("Repeated successful discovery"))
+    monkeypatch.setattr(update, "install", lambda desc, root: desc["version"])
+    monkeypatch.setattr(update, "installed_version", lambda root: "0.1.0-alpha.8")
+    monkeypatch.setenv("HERMES_HOME", str(home))
+    from hermes_constants import set_hermes_home_override, reset_hermes_home_override
+    token = set_hermes_home_override(home)
+    try:
+        assert update.main() == 0
+    finally:
+        reset_hermes_home_override(token)
+
+
+def test_malformed_cached_descriptor_triggers_fresh_discovery(home, monkeypatch):
+    broken = descriptor()
+    broken["runtime"]["url"] = "https://example.com/runtime.tar.gz"
+    monkeypatch.setattr(update, "discover", lambda current: broken)
+    update._checked_release(home, "0.1.0-alpha.8", force=True)
+    monkeypatch.setattr(update, "discover", lambda current: descriptor())
+    assert update._checked_release(home, "0.1.0-alpha.8") == descriptor()
 
 
 def archive(tmp_path, entries):

@@ -6,26 +6,34 @@ remain owned by the existing release installer.
 from __future__ import annotations
 
 import hashlib
+from http.client import IncompleteRead
 import json
+import logging
 import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
 import urllib.request
+from urllib.error import HTTPError, URLError
 import uuid
+from xml.etree import ElementTree
 
 from packaging.version import InvalidVersion, Version
 
 REPOSITORY = "thesamehosuh/luna-harness"
 RELEASES_URL = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=30"
+RELEASE_FEED = f"https://github.com/{REPOSITORY}/releases.atom"
+TAG_BASE = f"https://github.com/{REPOSITORY}/releases/tag/"
 DOWNLOAD_BASE = f"https://github.com/{REPOSITORY}/releases/download/"
 MAX_ARCHIVE = 500_000_000
 MAX_UNPACKED = 2_000_000_000
+_LOG = logging.getLogger(__name__)
 
 
 def installation():
@@ -46,15 +54,31 @@ def installed_version(root):
     return json.loads(manifest.read_text())["version"] if manifest.is_file() else running_version()
 
 
-def _request(url, limit):
-    request = urllib.request.Request(url, headers={"User-Agent": "Luna-Release-Updater", "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        if not response.geturl().startswith("https://"):
-            raise ValueError("Release downloads require HTTPS")
-        data = response.read(limit + 1)
+def _fetch(url, limit, accept):
+    request = urllib.request.Request(url, headers={"User-Agent": "Luna-Release-Updater", "Accept": accept})
+    for attempt, timeout in enumerate((8, 12)):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if not response.geturl().startswith("https://"):
+                    raise ValueError("Release downloads require HTTPS")
+                data = response.read(limit + 1)
+            break
+        except HTTPError as exc:
+            if attempt or exc.code not in (408, 500, 502, 503, 504):
+                raise
+            exc.close()
+        except (OSError, IncompleteRead) as exc:
+            reason = exc.reason if isinstance(exc, URLError) else exc
+            if attempt or isinstance(reason, ssl.SSLCertVerificationError):
+                raise
+        time.sleep(0.5)
     if len(data) > limit:
         raise ValueError("Release metadata exceeds its size limit")
-    return json.loads(data)
+    return data
+
+
+def _request(url, limit):
+    return json.loads(_fetch(url, limit, "application/json"))
 
 
 def _version(value):
@@ -68,7 +92,14 @@ def _version(value):
 
 def discover(current):
     """Use the release list: GitHub's /latest excludes Luna's alpha releases."""
-    releases = _request(RELEASES_URL, 2_000_000)
+    preview = _version(current).is_prerelease
+    try:
+        releases = _request(RELEASES_URL, 2_000_000)
+    except HTTPError as exc:
+        if not preview or not _rate_limited(exc):
+            raise
+        exc.close()
+        return _discover_from_feed()
     if not isinstance(releases, list):
         raise ValueError("Invalid response from Luna's release service")
     candidates = []
@@ -80,7 +111,7 @@ def discover(current):
             version = _version(tag.removeprefix("v"))
         except (ValueError, AttributeError):
             continue
-        if (release.get("prerelease") or version.is_prerelease) and not _version(current).is_prerelease:
+        if (release.get("prerelease") or version.is_prerelease) and not preview:
             continue
         expected = DOWNLOAD_BASE + tag + "/luna-launcher-release.json"
         if tag != "v" + tag.removeprefix("v") or not any(
@@ -92,7 +123,42 @@ def discover(current):
     if not candidates:
         raise ValueError("No compatible published Luna release was found")
     _, version, url = max(candidates)
-    descriptor = _request(url, 65536)
+    return _validate_descriptor(_request(url, 65536), version)
+
+
+def _rate_limited(exc):
+    return isinstance(exc, HTTPError) and (exc.code == 429 or (
+        exc.code == 403 and (exc.headers.get("x-ratelimit-remaining") == "0" or exc.headers.get("retry-after"))
+    ))
+
+
+def _discover_from_feed():
+    # GitHub's public Atom feed includes published prereleases, but does not
+    # distinguish them from stable releases. Only preview builds use it.
+    feed = ElementTree.fromstring(_fetch(RELEASE_FEED, 2_000_000, "application/atom+xml"))
+    candidates = set()
+    for link in feed.findall("{http://www.w3.org/2005/Atom}entry/{http://www.w3.org/2005/Atom}link"):
+        href = link.get("href", "")
+        if link.get("rel") != "alternate" or not href.startswith(TAG_BASE + "v"):
+            continue
+        version = href.removeprefix(TAG_BASE + "v")
+        try:
+            candidates.add((_version(version), version))
+        except ValueError:
+            continue
+    for _, version in sorted(candidates, reverse=True):
+        url = DOWNLOAD_BASE + f"v{version}/luna-launcher-release.json"
+        try:
+            return _validate_descriptor(_request(url, 65536), version)
+        except HTTPError as exc:
+            if exc.code != 404:
+                raise
+            exc.close()
+    raise ValueError("No compatible published Luna release was found")
+
+
+def _validate_descriptor(descriptor, version):
+    _version(version)
     expected_archive = DOWNLOAD_BASE + "v" + version + f"/luna-{version}.tar.gz"
     if not isinstance(descriptor, dict) or not isinstance(descriptor.get("runtime"), dict):
         raise ValueError("The published Luna release descriptor is invalid")
@@ -100,6 +166,25 @@ def discover(current):
     checksum = runtime.get("sha256", "")
     if descriptor.get("version") != version or runtime.get("url") != expected_archive or not isinstance(checksum, str) or not re.fullmatch("[a-fA-F0-9]{64}", checksum):
         raise ValueError("The published Luna release descriptor is invalid")
+    return descriptor
+
+
+def _checked_release(root, current, *, force=False):
+    cache = root / "cache/luna-release-check.json"
+    if not force:
+        try:
+            cached = json.loads(cache.read_text())
+            if cached["checked_at"] + 900 > time.time():
+                descriptor = cached["release"]
+                version = descriptor["version"]
+                if _version(current).is_prerelease or not _version(version).is_prerelease:
+                    return _validate_descriptor(descriptor, version)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    descriptor = discover(current)
+    from luna_core.settings import _replace
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    _replace(cache, json.dumps({"checked_at": time.time(), "release": descriptor}))
     return descriptor
 
 
@@ -123,18 +208,10 @@ def check(force=False):
     result = {"install_method": "luna-release", "current_version": current, "installed_version": installed,
               "behind": None, "update_available": False, "can_apply": can_install(root),
               "update_command": "Luna release update", "message": None, "restart_required": restart}
-    cache = root / "cache/luna-release-check.json"
     try:
-        cached = json.loads(cache.read_text()) if not force and cache.is_file() else {}
-        if cached.get("checked_at", 0) + 900 > time.time():
-            descriptor = cached["release"]
-        else:
-            descriptor = discover(current)
-            from luna_core.settings import _replace
-            cache.parent.mkdir(parents=True, exist_ok=True)
-            _replace(cache, json.dumps({"checked_at": time.time(), "release": descriptor}))
+        descriptor = _checked_release(root, current, force=force)
         latest = descriptor["version"]
-        result.update(latest_version=latest, release_url=DOWNLOAD_BASE.replace("/download/", "/tag/") + "v" + latest,
+        result.update(latest_version=latest, release_url=TAG_BASE + "v" + latest,
                       update_available=_version(latest) > _version(installed), behind=0)
         if result["update_available"]:
             result["behind"] = -1
@@ -145,8 +222,11 @@ def check(force=False):
             result["message"] = "You're on the latest published Luna version."
         if not result["can_apply"]:
             result["message"] = "This source checkout is not a managed Luna installation. Install the current Luna desktop app to receive dashboard updates."
-    except Exception:
+    except Exception as exc:
+        _LOG.warning("Luna release check failed (%s)", type(exc).__name__)
         result["message"] = f"Luna {installed} is installed. Quit and reopen Luna to use it." if restart else "Could not reach Luna's release service. Try Check for updates again."
+        if not restart and _rate_limited(exc):
+            result["message"] = "GitHub is rate limiting update checks. Try again later."
     return result
 
 
@@ -249,7 +329,7 @@ def main():
     begin_update_receipt()
     before = installed_version(root)
     try:
-        version = install(discover(running_version()), root)
+        version = install(_checked_release(root, running_version()), root)
         record_step("Luna runtime verified and selected", True, version)
         record_skip("gateway restart", "Owner starts companions after reopening Luna")
         finalize_update_receipt("success", stop_reason="Quit and reopen Luna to use the installed runtime")
@@ -261,6 +341,8 @@ def main():
             selected = before
         if selected != before:
             detail = f"Luna {selected} was installed, but the update did not finish cleanly. Reopen Luna and check Control Center."
+        elif isinstance(exc, (URLError, TimeoutError, ConnectionError, IncompleteRead)):
+            detail = "The connection to Luna's release service was interrupted. Try the update again."
         elif isinstance(exc, (ValueError, BlockingIOError)):
             detail = str(exc)
         else:

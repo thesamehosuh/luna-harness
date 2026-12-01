@@ -42,16 +42,25 @@ def test_check_uses_luna_published_release_service(route):
 
 
 def test_update_spawns_the_product_module_once(route, monkeypatch):
-    client, _, gateway = route
+    client, update, gateway = route
     calls = []
+    checks = []
+    original_check = update.check
+
+    def check(force=False):
+        checks.append(force)
+        return original_check(force)
+
     def spawn(command, name, **kwargs):
         calls.append((command, name, kwargs))
         proc = SimpleNamespace(pid=12345, poll=lambda: None)
         gateway._ACTION_PROCS[name] = proc
         return proc
+    monkeypatch.setattr(update, "check", check)
     monkeypatch.setattr(gateway, "_spawn_hermes_action", spawn)
     assert client.post("/api/hermes/update").json()["ok"] is True
     assert client.post("/api/hermes/update").json()["already_running"] is True
+    assert checks == [False]
     assert calls == [(["apply"], "hermes-update", {"module": "luna_cli.release_update"})]
 
 
