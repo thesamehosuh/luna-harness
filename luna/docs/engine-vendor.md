@@ -637,3 +637,10 @@ Validation is run after implementation and before installing, per the operator's
   vendored Hermes uninstaller when running Luna.
 - `web/src/App.tsx` aligns the sidebar's media query with its CSS and hides the closed mobile
   drawer with CSS visibility so the desktop sidebar stays clickable.
+
+### Alpha.13 dependency advisories
+
+`pyproject.toml` and `uv.lock` update the OpenTelemetry API, SDK, and OTLP exporter together and
+raise the Tornado floor. The workspace and website npm locks select patched cross-spawn versions.
+The workspace also updates glob and the two React Router consumers in `web/package.json` and
+`apps/desktop/package.json`.

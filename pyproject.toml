@@ -304,7 +304,7 @@ mistral = ["mistralai==3.5.0"]
 # OTLP/HTTP exporter for monitoring.gateway_health_export. Lazy-installed via
 # tools/lazy_deps.py on first use; never a core dependency and deliberately
 # NOT in [all].
-otlp = ["opentelemetry-sdk==1.45.1", "opentelemetry-exporter-otlp-proto-http==1.45.1"]
+otlp = ["opentelemetry-sdk==1.45.2", "opentelemetry-exporter-otlp-proto-http==1.45.2"]
 bedrock = ["boto3==1.42.89"]
 vertex = ["google-auth==2.55.1"]
 azure-identity = ["azure-identity==1.25.3"]
@@ -454,11 +454,11 @@ constraint-dependencies = [
   "mcp>=2.2.0",
   "multidict>=6.9.1",
   "oauthlib>=4.0.1",
-  "opentelemetry-api>=1.45.1",
+  "opentelemetry-api>=1.45.2",
   "pillow>=13.0.0",
   "pyjwt>=2.15.0",
   "setuptools>=84.1.0",
-  "tornado>=6.5.9",
+  "tornado>=6.6.1",
   "urllib3>=2.8.0",
 ]
 override-dependencies = [
