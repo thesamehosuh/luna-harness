@@ -643,4 +643,5 @@ Validation is run after implementation and before installing, per the operator's
 `pyproject.toml` and `uv.lock` update the OpenTelemetry API, SDK, and OTLP exporter together and
 raise the Tornado floor. The workspace and website npm locks select patched cross-spawn versions.
 The workspace also updates glob and the two React Router consumers in `web/package.json` and
-`apps/desktop/package.json`.
+`apps/desktop/package.json`. The launcher lock at `apps/bootstrap-installer/src-tauri/Cargo.lock`
+selects patched versions of cookie and url.

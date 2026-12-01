@@ -2,7 +2,7 @@
 
 - Run Luna alongside Hermes. Luna uses its own data directory, gateway service names and a free local dashboard port. On Linux, the updater migrates a stopped Luna user service that still uses the old name.
 - Fix dashboard navigation when the browser's default font size made the visible sidebar ignore clicks.
-- Update Python and JavaScript dependencies to address advisories flagged by the release audit.
+- Update Python, JavaScript, and launcher dependencies to address advisories flagged by the release audit.
 
 Stop your companion in Control Center before updating. Reopen Luna after the update, then start your companion when you're ready.
 
