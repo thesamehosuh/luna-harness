@@ -35,6 +35,22 @@ const { unstable_HistoryRouter: HistoryRouter, UNSAFE_createBrowserHistory: crea
 // can access React, components, etc. immediately.
 exposePluginSDK();
 
+// When the dashboard bundle is rebuilt or updated under an already-open tab,
+// lazy route imports can request a deleted asset hash. Reload once per path to
+// pick up the new manifest instead of breaking navigation.
+window.addEventListener("vite:preloadError", (event) => {
+  const key = `luna:preload-reload:${window.location.pathname}`;
+  try {
+    const previous = Number(sessionStorage.getItem(key) || "0");
+    if (Date.now() - previous < 10_000) return;
+    sessionStorage.setItem(key, String(Date.now()));
+  } catch {
+    // Ignore restricted storage; still avoid an uncaught preload error.
+  }
+  event.preventDefault();
+  window.location.reload();
+});
+
 // `v5Compat` matches what <BrowserRouter> passes internally, so the router still sees push/replace
 // notifications synchronously. The casts are one-way on purpose: react-router does not export its
 // `History` type, so the guard's structural interface is checked against it here rather than leaking

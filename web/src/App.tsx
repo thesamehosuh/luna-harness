@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { RouteErrorBoundary } from "@/components/RouteErrorBoundary";
 import { lunaReleaseUpdateDescription } from "@/lib/luna-update-copy";
 import {
   Routes,
@@ -790,19 +791,21 @@ export default function App() {
                 )}
               >
                 <ProfileKeyedRoutes>
-                  <Suspense fallback={<RouteFallback />}>
-                    <Routes>
-                      {routes.map(({ key, path, element }) => (
-                        <Route key={key} path={path} element={element} />
-                      ))}
-                      <Route
-                        path="*"
-                        element={
-                          <UnknownRouteFallback pluginsLoading={pluginsLoading} />
-                        }
-                      />
-                    </Routes>
-                  </Suspense>
+                  <RouteErrorBoundary resetKey={location.pathname}>
+                    <Suspense fallback={<RouteFallback />}>
+                      <Routes>
+                        {routes.map(({ key, path, element }) => (
+                          <Route key={key} path={path} element={element} />
+                        ))}
+                        <Route
+                          path="*"
+                          element={
+                            <UnknownRouteFallback pluginsLoading={pluginsLoading} />
+                          }
+                        />
+                      </Routes>
+                    </Suspense>
+                  </RouteErrorBoundary>
                 </ProfileKeyedRoutes>
 
                 {embeddedChat &&
@@ -820,15 +823,17 @@ export default function App() {
                       )}
                       aria-hidden={!isChatRoute}
                     >
-                      <Suspense
-                        fallback={
-                          isChatRoute ? (
-                            <RouteFallback label="Loading chat…" />
-                          ) : null
-                        }
-                      >
-                        <ChatPage isActive={isChatRoute} />
-                      </Suspense>
+                      <RouteErrorBoundary resetKey="/chat">
+                        <Suspense
+                          fallback={
+                            isChatRoute ? (
+                              <RouteFallback label="Loading chat…" />
+                            ) : null
+                          }
+                        >
+                          <ChatPage isActive={isChatRoute} />
+                        </Suspense>
+                      </RouteErrorBoundary>
                     </div>
                   ) : isChatRoute ? (
                     <RouteFallback label="Loading chat…" />
