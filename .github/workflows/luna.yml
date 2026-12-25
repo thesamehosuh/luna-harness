@@ -22,8 +22,7 @@ jobs:
           python-version: "3.11"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          # Matches luna-release.json chat_runtime.node (v22.23.4) and package.json engines.
-          node-version: 22
+          node-version: 26
           cache: npm
       - name: Install runtime and test dependencies
         run: |
