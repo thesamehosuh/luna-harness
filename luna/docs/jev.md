@@ -41,8 +41,8 @@ Content-Type: application/json
 - **Local self-hosted** (optional middle route): any System One-compatible endpoint on this
   machine — CLM (`:8700/v1`) or Laya/edgejev (`:8009/v1`). The user downloads and runs the model
   themselves; the harness only points `base_url` at it. Setup and measured limits:
-  skills `luna/local-jev` (operation) and `luna/jev-mechanics` (decision machinery). Benchmark:
-  `luna/local-jev/README.md` — free/private fallback quality, **not** hosted-Jev parity yet.
+  skills `luna/local-jev` (operation) and `luna/jev-mechanics` (decision machinery). Local
+  backends serve as a free/private fallback tier, **not** hosted-Jev parity yet.
 - **Fallback chain**: `luna.ambient.jev` is hermes-style swappable — a named `providers`
   registry plus an ordered `route` list of registry names (first entry is the primary; the rest
   are fallbacks). Reorder the list to reprioritise, rename to swap a route, add a provider and
@@ -181,8 +181,8 @@ Both wordings are asked in one request per message, so a comparison costs one je
 
 ## Operator tooling — the Behaviour page
 
-Watch verdicts and tune thresholds from `luna dashboard` → **Behaviour**. Timestamps are Tehran
-local time. The feed shows messages bypassed before jev, settle-gated candidates, and the verdicts
+Watch verdicts and tune thresholds from `luna dashboard` → **Behaviour**. Timestamps use the
+local timezone. The feed shows messages bypassed before jev, settle-gated candidates, and the verdicts
 for each ambient message wake — **ids, reasons, and weights only**. Message and reply text is never
 written to the log (PRODUCT_PLAN P5, privacy): the wake story is tuned from the scores, so the log
 does not need the room's words. The feed also carries a health strip (gateway, jev, wake totals),
@@ -226,7 +226,7 @@ inferred (loopback/private host → `local`; `free` in the model/provider/base_u
 
 ## Public-room audit remediation
 
-The [ambient/Jev audit](ambient-jev-audit.md) now has deterministic regression coverage. Runtime
+The ambient/Jev remediation has deterministic regression coverage. Runtime
 scans, watermarks, context and parent joins are scoped to a watched group/topic. Select watched
 groups in Behaviour; a new group never opts in automatically. Other bots do not acquire the
 companion’s identity. The worker starts/stops with its actual gateway owner and plugin lifecycle.

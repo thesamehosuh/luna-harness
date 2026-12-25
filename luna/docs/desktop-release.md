@@ -103,7 +103,7 @@ Native app preferences are private `.desktop-preferences.json` data in the owned
 registration is queried from the OS, so a disabled OS entry is not misreported as enabled. macOS and
 Windows reuse Tauri's autostart plugin; Linux writes its standard XDG desktop entry with quoted
 arguments, including home paths with spaces. Single-instance activation raises the existing window.
-Startup changes are never applied during installation or tests against the operator's real home.
+Startup changes are never applied during installation or tests against a user's real home.
 
 Native validation uses Tauri's own WebDriver against the built application; it keeps startup entries
 and runtime state disposable and removes test processes afterward. Native macOS/Windows acceptance

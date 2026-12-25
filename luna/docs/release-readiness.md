@@ -1,15 +1,14 @@
 # Standalone port: evidence and safe cutover
 
-**Ambient/Jev remediation verified (2026-10-26).** The [audit](ambient-jev-audit.md)'s twelve
-findings now have production fixes and deterministic regressions. Offline replay makes no provider
+**Ambient/Jev remediation verified (2026-10-26).** All twelve ambient/Jev audit findings now
+have production fixes and deterministic regressions. Offline replay makes no provider
 requests; routes/credentials are profile-scoped, safety answers validated, topic context isolated,
 and only transport-confirmed wakes count as delivered. Setup readiness and worker lifecycle are
 verified without real credentials. Optional wakes remain off by default. Live group behavior and
 model-quality calibration still require a controlled trial.
 
-The latest approved [system-audit remediation](audit-remediation.md),
-[profile/defaults audit](profiles-and-people.md) and
-[group conversation fixes](group-conversation-audit.md) cover profile isolation, memory lifecycle,
+The system-audit remediation, [profile/defaults guide](profiles-and-people.md), and group
+conversation fixes cover profile isolation, memory lifecycle,
 group capability boundaries, bounded turn taking, recipient/topic isolation, retention/recovery and
 every Luna startup path. Current gates pass: **817 companion tests (2 live skipped), 147 gateway
 contract tests and 568 frontend tests**. Another focused engine/API run passed 169 tests (1 skipped).
@@ -47,8 +46,8 @@ No finite test suite can guarantee identical generated text or provider behavior
 
 ## What was compared
 
-The legacy checkout was found at `~/Projects/project-luna`. It was read only. The initial comparison
-found 49 byte-identical overlay files and 53 changed files (excluding caches and the research tree).
+A read-only comparison against the pre-productization checkout found 49 byte-identical overlay files
+and 53 intentionally changed files (excluding caches and research trees).
 The changes include productization, dashboard APIs, configurable voice/output limits, privacy fixes,
 and retention enforcement. These are intentional differences, so byte-for-byte product equivalence
 is not the release criterion.
@@ -134,9 +133,9 @@ binary completed a Luna file-tool round trip against both a local deterministic 
 an explicitly authorized ChatGPT subscription model. Public free routes reached the service but
 were rate limited, deprecated or withdrawn; they remain subject to provider availability.
 
-This session did not deploy, restart the working gateway, publish a release, or validate macOS/Windows
-installation. Publishing a stable download URL, testing the advertised OS matrix, and selecting a
-Luna release version/channel remain release tasks.
+These verification runs did not deploy, restart any running gateway, publish a release, or validate
+macOS/Windows installation. Publishing a stable download URL, testing the advertised OS matrix,
+and selecting a release channel remain release tasks.
 
 ## Trial and cutover
 

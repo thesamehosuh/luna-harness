@@ -3,7 +3,7 @@
 - **Upstream:** none. First-party skill of the luna-harness fork.
 - **Version:** 1.0.0 (`metadata.version` in SKILL.md)
 - **Source:** distilled from `luna/lib/luna_core/cascade.py`, `luna/plugins/luna-ambient/`,
-  `luna/docs/jev.md`, and the 2026-09-28 evaluation (`luna/local-jev/README.md`).
+  and `luna/docs/jev.md`.
 - **Created:** 2026-09-28
 - **Deploy target:** `$HERMES_HOME/skills/luna/jev-mechanics/` (install.sh copies this dir)
 
@@ -20,4 +20,4 @@ knowledge single-sourced and shippable with the fork. It is **on-demand** (not i
 Any change to `CascadeConfig` defaults, question wording (`build_questions`), state shape
 (`build_state`), stage order, or the route chain must update this skill in the same change —
 the numbers in the gate tables are quoted from the code. Keep the honesty rule for the local
-tier's quality claims: numbers only, sourced from `luna/local-jev/README.md`.
+tier's quality claims: cite measured benchmark numbers only.

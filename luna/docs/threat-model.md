@@ -2,7 +2,7 @@
 
 Scope: the two surfaces a Luna deployment actually exposes — the **dashboard** (loopback HTTP API +
 SPA) and the **Telegram group/DM chat surface**. Self-hosted, single operator. Updated after the
-approved system-audit remediation; see `audit-remediation.md` for validation and release limits.
+system-audit remediation pass.
 
 ## Trust boundaries
 

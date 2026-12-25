@@ -23,7 +23,7 @@ Luna names the harness. Each user chooses the name and identity of their own com
 | `systemd/` | `hermes-gateway`, `luna-logger`, `honcho-go-shim` units |
 | `tests/` | `unit/`, `component/`, `contract/`, `replay/`, `fixtures/` |
 | `vendor/plugins.lock` | Pinned third-party plugins by sha |
-| `docs/` | Engineering records that gate development: `engine-vendor`, `testing`, `upstream-sync`, `jev`. User-facing knowledge lives in the dashboard Help page. |
+| `docs/` | Living engineering records: `engine-vendor`, `desktop-release`, `profiles-and-people`, `opencode-engine`, `jev`, `testing`, `upstream-sync`, `threat-model`, `security-release-gates`, and `release-readiness`. User-facing knowledge lives in the dashboard Help page. |
 
 ## Golden rules (short form)
 

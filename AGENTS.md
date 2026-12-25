@@ -27,8 +27,8 @@ over time (see PRODUCT_PLAN.md P5).
 |---|---|
 | root (`agent/`, `gateway/`, `tools/`, `hermes_cli/`, `tui_gateway/`, `web/`, …) | **Vendored engine** — hermes-agent 0.21.3 (see `NOTICE`). |
 | `luna/` | **Product overlay** — companion plugins, config templates, persona, deploy, skills, tests. |
-| `web/` + `hermes_cli/web_routers/` | **Dashboard** — the product UI (kept + extended per PRODUCT_PLAN.md P2–P4). |
-| `luna/docs/engine-vendor.md` | Inventory of every Luna edit to engine files (folds the pre-P1 `luna/patches/` series). |
+| `web/` + `hermes_cli/web_routers/` | **Dashboard** — the product UI (Sakura Dusk/Day/Mono SPA and API routers). |
+| `luna/docs/engine-vendor.md` | Inventory of every Luna edit to engine files. |
 | `luna/deploy/` | `assemble.sh` (slim runtime), `install.sh`, `migrate-from-hermes.sh`, `rollback.sh`. |
 | `PRODUCT_PLAN.md`, `NOTICE` | Roadmap; license attribution for the vendored engine. |
 
@@ -86,7 +86,7 @@ scripts/test-contract.sh   # engine private-API contract set
   router module mounted by the web server). Never require a config-file edit for a user task.
 - Character/voice behavior → `luna/soul/`, `luna/skills/`, `luna.output.*` config keys.
 - New config keys → `luna/config/config.yaml.luna` template **and** the dashboard config schema
-  (P2) — a key that only exists in raw YAML is not done.
+  — a key that only exists in raw YAML is not done.
 
 ## 7. Standing constraints
 

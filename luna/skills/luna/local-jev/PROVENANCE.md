@@ -2,8 +2,8 @@
 
 - **Upstream:** none. First-party skill of the luna-harness fork.
 - **Version:** 1.0.0 (`metadata.version` in SKILL.md)
-- **Source:** distilled from the 2026-09-28 local System One evaluation session; findings and
-  numbers live in `luna/local-jev/README.md` (experiments tree, not shipped to `$HERMES_HOME`).
+- **Source:** distilled from the 2026-09-28 local System One evaluation (summary numbers included
+  in `SKILL.md`).
 - **Created:** 2026-09-28
 - **Deploy target:** `$HERMES_HOME/skills/luna/local-jev/` (install.sh copies this dir)
 

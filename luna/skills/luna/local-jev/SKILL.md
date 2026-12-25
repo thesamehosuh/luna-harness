@@ -73,8 +73,7 @@ can sit anywhere (shipped: free → local → paid):
 
 ## Measured limits (read before promising parity)
 
-Benchmarked 2026-09-28 against 166 of Luna's own recorded jev verdicts (details:
-`luna/local-jev/README.md`):
+Benchmarked 2026-09-28 against 166 recorded jev verdicts:
 
 | | CLM-8B | Laya |
 |---|---|---|
@@ -87,20 +86,18 @@ That is acceptable as a middle fallback (silence is Luna's default anyway) and i
 private — but it is **not** hosted-Jev parity yet. Fine-tuning CLM on Luna-domain labels is the
 planned fix; until then treat the local route as a cost/availability tier, not a quality tier.
 
-## Safe operation (this hardware class)
+## Safe operation (consumer GPUs)
 
-- **Sustained GPU load hangs some cards** (RX 580/gfx803 class: display loss, fan stuck at max,
-  forced reboot). The failure signature is **loss of fan speed control**, not temperature —
-  temperature reads fine right up to the hang. Run `luna/tools/gpu_fan_guard.py` whenever the
-  GPU serves batches; it watches the tachometer and kills GPU workloads when the fan jumps
-  toward `fan1_max`.
-- Batch experiments in **small runs** (≤12 requests) with idle gaps; never hours of back-to-back
-  requests. If the fan spins up hard, stop — do not "just finish the run".
+- **Watch GPU thermals and fan control under sustained batch load.** Some older discrete GPUs can
+  lose fan-speed control or hang under prolonged continuous inference even when temperature
+  readings appear normal. Monitor hardware sensors and abort batches if fan behavior turns erratic.
+- Batch experiments in **small runs** (≤12 requests) with idle gaps; avoid running hours of
+  back-to-back inference requests.
 - llama.cpp + mean pooling cannot split across physical batches: if you embed long states with
   `--pooling mean`, raise `--ubatch` (e.g. `-b 2048 -ub 2048`) or inputs over ~512 tokens fail.
   `--pooling last` (what CLM's head needs) does not have this limit.
-- CLM's encoder and Honcho's LM Studio embedding model share an 8 GiB card. Keep LM Studio's
-  *embedding* model loaded (Honcho needs it); generative models are safe to unload.
+- On 8 GiB cards shared with a local embedding server, budget VRAM carefully and unload unused
+  generative models before starting the CLM encoder.
 
 ## Health checks
 

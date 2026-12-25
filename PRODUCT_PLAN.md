@@ -15,22 +15,22 @@ Research-backed; update this file as phases land. Session decisions are recorded
 | D4 | Users must **never touch the terminal or hand-edit configs**. Every `luna tune`/`peers` capability and every config key becomes dashboard UI; terminal commands shrink to dev-only (P5). |
 | D5 | Companion-first scope: "a character at home in group chats, a good assistant in DMs". Remove hermes/coding-agent-harness features Luna doesn't need, **but don't gut the agentic spine** (files/terminal/search stay, approval-gated). |
 | D6 | Internal dev docs (`luna/docs/`) retire as their knowledge lands in dashboard help/UI (P5). |
-| D7 | Work happens in this repo (`~/Projects/luna`); the live personal deployment is never touched by product work. |
+| D7 | Product work happens in this standalone repository; personal deployments are never touched by development or test runs. |
 | D8 | **Voice and identity are config, never code.** Persona text lives in `SOUL.md` (dashboard-editable); the room's voice (`luna.ambient.room_register`) and every identity/voice knob are config keys with product-neutral defaults — no deployment's character is baked into the engine or overlay code. |
 | D10 | Audit remediation: groups default to web tools and room-public recall; messaging is a baseline capability for every admitted DM and group user, independent of admin or coding grants. Platform tool selection can still disable messaging. Configured transport owners retain full DM capabilities. Broader group host access requires dashboard opt-in. Owners can separately grant selected coding toolsets to trusted Telegram DM user IDs in Config; these grants do not confer admin status or owner memory APIs. Host tools are trusted access, not per-user filesystem isolation. Reply language defaults to following the conversation. |
 | D11 | **Managed memory installation.** Docker/Compose prerequisites and Luna-owned Honcho containers are set up through the installer/dashboard, with normal OS permission prompts when required. Users never run Compose commands, choose container ports or edit database settings. Existing unrelated Docker installations and workloads are preserved. |
 | D12 | **Bundled local embeddings.** Ship a small, pinned, CPU-capable multilingual embedding model and its runtime for Honcho. Embeddings require no API key, paid endpoint, separate model app or runtime model download. Model/vector-schema compatibility and migration are Luna's responsibility. Exact model selection follows retrieval and resource testing. |
-| D13 | **Group memory is a supported setup path.** One guided memory action configures and verifies Honcho, embeddings, reasoning connectivity, transport-derived author attribution, room isolation and restart persistence. Do not label memory ready after only a container health check. Requirements and implementation gates: `luna/docs/beginner-setup-plan.md`. |
+| D13 | **Group memory is a supported setup path.** One guided memory action configures and verifies Honcho, embeddings, reasoning connectivity, transport-derived author attribution, room isolation and restart persistence. Do not label memory ready after only a container health check. |
 | D14 | **Thin Rust desktop launcher.** A small native app downloads the versioned Luna runtime, starts its local backend and displays the existing dashboard inside a webview. It does not bundle the whole repo or introduce a second product UI. Onboarding stays in the dashboard, with OpenCode free chat as the immediate path. Memory and Jev each have a persistent Skip for now choice. Container setup is deferred when memory is skipped. |
 | D15 | **Honcho reasoning follows the companion by default.** The normal choice is Use my companion's model, resolving its current provider/model/credentials by reference. A different memory model is an optional simple override. Native OpenCode must work through a tested Honcho-compatible adapter; do not silently substitute a fixed paid model or ask for a duplicate key. Reuse the model connection, not the companion persona prompt or host tools. |
 | D16 | **Honcho controls and status belong in the dashboard.** Include the effective dialectic cadence in turns, reasoning effort/cap, passes, context budget/cadence, observation/recall/write modes and session/peer/workspace status shown by `luna honcho status`. Dashboard changes must reach the actual client configuration, not only a parallel YAML form. |
 | D17 | **Native startup and background controls.** The launcher exposes opt-in launch at login, close-to-tray behavior, and companion start/stop using the dashboard's existing gateway lifecycle. Starting the companion with Luna is a separate opt-in. Reopening Luna raises its existing window instead of starting another backend or poller. Native startup changes are unavailable to dashboard/external webviews. |
 | D18 | **New-user defaults, not operator preferences.** Neutral editable character, live OpenCode model choice, balanced reasoning and text-first replies. Memory, wakes, voice, writing-style rewrites and startup behaviour are opt-in. Existing saved choices are preserved. Portable config/persona files import into new profiles with fresh identity/connection state. See `luna/docs/profiles-and-people.md`. |
 | D19 | **Basic model-writable PEOPLE.md.** A profile-local who's-who fallback remains available without Honcho. Store only names, aliases, pronouns and short roles, keyed to observed transport identities. One person can belong to several groups; model updates remain scoped to their source group or DM. Bounded context uses the sidecar/user-message path, never the system prompt. |
-| D20 | **Bounded group turn taking.** One selected reply per profile/bot/chat/topic, fixed transport recipient, short request lifetimes and limited answers per burst. Other authors' pending questions are never merged tasks; DMs remain independent. Behaviour exposes controls and recent decisions. Dynamic targets stay out of the cached prompt. See `luna/docs/group-conversation-audit.md`. |
+| D20 | **Bounded group turn taking.** One selected reply per profile/bot/chat/topic, fixed transport recipient, short request lifetimes and limited answers per burst. Other authors' pending questions are never merged tasks; DMs remain independent. Behaviour exposes controls and recent decisions. Dynamic targets stay out of the cached prompt. |
 | D21 | **Group file memory uses the engine's maintenance loop.** Each group/topic owns MEMORY.md, with scoped PEOPLE.md as its basic people directory. Keep the existing memory enable flags, character limits, nudge cadence, write-approval setting and auxiliary background-review controls. Owner DMs look up group files explicitly, without automatically injecting their contents. Private USER.md/MEMORY.md reads are approval-free in the owner's DM; groups need a separate one-read owner-DM approval showing the exact excerpt and destination. The verified Telegram setup owner is an administrator; arbitrary DM senders are not. |
 | D22 | **Update lifecycle safety.** Automatic companion pause/resume remains disabled pending lifecycle verification. Owners stop companions before updates and restart them explicitly. |
-| D9 | **Dashboard identity is Sakura:** midnight violet, blossom pink, lavender and warm gold, inspired by the operator's reference image. Sakura Dusk is the fresh-install and first-paint default, independent of OS appearance. Sakura Day, Mono and custom themes remain available. Dashboard and launcher share typography, control/panel radii and one canonical crescent-and-blossom icon. Retired preset preferences migrate. Remaining polish work is tracked in `POLISH_PLAN.md`; this does not authorize a release or changes to the live deployment. |
+| D9 | **Dashboard identity is Sakura:** midnight violet, blossom pink, lavender and warm gold. Sakura Dusk is the fresh-install and first-paint default, independent of OS appearance. Sakura Day, Mono and custom themes remain available. Dashboard and launcher share typography, control/panel radii and one canonical crescent-and-blossom icon. Retired preset preferences migrate. |
 
 ## 2. What the product is
 
@@ -121,9 +121,9 @@ operator-initiated only; raw YAML editor behind an "advanced" gate; reaction tie
 
 ## 6. Phases
 
-### P0 — Product repo bootstrap ✅ (this session)
-- Fresh repo at `~/Projects/luna`, own history, vendored engine + NOTICE attribution.
-- Private/personal content scrubbed (plan, research tree, names, paths).
+### P0 — Product repo bootstrap ✅
+- Standalone repository with its own history, vendored engine + `NOTICE` attribution.
+- Private/personal content scrubbed (plans, research tree, names, paths).
 - README, AGENTS.md (product dev guide), this plan.
 
 ### P1 — Feature trim (D5) + engine-edit policy ✅
@@ -304,17 +304,8 @@ API key. Luna keeps its guarded tools, identity, recall sidecars and output shap
 work follows the selected native engine; Honcho embeddings and Jev wake judgments remain separate.
 Architecture and live-test evidence: `luna/docs/opencode-engine.md`.
 
-The approved standalone system-audit remediation is implemented. Profile isolation, memory
-lifecycle/delivery, group/private capability boundaries, settings recovery, retention/backups,
-immutable releases and dashboard/chat/service startup now have regression and integration evidence.
-See `luna/docs/audit-remediation.md`; release remains an alpha pending the controlled live Telegram
-trial. This does not authorize replacing or restarting the existing deployment.
-
-The 2026-10-25 ambient/Jev audit's twelve findings were remediated on 2026-10-26. Route and
-credential selection, strict protocol validation, offline replay, topic isolation, delivery receipts,
-resource admission, Setup readiness and gateway-owned worker lifecycle now have regressions.
-See `luna/docs/ambient-jev-audit.md`. Optional wakes remain off by default; threshold calibration
-and real crowded-room quality remain controlled-live-trial gates for the public alpha.
+- The standalone system-audit remediation is implemented. Profile isolation, memory lifecycle/delivery, group/private capability boundaries, settings recovery, retention/backups, immutable releases and dashboard/chat/service startup all have regression and integration coverage. Release remains an alpha pending controlled live Telegram verification.
+- Ambient/Jev audit remediation is implemented: route and credential selection, strict protocol validation, offline replay, topic isolation, delivery receipts, resource admission, Setup readiness and gateway-owned worker lifecycle all have regressions. Optional wakes remain off by default; threshold calibration and real crowded-room quality remain controlled-trial gates for the alpha.
 
 ## 9. Open questions
 
@@ -324,15 +315,15 @@ and real crowded-room quality remain controlled-live-trial gates for the public 
   plugins.
 - Multi-platform: Discord/WhatsApp adapters stay in the engine as inert code — promote later?
 
-## 10. Beginner installation and managed memory — next work
+## 10. Beginner installation and managed memory — current status
 
-The user explicitly requires automatic Docker setup, a bundled small embedding model and Honcho
-setup that removes the old group-chat configuration burden. These are recorded decisions, not
-completed features. The current installer still expects Docker to exist and the current fresh
-memory template defaults to remote OpenAI embeddings. The next release must replace that path;
-do not advertise the current alpha as satisfying these requirements.
+Guided Docker/Compose setup, the bundled offline int8 ONNX multilingual embedding model (384-dim
+MiniLM, no API key required), and the thin Rust/Tauri 2 desktop launcher are implemented and ship
+in the alpha release workflow (see [`README.md`](README.md) and
+[`luna/docs/desktop-release.md`](luna/docs/desktop-release.md)).
 
-Implementation and acceptance criteria are in `luna/docs/beginner-setup-plan.md`. A graphical
-launcher and shorter onboarding flow are proposed packaging work; they do not imply approval to
-install or configure Luna on the operator's machine. The operator wants to perform the real user
-installation personally. Development checks use isolated homes and explicitly scoped test stacks.
+Remaining release gates focus on clean-machine acceptance across Linux, macOS 14+, and Windows
+(including declined Docker permission prompts and required OS restarts), publisher code signing /
+notarization for macOS and Windows installers, and controlled live Telegram group calibration for
+optional ambient wakes. Development checks always use isolated temporary homes and scoped test
+stacks so personal installations remain untouched.

@@ -21,8 +21,7 @@ Never rebase published fork history.
 
 ## Expected conflicts
 
-- `AGENTS.md` — intentional divergence (our dev guide vs upstream's). Upstream's copy is preserved at
-  `luna/docs/hermes-upstream-AGENTS.md`; keep ours.
+- `AGENTS.md` — intentional divergence (our dev guide vs upstream's); keep ours on re-vendor.
 - The engine files listed in `luna/docs/engine-vendor.md` — Luna's edits land there; conflict
   resolution preserves the edit (each entry's provenance marker locates it).
 
@@ -39,10 +38,8 @@ on. That **blocks** the merge until one of:
 
 ## Engine edit ledger
 
-Formerly a table of `luna/patches/*.patch`. Since P1 the edits live in the tree; the full
-inventory — file, provenance (ex-patch number), and behavioural notes — is
-`luna/docs/engine-vendor.md`. The old ledger's "overreach to know about" notes were folded
-into that inventory's notes column.
+Engine edits live directly in the tree; the full inventory — file, provenance, and behavioural
+notes — is `luna/docs/engine-vendor.md`.
 
 ## Declared tree divergences (outside `luna/`)
 

@@ -16,7 +16,7 @@ The [model catalog](https://opencode.ai/v2/docs/models) is dynamic; identifiers 
   turn prologue and finalizer, so persona, transport-derived identity, bounded recall, room output
   transforms, post-turn indexing, cleanup and memory synchronization remain in their existing paths.
 - Each profile has a private `opencode/` runtime tree. The child gets a separate HOME/XDG tree and
-  an explicit OS/network environment allowlist. Luna's keys, bot token, the operator's OpenCode
+  an explicit OS/network environment allowlist. Luna's keys, bot token, any host OpenCode
   credentials/configuration, native plugins and unrelated project MCP servers are not inherited.
 - The local server binds only `127.0.0.1`, with a random Basic-auth password per process. Its SDK
   traffic bypasses proxies; cloud networking retains configured proxy and CA settings.
@@ -67,10 +67,10 @@ binary against a local fixture. Four turns cover persona/channel/priming placeme
 plugin/room notes, a real image attachment, fresh agent/process restarts, byte-stable resumed user
 and system prefixes, and a new history seed. CI runs it without cloud credentials or model quotas.
 
-A live `openai/gpt-6-luna` check also returned five random codes injected separately through the
-profile persona, channel policy, memory provider, room sidecar and plugin hook. The user question
-contained none of the codes. All five matched in one inference step. This used the existing native
-login only for the isolated test; the selected model remains an invocation parameter.
+A live verification run also injected five random markers separately through the profile persona,
+channel policy, memory provider, room sidecar and plugin hook. The user question contained none of
+the markers, and all five matched in one inference step. The selected model remains an invocation
+parameter via `--model provider/model --use-native-login` during isolated testing.
 
 ## Installation and distribution
 
@@ -100,11 +100,11 @@ deprecated and one was no longer available as free. The dashboard reports these 
 completing a successful probe or falling back to a paid provider. Public free-model availability
 remains controlled by OpenCode.
 
-An explicitly authorized live test used the operator's existing OpenCode ChatGPT login and the
-operator-selected `openai/gpt-6-luna` model. Through the actual OpenCode binary and Luna conversation
-loop, it called Luna's guarded `read_file` tool and returned the exact synthetic file marker in two
-inference steps. The file was unchanged. The model was a test argument, not a product default;
-the product's isolated free-only setup does not inherit that login.
+An isolated live check using a user-supplied native login and model parameter also executed
+Luna's guarded `read_file` tool through the actual OpenCode binary and conversation loop, returning
+the exact synthetic file marker in two inference steps without modifying the file. The model is
+always a test parameter, not a product default; the product's isolated free-only setup does not
+inherit host logins.
 
 `scripts/verify_opencode_native.py` repeats the complete native-engine/MCP/tool/finalizer round trip
 against a local deterministic model endpoint, without cloud credentials or quotas. It also asserts

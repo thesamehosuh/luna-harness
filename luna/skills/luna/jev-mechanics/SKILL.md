@@ -17,7 +17,7 @@ Luna does not "decide to reply" with a language model's chat instinct. Every can
 runs a fixed, auditable pipeline; jev answers typed questions, **code** composes the verdict.
 This skill is the product's knowledge of its own mechanics. Sources of truth:
 `luna/lib/luna_core/cascade.py` (stages + gates), `luna/plugins/luna-ambient/` (poller),
-`luna/docs/jev.md` (API + design rules), `luna/local-jev/README.md` (benchmarks).
+`luna/docs/jev.md` (API + design rules).
 
 ## The pipeline (one candidate message)
 
@@ -97,7 +97,7 @@ malformed response is a bug and never spends the next route. `LUNA_JEV_*` env va
 primary. `jev_usage` logs the serving route name, tokens, and cost per decision
 (Behaviour page, Cost panel). OpenCode Go does not serve `/systemone`.
 
-**Honest local-tier caveat** (measured: `luna/local-jev/README.md`): CLM/Laya answer these
+**Honest local-tier caveat** (see `local-jev` skill for measured numbers): CLM/Laya answer these
 social questions on a near-uncorrelated scale with hosted Jev, so the local route mostly stays
 silent with the shipped thresholds. Fine as a free/private middle fallback; not at parity.
 

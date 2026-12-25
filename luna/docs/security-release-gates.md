@@ -27,7 +27,7 @@ fixture literals are constructed from fragments; documentation uses placeholders
 credentials to this baseline.
 
 The October 26 containment made the repository private, withdrew both old alphas and disabled
-Actions. Exact comparison against the operator's stored Luna/OpenCode/Codex credentials found no
+Actions. Exact comparison against stored development credentials found no
 matches in reachable source objects or either runtime archive. After restoring public visibility, the original alerts were recovered: both referenced inherited
 synthetic credentials in `test_weak_credential_guard.py` and `test_sessions_export_md_cli.py`.
 They were resolved as used in tests, and the literal fixtures were split into constructed strings. Credential rotation and private incident notes remain separate from
