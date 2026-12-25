@@ -2178,6 +2178,7 @@ dependencies = [
  "flate2",
  "fs2",
  "futures",
+ "gtk",
  "libc",
  "once_cell",
  "reqwest 0.12.28",

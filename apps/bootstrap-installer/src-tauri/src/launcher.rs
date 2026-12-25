@@ -430,6 +430,8 @@ async fn start(app: tauri::AppHandle, state: &State, repair: bool) -> Result<()>
                 }).build();
             match window {
                 Ok(window) => {
+                    #[cfg(target_os = "linux")]
+                    style_linux_titlebar(&window);
                     *state.session.lock().await = Some(controls::DashboardSession { url: window.url()?, token });
                     *state.backend.lock().await = Some(child);
                     let _ = app.emit("luna-dashboard-ready", ());
@@ -448,6 +450,71 @@ async fn start(app: tauri::AppHandle, state: &State, repair: bool) -> Result<()>
         },
         Err(e) => { stop(&mut child).await; Err(e) },
     }
+}
+
+#[cfg(target_os = "linux")]
+fn style_linux_titlebar(window: &tauri::WebviewWindow) {
+    use gtk::prelude::{CssProviderExt, StyleContextExt, WidgetExt};
+    static PROVIDER_READY: std::sync::Once = std::sync::Once::new();
+    const CSS: &str = "
+window.luna-dashboard {
+  background-color: #17132b;
+}
+window.luna-dashboard headerbar,
+window.luna-dashboard .titlebar,
+window.luna-dashboard headerbar.default-decoration {
+  background-color: #17132b;
+  background-image: none;
+  color: #f6eefa;
+  border-bottom: 1px solid #392e4b;
+  box-shadow: none;
+}
+window.luna-dashboard headerbar:backdrop,
+window.luna-dashboard .titlebar:backdrop,
+window.luna-dashboard headerbar.default-decoration:backdrop {
+  background-color: #17132b;
+  background-image: none;
+  color: #aba0be;
+  border-bottom: 1px solid #2b2340;
+  box-shadow: none;
+}
+window.luna-dashboard headerbar button.titlebutton,
+window.luna-dashboard .titlebar button.titlebutton {
+  color: #d6c9e5;
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+window.luna-dashboard headerbar button.titlebutton:hover,
+window.luna-dashboard .titlebar button.titlebutton:hover {
+  background-color: rgba(238, 175, 206, 0.14);
+  color: #f6eefa;
+}
+window.luna-dashboard headerbar button.titlebutton.close:hover,
+window.luna-dashboard .titlebar button.titlebutton.close:hover {
+  background-color: rgba(240, 128, 152, 0.22);
+  color: #f6eefa;
+}
+";
+    let handle = window.clone();
+    let _ = window.run_on_main_thread(move || {
+        if let Ok(gtk_win) = handle.gtk_window() {
+            gtk_win.style_context().add_class("luna-dashboard");
+            if let Some(screen) = gtk_win.screen() {
+                PROVIDER_READY.call_once(|| {
+                    let provider = gtk::CssProvider::new();
+                    if provider.load_from_data(CSS.as_bytes()).is_ok() {
+                        gtk::StyleContext::add_provider_for_screen(
+                            &screen,
+                            &provider,
+                            gtk::STYLE_PROVIDER_PRIORITY_USER,
+                        );
+                    }
+                });
+            }
+        }
+    });
 }
 
 #[tauri::command]
