@@ -234,11 +234,14 @@ class OpenCodeServer:
                 self.request("PUT", "/api/experimental/mcp/luna", {"config": bridge.config}, location=True)
             # Adding a native MCP server is asynchronous. Its catalog must be ready on
             # the first request, or tool availability (and the cached prefix) drifts.
+            # OpenCode's tool registry debounces `mcp.tools.changed` for 100ms before
+            # reloading tools, so settle past that window once connected.
             ready_by = time.monotonic() + 15
             while True:
                 statuses = self.request("GET", "/api/mcp", location=True).get("data", [])
                 status = next((item.get("status", {}).get("status") for item in statuses if item.get("name") == "luna"), None)
                 if status == "connected" and bridge.catalog_ready.is_set():
+                    time.sleep(0.3)
                     break
                 if interrupted():
                     raise InterruptedError("OpenCode turn stopped.")
