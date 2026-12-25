@@ -28,7 +28,7 @@ pub fn register(source: &Path, data: &Path) -> std::io::Result<()> {
     fs::create_dir_all(&applications)?;
     let icon_value = icon.to_str().ok_or_else(|| std::io::Error::other("Icon path must be UTF-8"))?;
     if icon_value.contains(['\n', '\r']) { return Err(std::io::Error::other("Invalid icon path")); }
-    let entry = format!("[Desktop Entry]\nType=Application\nName=Luna Harness\nComment=Your personal AI companion\nExec={}\nIcon={}\nTerminal=false\nCategories=Utility;\nStartupWMClass=Luna\n", exec_path(&executable)?, icon_value.replace('\\', "\\\\"));
+    let entry = format!("[Desktop Entry]\nType=Application\nName=Luna\nComment=Your personal AI companion\nExec={}\nIcon={}\nTerminal=false\nCategories=Utility;\nStartupWMClass=Luna\n", exec_path(&executable)?, icon_value.replace('\\', "\\\\"));
     let pending = applications.join(format!("org.luna.companion.appimage.{}.pending", std::process::id()));
     fs::write(&pending, entry)?;
     fs::rename(pending, applications.join("org.luna.companion.appimage.desktop"))?;
@@ -59,7 +59,7 @@ mod tests {
         register(&source, &data).unwrap(); fs::remove_file(source).unwrap();
         assert_eq!(fs::read_to_string(data.join("luna-launcher/Luna.AppImage")).unwrap(), "fixture executable");
         let entry = fs::read_to_string(data.join("applications/org.luna.companion.appimage.desktop")).unwrap();
-        assert!(entry.contains("Name=Luna Harness\n"));
+        assert!(entry.contains("Name=Luna\n"));
         assert!(entry.contains("Exec=\"")); assert!(entry.contains("Terminal=false"));
         register(&data.join("luna-launcher/Luna.AppImage"), &data).unwrap();
         fs::remove_dir_all(root).unwrap();

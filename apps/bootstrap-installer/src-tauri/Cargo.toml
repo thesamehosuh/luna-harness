@@ -1,6 +1,6 @@
 [package]
 name = "luna-launcher"
-version = "0.1.0-alpha.8"
+version = "0.1.0-alpha.13"
 description = "Luna — verified runtime bootstrap and local dashboard launcher"
 authors = ["Luna contributors", "Nous Research (vendored bootstrap)"]
 edition = "2021"
@@ -11,11 +11,9 @@ rust-version = "1.88"
 name = "Luna"
 path = "src/main.rs"
 
-# The library target name MUST match the `withGlobalTauri` binding name that
-# tauri.conf.json's `app.windows[].label` references. We don't ship a separate
-# lib for now; everything is in src/.
+# Library target imported by src/main.rs; everything lives in src/.
 [lib]
-name = "hermes_bootstrap_lib"
+name = "luna_launcher_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -48,8 +46,7 @@ serde_json = "1"
 # HTTP — rustls so we don't need OpenSSL on the build box
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream"] }
 
-# Logging — emitted to a file under HERMES_HOME/logs/ and (optionally) the
-# webview console via Tauri's event channel.
+# Logging
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
 tracing-appender = "0.2"
@@ -74,7 +71,7 @@ windows-sys = { version = "0.59", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
-# Signal-0 liveness probe for the update-lock marker owner (update.rs).
+# Process-group teardown on Unix (launcher.rs).
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
 

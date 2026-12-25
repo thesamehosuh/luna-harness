@@ -151,8 +151,11 @@ export default function App() {
     </div>
     <main className="launcher-body">
       <div className="launcher-intro">
-        <div className="launcher-brand"><LunaMark className="size-9 text-primary" /><span>Luna <small>Harness</small></span></div>
-        <div aria-hidden="true" className="launcher-portrait"><LunaMark /></div>
+        <div className="launcher-emblem-wrap">
+          <div aria-hidden="true" className="launcher-emblem-halo" />
+          <div aria-hidden="true" className="launcher-portrait"><LunaMark /></div>
+        </div>
+        <div className="launcher-brand"><span>Luna</span><small>Your personal AI companion</small></div>
       </div>
       <div className="launcher-content">
         <div className="launcher-main-content">
@@ -176,7 +179,7 @@ export default function App() {
           {!busy && !error && !status?.installed && <p className="launcher-reassurance"><ShieldCheck className="size-4" />Verified downloads. Your data stays on your computer.</p>}
           {!busy && error && !repair && <Button disabled={!!preview} ghost onClick={() => { setRepair(true); setError(''); setProgress(null) }} size="sm">Repair installation</Button>}
         </div>
-        <footer className="launcher-footer"><span>{status?.available ? `Luna ${status.available}` : 'Luna Harness'}</span><div className="launcher-settings-anchor">
+        <footer className="launcher-footer"><span>{status?.available ? `Luna ${status.available}` : 'Luna'}</span><div className="launcher-settings-anchor">
           <Button aria-controls="launcher-settings" aria-expanded={settings} aria-haspopup="dialog" ghost onClick={() => setSettings(value => !value)} prefix={<Settings2 />} ref={settingsButtonRef} size="sm" suffix={<ChevronDown className={settings ? '' : 'rotate-180'} />}>Launcher settings</Button>
           {settings && <div aria-label="Launcher settings" className="launcher-settings" id="launcher-settings" ref={settingsRef} role="dialog">
             <div className="launcher-settings-heading"><h2>Launcher settings</h2><Button aria-label="Close launcher settings" ghost onClick={() => { setSettings(false); settingsButtonRef.current?.focus() }} size="icon"><X /></Button></div>

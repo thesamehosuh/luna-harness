@@ -1,7 +1,7 @@
 {
   "name": "@hermes/bootstrap-installer",
   "private": true,
-  "version": "0.21.1",
+  "version": "0.1.0-alpha.13",
   "description": "Luna desktop launcher \u2014 installs a verified runtime and opens its local dashboard.",
   "type": "module",
   "scripts": {

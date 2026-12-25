@@ -13,7 +13,7 @@ fn main() {
     }
     #[cfg(target_os = "windows")]
     let attributes = tauri_build::Attributes::new().windows_attributes(
-        tauri_build::WindowsAttributes::new().app_manifest(include_str!("hermes-setup.manifest")));
+        tauri_build::WindowsAttributes::new().app_manifest(include_str!("luna-launcher.manifest")));
     #[cfg(not(target_os = "windows"))]
     let attributes = tauri_build::Attributes::new();
     tauri_build::try_build(attributes).expect("Cannot build Luna's native window");

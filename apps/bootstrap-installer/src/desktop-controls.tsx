@@ -71,8 +71,8 @@ export default function DesktopControls({ runtimeBusy, preview = false }: { runt
       <div className="flex flex-wrap gap-3">
         <Button disabled={busy || runtimeBusy || !preferences.installed} onClick={() => void companion('start')} outlined size="sm">Start companion</Button>
         <Button disabled={busy || runtimeBusy || !preferences.installed} onClick={() => void companion('stop')} outlined size="sm">Stop companion</Button>
-        <Button disabled={busy || runtimeBusy} ghost onClick={() => { if (!preview) {void invoke('luna_open').catch(reason => setError(String(reason)))} }} outlined size="sm">Open dashboard</Button>
-        <Button disabled={busy || runtimeBusy} ghost onClick={() => { if (!preview) {void invoke('luna_quit').catch(reason => setError(String(reason)))} }} outlined size="sm">Quit Luna</Button>
+        <Button disabled={busy || runtimeBusy} onClick={() => { if (!preview) {void invoke('luna_open').catch(reason => setError(String(reason)))} }} outlined size="sm">Open dashboard</Button>
+        <Button disabled={busy || runtimeBusy} onClick={() => { if (!preview) {void invoke('luna_quit').catch(reason => setError(String(reason)))} }} outlined size="sm">Quit Luna</Button>
       </div>
     </>}
     {detail && <p aria-live="polite">{detail}</p>}
