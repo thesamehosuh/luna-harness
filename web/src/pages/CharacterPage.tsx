@@ -10,7 +10,6 @@ import { Card, CardContent } from "@/components/ui/Card";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
 import { Toast } from "@nous-research/ui/ui/components/toast";
 import { usePageHeader } from "@/contexts/usePageHeader";
-import { BlossomBranch } from "@/components/BlossomBranch";
 import { errorMessage } from "@/lib/api-error";
 import {
   isDraftDirty,
@@ -135,6 +134,7 @@ export default function CharacterPage() {
       <Button
         outlined
         size="sm"
+        prefix={<RefreshCw className="h-3.5 w-3.5" />}
         disabled={busy !== null}
         onClick={() => requestLeave(() => void load())}
         // Reload refetches the bundle and `applyBundle` replaces the persona draft outright, so with
@@ -142,7 +142,7 @@ export default function CharacterPage() {
         // navigation: no history entry moves, so the guarded history cannot see it.
         title="Refetch from disk"
       >
-        <RefreshCw className="mr-1 h-3.5 w-3.5" /> Reload
+        <span>Reload</span>
       </Button>,
     );
     return () => setEnd(null);
@@ -376,31 +376,24 @@ export default function CharacterPage() {
   }
 
   return (
-    <fieldset disabled={busy !== null} className="min-w-0 space-y-6 p-4 md:p-6">
-      <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-8 md:px-8 md:py-10">
-        <BlossomBranch className="pointer-events-none absolute right-0 top-0 hidden w-80 opacity-40 lg:block" />
-        <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <H2 className="max-w-md text-3xl font-normal lg:text-4xl">Give your companion a voice.</H2>
-            <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted-foreground">Edit personality, reply style and skills.</p>
-            <Link to="/controls#preferences" className="mt-3 inline-block text-sm text-primary hover:underline">Chat appearance →</Link>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <Button outlined size="sm" onClick={exportSoul} title="Download persona text as SOUL.md; export settings from Profiles"><Download className="mr-1 h-3.5 w-3.5" /> Export persona</Button>
-            <Button outlined size="sm" onClick={() => fileRef.current?.click()} disabled={busy === "import"} title="Replace the persona from a SOUL.md file"><Upload className="mr-1 h-3.5 w-3.5" /> Import persona</Button>
-          </div>
+    <fieldset disabled={busy !== null} className="min-w-0 space-y-5 p-4 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link to="/controls#preferences" className="text-sm text-primary transition-colors hover:text-foreground hover:brightness-110">Chat appearance →</Link>
+        <div className="flex flex-wrap gap-2">
+          <Button outlined size="sm" prefix={<Download className="h-3.5 w-3.5" />} onClick={exportSoul} title="Download persona text as SOUL.md; export settings from Profiles"><span>Export persona</span></Button>
+          <Button outlined size="sm" prefix={<Upload className="h-3.5 w-3.5" />} onClick={() => fileRef.current?.click()} disabled={busy === "import"} title="Replace the persona from a SOUL.md file"><span>Import persona</span></Button>
         </div>
-      </header>
+      </div>
 
       <nav aria-label="Character settings sections" className="sticky top-0 z-10 -mx-4 flex gap-1 overflow-x-auto border-y border-border bg-background-base px-4 py-2 sm:gap-2 md:-mx-6 md:px-6">
-        {[["persona", "Persona"], ["boundaries", "Boundaries"], ["skills", "Skills"]].map(([id, label]) => <a key={id} href={`#character-${id}`} className="shrink-0 rounded-full px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:px-4">{label}</a>)}
+        {[["persona", "Persona"], ["boundaries", "Boundaries"], ["skills", "Skills"]].map(([id, label]) => <a key={id} href={`#character-${id}`} className="shrink-0 rounded-full px-2 py-2 text-sm text-muted-foreground outline-none transition-colors hover:bg-primary/10 hover:text-primary focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 sm:px-4">{label}</a>)}
       </nav>
 
       <section id="character-persona" className="scroll-mt-20 space-y-4">
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="py-3">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <div className="min-w-48"><H2 className="text-base">Start with a voice</H2><p className="mt-1 text-xs text-muted-foreground">Choose a starting point, then make it yours.</p></div>
+            <div className="min-w-48"><H2 className="text-base">Start with a preset</H2></div>
             <Select className="min-w-48 md:max-w-64" label="Persona preset" value={presetId} onValueChange={setPresetId}
               options={(bundle?.presets ?? []).map(preset => ({ value: preset.id, label: preset.name }))} />
             <Button
@@ -427,10 +420,10 @@ export default function CharacterPage() {
       </Card>
 
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.85fr)]">
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="mr-auto"><H2 className="text-xl">Write their story</H2><p className="mt-1 text-sm text-muted-foreground">The personality and voice they carry into every conversation.</p></div>
+            <div className="mr-auto"><H2 className="text-xl">Persona</H2></div>
             <input
               ref={fileRef}
               type="file"
@@ -444,8 +437,8 @@ export default function CharacterPage() {
                 void file.text().then((text) => setPendingImport({ name: file.name, text }));
               }}
             />
-            <Button size="sm" onClick={saveSoul} disabled={busy === "soul"}>
-              <Save className="mr-1 h-3.5 w-3.5" /> Save persona
+            <Button size="sm" prefix={<Save className="h-3.5 w-3.5" />} onClick={saveSoul} disabled={busy === "soul"}>
+              <span>Save persona</span>
             </Button>
           </div>
           <div className="grid gap-4 pt-5">
@@ -472,9 +465,10 @@ export default function CharacterPage() {
             <div>
               <Button outlined
                 size="sm"
+                prefix={<Plus className="h-3.5 w-3.5" />}
                 onClick={() => setSections([...sections, { title: "New section", body: "" }])}
               >
-                <Plus className="mr-1 h-3.5 w-3.5" /> Add section
+                <span>Add section</span>
               </Button>
             </div>
             <label className="block text-sm font-medium text-foreground">
@@ -485,14 +479,20 @@ export default function CharacterPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-border shadow-sm xl:sticky xl:top-16">
+      <Card className="xl:sticky xl:top-16">
         <CardContent className="p-5">
           <div className="flex items-start justify-between gap-2">
-            <div><H2 className="text-lg">A message, in context</H2><p className="mt-1 text-sm text-muted-foreground">Preview how output rules shape a sample.</p></div>
-            <select className={`${inputClass} w-auto`} value={surface} onChange={(e) => setSurface(e.target.value)} aria-label="Preview surface">
-              <option value="group">group</option>
-              <option value="dm">dm</option>
-            </select>
+            <div><H2 className="text-lg">Preview</H2><p className="mt-1 text-sm text-muted-foreground">How output rules shape a sample</p></div>
+            <Select
+              label="Preview surface"
+              className="w-28"
+              value={surface}
+              onValueChange={setSurface}
+              options={[
+                { value: "group", label: "group" },
+                { value: "dm", label: "dm" },
+              ]}
+            />
           </div>
           <textarea
             className={`${inputClass} mt-4 min-h-28 w-full resize-y`}
@@ -515,11 +515,11 @@ export default function CharacterPage() {
       </section>
 
       <section id="character-boundaries" className="scroll-mt-20">
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <H2 className="text-lg">Boundaries in group chats</H2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            These limits are applied to every group reply, alongside the voice you wrote above.
+            Applied to every group reply alongside the persona above
           </p>
           <div className="grid max-w-3xl grid-cols-1 gap-4 pt-5 text-sm sm:grid-cols-2">
             <label className="flex items-center gap-2">
@@ -560,9 +560,18 @@ export default function CharacterPage() {
             <label className="block text-sm text-muted-foreground">Group reply size (one message)
               <input className={`${inputClass} mt-2 block w-28`} type="number" min={80} max={3500} value={output.max_chars} onChange={e => setOutput({ ...output, max_chars: Number(e.target.value) })} />
             </label>
-            <label className="block text-sm text-muted-foreground">Language
-              <select className={`${inputClass} mt-2 block`} value={output.language} onChange={e => setOutput({ ...output, language: e.target.value })}><option value="auto">Any language</option><option value="english">English only</option></select>
-            </label>
+            <div className="space-y-2 text-sm text-muted-foreground">
+              <span>Language</span>
+              <Select
+                label="Language"
+                value={output.language}
+                onValueChange={(value) => setOutput({ ...output, language: value })}
+                options={[
+                  { value: "auto", label: "Any language" },
+                  { value: "english", label: "English only" },
+                ]}
+              />
+            </div>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={output.style_filter} onChange={e => setOutput({ ...output, style_filter: e.target.checked })} />Rewrite into casual chat style</label>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={output.sentence_breaks} onChange={e => setOutput({ ...output, sentence_breaks: e.target.checked })} />Sentence line breaks (with casual chat style)</label>
             <p className="text-xs text-muted-foreground">Turn off to keep periods, semicolons and the model’s line layout. Emoticons, quotes, code and links stay intact when line breaks are on.</p>
@@ -575,11 +584,11 @@ export default function CharacterPage() {
       </section>
 
       <section id="character-skills" className="scroll-mt-20">
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <H2 className="text-lg">Skills</H2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Turn on the skills your character should have ready in each conversation.
+            Auto-loaded in every conversation
           </p>
           <div className="grid grid-cols-1 gap-2 pt-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
             {(bundle?.skills ?? []).map((s) => (
@@ -631,7 +640,7 @@ export default function CharacterPage() {
         title="Replace the persona from this file?"
         confirmLabel="Replace persona"
         description={[
-          `${pendingImport?.name ?? ""} — ${lineCount(pendingImport?.text ?? "")} will overwrite your current SOUL.md (${lineCount(currentSoulText)}). This cannot be undone.`,
+          `${pendingImport?.name ?? ""}: ${lineCount(pendingImport?.text ?? "")} will overwrite your current SOUL.md (${lineCount(currentSoulText)}). This cannot be undone.`,
           soulDirty ? "You have unsaved persona edits. Export first if you want to keep them." : null,
         ]
           .filter(Boolean)
@@ -640,7 +649,8 @@ export default function CharacterPage() {
 
       {(pendingPreset || pendingImport) && (
         <div
-          className="rounded border bg-muted/40 p-3 font-mono text-xs"
+          dir="ltr"
+          className="rounded-xl border border-border p-3 font-mono text-xs"
           data-soul-preview
           aria-label="persona preview"
         >

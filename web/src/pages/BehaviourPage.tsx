@@ -9,7 +9,6 @@ import { H2 } from "@/components/ui/h2";
 import { Card, CardContent } from "@/components/ui/Card";
 import { useToast } from "@nous-research/ui/hooks/use-toast";
 import { Toast } from "@nous-research/ui/ui/components/toast";
-import { BlossomBranch } from "@/components/BlossomBranch";
 import { BehaviourEditors } from "@/components/BehaviourEditors";
 import { usePageHeader } from "@/contexts/usePageHeader";
 import { errorMessage } from "@/lib/api-error";
@@ -177,17 +176,17 @@ export function ThresholdRow({
   if (!isNumber) {
     return (
       <div className="flex items-center gap-3 py-1.5">
-        <div className="w-64 shrink-0">
+        <div className="min-w-0 flex-1 sm:max-w-xs">
           <div className="text-sm">{label}</div>
         </div>
-        <code className="text-sm">{String(entry.value)}</code>
+        <code dir="ltr" className="text-sm">{String(entry.value)}</code>
       </div>
     );
   }
 
   return (
     <div className="flex flex-wrap items-center gap-3 py-1.5">
-      <div className="w-64 shrink-0">
+      <div className="min-w-0 flex-1 sm:max-w-xs">
         <div className="text-sm">{label}</div>
         <div className="text-xs text-muted-foreground">
           {entry.description ?? `default ${String(entry.default)}`}
@@ -273,6 +272,7 @@ export function WakePolicyCard({
   const [dryRun, setDryRun] = useState(behaviour.dry_run !== false);
   const [timing, setTiming] = useState({ settle_seconds: behaviour.settle_seconds ?? 10, poll_seconds: behaviour.poll_seconds ?? 3, stale_after_minutes: behaviour.stale_after_minutes ?? 15 });
   const [conversation, setConversation] = useState(behaviour.conversation);
+  const [showAllRecent, setShowAllRecent] = useState(false);
   const [watchedChats, setWatchedChats] = useState((behaviour.watched_chats ?? []).join(", "));
   const [register, setRegister] = useState(behaviour.room_register ?? "");
   const [budget, setBudget] = useState<Record<string, number | null>>({ ...behaviour.budget });
@@ -455,11 +455,20 @@ export function WakePolicyCard({
             {behaviour.conversation_status && (
               <div className="space-y-1 text-xs text-muted-foreground" role="status">
                 <p>{behaviour.conversation_status.active.length} answering · {behaviour.conversation_status.waiting.length} waiting. Refresh to update activity.</p>
-                {behaviour.conversation_status.recent.slice(0, 5).map((decision) => (
+                {(showAllRecent ? behaviour.conversation_status.recent : behaviour.conversation_status.recent.slice(0, 5)).map((decision) => (
                   <p key={`${decision.platform}:${decision.chat_id}:${decision.thread_id}:${decision.message_id}`}>
-                    {decision.platform} · {decision.chat_id}{decision.thread_id ? ` / topic ${decision.thread_id}` : ""} · person {decision.user_id}: {decision.state.replaceAll("_", " ")} ({decision.reason.replaceAll("_", " ")})
+                    <span>{decision.platform}</span> · <span dir="ltr" className="tabular-nums">{decision.chat_id}</span>{decision.thread_id ? <> / topic <span dir="ltr" className="tabular-nums">{decision.thread_id}</span></> : ""} · person <span dir="ltr" className="tabular-nums">{decision.user_id}</span>: {decision.state.replaceAll("_", " ")} ({decision.reason.replaceAll("_", " ")})
                   </p>
                 ))}
+                {behaviour.conversation_status.recent.length > 5 && (
+                  <button
+                    type="button"
+                    className="text-xs text-primary transition-colors hover:text-foreground hover:brightness-110"
+                    onClick={() => setShowAllRecent((open) => !open)}
+                  >
+                    {showAllRecent ? "Show fewer" : `+${behaviour.conversation_status.recent.length - 5} more`}
+                  </button>
+                )}
               </div>
             )}
           </fieldset>
@@ -494,7 +503,7 @@ export function WakePolicyCard({
             </label>
           ))}
           <p className="mt-2">Allow groups in Channels first, then choose which to watch. Each topic is evaluated separately.
-            With no selection, ambient wakes watch no groups. <Link to="/groups" className="text-primary underline">Manage each group’s notes and people</Link>.</p>
+            With no selection, ambient wakes watch no groups. <Link to="/groups" className="text-primary transition-colors hover:text-foreground hover:brightness-110">Manage each group’s notes and people</Link>.</p>
         </fieldset>
 
         <div className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -601,6 +610,7 @@ export function WakePolicyCard({
         <div className="mt-2 flex items-center gap-2">
           <Button outlined
             size="sm"
+            prefix={<Plus className="h-3.5 w-3.5" />}
             onClick={() => {
               let name = "route"; let suffix = 1;
               while (providerNames.includes(name)) name = `route-${suffix++}`;
@@ -612,7 +622,7 @@ export function WakePolicyCard({
               ]);
             }}
           >
-            <Plus className="mr-1 h-3.5 w-3.5" /> Add route
+            <span>Add route</span>
           </Button>
           <label className="text-xs text-muted-foreground">
             Judgment deadline (seconds, across all routes)
@@ -648,7 +658,7 @@ function scoreSummary(e: VerdictEvent): string {
 
 function VerdictFeed({ events }: { events: VerdictEvent[] }) {
   if (!events.length) {
-    return <p className="py-2 text-sm text-muted-foreground">No verdict events yet.</p>;
+    return <p className="py-2 text-sm text-muted-foreground">No verdict events yet</p>;
   }
   return (
     <div className="max-h-80 overflow-auto rounded-xl border border-border" role="region" aria-label="Recent wake decisions" tabIndex={0}>
@@ -669,15 +679,15 @@ function VerdictFeed({ events }: { events: VerdictEvent[] }) {
             .reverse()
             .map((e, i) => (
               <tr key={`${e.at}-${i}`} className="border-t">
-                <td className="py-1 pr-2 font-mono text-xs">{e.at}</td>
+                <td dir="ltr" className="py-1 pr-2 font-mono text-xs tabular-nums">{e.at}</td>
                 <td className="pr-2">
                   <Badge tone={e.kind === "jev_error" ? "destructive" : "secondary"}>
                     {e.kind === "verdict" ? e.action || e.kind : e.kind}
                   </Badge>
                 </td>
                 <td className="pr-2">{e.route}</td>
-                <td className="pr-2 font-mono text-xs">{scoreSummary(e)}</td>
-                <td className="max-w-40 truncate pr-2 font-mono text-xs">{e.who}</td>
+                <td dir="ltr" className="pr-2 font-mono text-xs tabular-nums">{scoreSummary(e)}</td>
+                <td dir="ltr" className="max-w-40 truncate pr-2 font-mono text-xs">{e.who}</td>
                 <td className="max-w-72 truncate text-muted-foreground">{e.reason}</td>
               </tr>
             ))}
@@ -700,6 +710,7 @@ export default function BehaviourPage() {
   const [toggling, setToggling] = useState(false);
   const [policyKey, setPolicyKey] = useState(0);
   const [replaying, setReplaying] = useState(false);
+  const [showAllRoutes, setShowAllRoutes] = useState(false);
   const { toast, showToast } = useToast();
   const { setEnd } = usePageHeader();
 
@@ -768,8 +779,8 @@ export default function BehaviourPage() {
 
   useEffect(() => {
     setEnd(
-      <Button outlined size="sm" onClick={load}>
-        <RefreshCw className="mr-1 h-3.5 w-3.5" /> Refresh
+      <Button outlined size="sm" prefix={<RefreshCw className="h-3.5 w-3.5" />} onClick={load}>
+        <span>Refresh</span>
       </Button>,
     );
     return () => setEnd(null);
@@ -816,7 +827,7 @@ export default function BehaviourPage() {
       const failed = Object.entries(res.results ?? {}).filter(([, v]) => !v.ok);
       if (failed.length > 0) {
         showToast(
-          `Wake policy partly saved — rejected: ${failed
+          `Wake policy partly saved, rejected: ${failed
             .map(([key, v]) => `${key}${v.error ? ` (${v.error})` : ""}`)
             .join(", ")}`,
           "error",
@@ -872,15 +883,7 @@ export default function BehaviourPage() {
   }
 
   return (
-    <div className="space-y-6 p-4 md:p-6">
-      <header className="relative overflow-hidden rounded-3xl border border-border/70 bg-card px-6 py-8 md:px-8 md:py-10">
-        <BlossomBranch className="pointer-events-none absolute right-0 top-0 hidden w-80 opacity-40 lg:block" />
-        <div className="relative max-w-3xl">
-          <H2 className="max-w-xl text-3xl font-normal lg:text-4xl">Their instincts. Your words.</H2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Write the prompts, build a reaction palette, and define when your companion speaks up. Every judgment has room for your own rules.</p>
-        </div>
-      </header>
-
+    <div className="space-y-5 p-4 md:p-6">
       {behaviour && <BehaviourPower enabled={behaviour.enabled === true} dryRun={behaviour.dry_run === true}
         busy={toggling || savingPolicy} onChange={setWakeService} />}
 
@@ -895,29 +898,40 @@ export default function BehaviourPage() {
         />
       )}
 
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2">
             <H2 className="text-base">Cost</H2>
             {cost && (
-              <span className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground">
+              <span className="min-w-0 flex-1 text-sm leading-relaxed text-muted-foreground tabular-nums">
                 {cost.calls} metered calls · ${cost.total_usd.toFixed(6)}
                 {cost.unknown_cost_calls ? ` · ${cost.unknown_cost_calls} calls with unknown price` : ""}
-                {cost.by_route.slice(0, 3).map((r) => ` · ${r.route}: $${r.usd.toFixed(6)}`)}
+                {(showAllRoutes ? cost.by_route : cost.by_route.slice(0, 3)).map((r) => ` · ${r.route}: $${r.usd.toFixed(6)}`)}
+                {cost.by_route.length > 3 && (
+                  <>
+                    {" · "}
+                    <button
+                      type="button"
+                      className="text-primary transition-colors hover:text-foreground hover:brightness-110"
+                      onClick={() => setShowAllRoutes((open) => !open)}
+                    >
+                      {showAllRoutes ? "Show fewer" : `+${cost.by_route.length - 3} more`}
+                    </button>
+                  </>
+                )}
               </span>
             )}
-            <Button outlined size="sm" className="self-start sm:ml-auto" onClick={runReplay} disabled={replaying}>
-              <Play className="mr-1 h-3.5 w-3.5" />
-              {replaying ? "Replaying…" : "What-if replay"}
+            <Button outlined size="sm" prefix={<Play className="h-3.5 w-3.5" />} className="self-start sm:ml-auto" onClick={runReplay} disabled={replaying}>
+              <span>{replaying ? "Replaying…" : "What-if replay"}</span>
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             Replay recomposes stored Jev scores using current thresholds. No history leaves this device and no model calls are made. Timing and delivery are not simulated.
           </p>
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <H2 className="text-base">Thresholds</H2>
           <p className="text-xs text-muted-foreground">
@@ -945,7 +959,7 @@ export default function BehaviourPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <H2 className="text-base">Verdict feed</H2>
           <p className="text-xs text-muted-foreground">
@@ -955,16 +969,16 @@ export default function BehaviourPage() {
         </CardContent>
       </Card>
 
-      <Card className="rounded-2xl border-border shadow-sm">
+      <Card>
         <CardContent className="p-5 md:p-6">
           <H2 className="text-base">Wake ledger</H2>
           {!wakes.length ? (
-            <p className="py-2 text-sm text-muted-foreground">No wakes recorded yet.</p>
+            <p className="py-2 text-sm text-muted-foreground">No wakes recorded yet</p>
           ) : (
             <div className="mt-3 overflow-x-auto rounded-xl border border-border" role="region" aria-label="Wake ledger, horizontally scrollable" tabIndex={0}>
               <table className="w-full min-w-[680px] text-sm">
               <thead>
-                <tr className="bg-muted/50 text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b border-border text-left text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   <th className="px-3 py-2">Time</th>
                   <th className="pr-2">Kind</th>
                   <th className="pr-2">Trigger</th>
@@ -974,13 +988,13 @@ export default function BehaviourPage() {
               </thead>
               <tbody>
                 {wakes.map((row, i) => (
-                  <tr key={i} className="border-t border-border/70 hover:bg-muted/30">
-                    <td className="px-3 py-2 pr-2 font-mono text-xs">{String(row.created_at)}</td>
+                  <tr key={i} className="border-t border-border/70 transition-colors hover:bg-primary/5">
+                    <td dir="ltr" className="px-3 py-2 pr-2 font-mono text-xs tabular-nums">{String(row.created_at)}</td>
                     <td className="pr-2">
                       {String(row.emoji ?? "")} {String(row.kind)}
                     </td>
-                    <td className="pr-2">{String(row.trigger_message_id ?? "-")}</td>
-                    <td className="pr-2">{row.value == null ? "-" : String(row.value)}</td>
+                    <td dir="ltr" className="pr-2 tabular-nums">{String(row.trigger_message_id ?? "-")}</td>
+                    <td dir="ltr" className="pr-2 tabular-nums">{row.value == null ? "-" : String(row.value)}</td>
                     <td className="max-w-96 truncate text-muted-foreground">{String(row.reason ?? "")}</td>
                   </tr>
                 ))}

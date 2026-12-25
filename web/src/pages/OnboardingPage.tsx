@@ -191,8 +191,8 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     setEnd(
-      <Button outlined size="sm" onClick={load}>
-        <RefreshCw className="mr-1 h-3.5 w-3.5" /> Re-check
+      <Button outlined size="sm" prefix={<RefreshCw className="h-3.5 w-3.5" />} onClick={load}>
+        <span>Re-check</span>
       </Button>,
     );
     return () => setEnd(null);
@@ -262,7 +262,7 @@ export default function OnboardingPage() {
         if (result.ok) { connected = true; break; }
         if (["fatal", "startup_failed"].includes(result.state)) throw new Error(result.message);
       }
-      setTelegramResult(connected ? "Telegram connected. Send your bot a message." : "Settings saved. Telegram is still connecting — check its status in Connections.");
+      setTelegramResult(connected ? "Telegram connected. Send your bot a message." : "Settings saved. Telegram is still connecting. Check its status in Connections.");
       showToast(connected ? "Telegram connected" : "Telegram settings saved; connection not confirmed yet", connected ? "success" : "error");
       await refresh();
     } catch (e) {
@@ -397,20 +397,20 @@ export default function OnboardingPage() {
                 <OAuthProvidersCard guided compact onError={message => showToast(message, "error")} onSuccess={() => {
                   setModelRevision(value => value + 1); void refresh();
                 }} />
-                <Button onClick={() => setModelPicker(true)}>Choose companion model<ArrowRight className="ml-2 h-4 w-4" /></Button>
+                <Button onClick={() => setModelPicker(true)} suffix={<ArrowRight className="h-4 w-4" />}><span>Choose companion model</span></Button>
               </div> : <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1 sm:col-span-2"><span className="text-xs text-muted-foreground">Provider</span>
                   <Select label="Provider" value={provider.label} options={PROVIDER_PRESETS.slice(2).map(preset => ({ value: preset.label, label: preset.label }))}
                     onValueChange={value => { const preset = PROVIDER_PRESETS.find(item => item.label === value)!; setProvider({ ...preset, model: provider.model }); }} />
                 </div>
-                <Field label="Model"><input className={inputClass} placeholder="Model ID" value={provider.model} onChange={event => setProvider({ ...provider, model: event.target.value })} /></Field>
-                <Field label="API key"><input className={inputClass} type="password" autoComplete="off" value={apiKey} onChange={event => setApiKey(event.target.value)} /></Field>
-                {!provider.provider && <Field label="Endpoint URL"><input className={inputClass} placeholder="https://…/v1" value={provider.baseUrl} onChange={event => setProvider({ ...provider, baseUrl: event.target.value })} /></Field>}
+                <Field label="Model"><input dir="ltr" className={inputClass} placeholder="Model ID" value={provider.model} onChange={event => setProvider({ ...provider, model: event.target.value })} /></Field>
+                <Field label="API key"><input dir="ltr" className={inputClass} type="password" autoComplete="off" value={apiKey} onChange={event => setApiKey(event.target.value)} /></Field>
+                {!provider.provider && <Field label="Endpoint URL"><input dir="ltr" className={inputClass} placeholder="https://…/v1" value={provider.baseUrl} onChange={event => setProvider({ ...provider, baseUrl: event.target.value })} /></Field>}
                 <details className="sm:col-span-2">
                   <summary className="onboarding-disclosure">Connection options</summary>
                   <div className="grid gap-3 pt-3 sm:grid-cols-2">
-                    {provider.provider && <Field label="Endpoint URL"><input className={inputClass} value={provider.baseUrl} onChange={event => setProvider({ ...provider, baseUrl: event.target.value })} /></Field>}
-                    <Field label="Key variable"><input className={inputClass} value={provider.keyEnv} onChange={event => setProvider({ ...provider, keyEnv: event.target.value })} /></Field>
+                    {provider.provider && <Field label="Endpoint URL"><input dir="ltr" className={inputClass} value={provider.baseUrl} onChange={event => setProvider({ ...provider, baseUrl: event.target.value })} /></Field>}
+                    <Field label="Key variable"><input dir="ltr" className={inputClass} value={provider.keyEnv} onChange={event => setProvider({ ...provider, keyEnv: event.target.value })} /></Field>
                   </div>
                 </details>
                 <div className="sm:col-span-2"><Button onClick={saveProvider} disabled={busy !== null || !provider.model.trim() || !provider.baseUrl.trim()}>Save connection</Button></div>
@@ -418,14 +418,14 @@ export default function OnboardingPage() {
           </div>}
           {current.id === "telegram" && <div className="space-y-5">
             <div className="flex items-center justify-between gap-3"><label htmlFor="telegram-setup-token" className="text-sm font-medium">Bot token</label><a href="https://t.me/BotFather" target="_blank" rel="noreferrer" className="onboarding-quiet-link">Create a bot ↗</a></div>
-            <div className="onboarding-token-row"><MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" /><input id="telegram-setup-token" aria-label="Bot token" className={inputClass} type="password" autoComplete="off" placeholder={current.token_present ? "Bot token saved securely" : "123456:ABC…"} value={telegram.token} onChange={event => setTelegram({ ...telegram, token: event.target.value })} /></div>
+            <div className="onboarding-token-row"><MessageCircle className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" /><input id="telegram-setup-token" aria-label="Bot token" dir="ltr" className={inputClass} type="password" autoComplete="off" placeholder={current.token_present ? "Bot token saved securely" : "123456:ABC…"} value={telegram.token} onChange={event => setTelegram({ ...telegram, token: event.target.value })} /></div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Your Telegram user ID · owner"><input className={inputClass} inputMode="numeric" placeholder="123456789" value={telegram.adminId} onChange={event => setTelegram({ ...telegram, adminId: event.target.value })} /></Field>
-              <Field label="Group chat ID"><input className={inputClass} inputMode="text" placeholder="-100…" value={telegram.chatId} onChange={event => setTelegram({ ...telegram, chatId: event.target.value })} /></Field>
+              <Field label="Your Telegram user ID · owner"><input dir="ltr" className={inputClass} inputMode="numeric" placeholder="123456789" value={telegram.adminId} onChange={event => setTelegram({ ...telegram, adminId: event.target.value })} /></Field>
+              <Field label="Group chat ID"><input dir="ltr" className={inputClass} inputMode="text" placeholder="-100…" value={telegram.chatId} onChange={event => setTelegram({ ...telegram, chatId: event.target.value })} /></Field>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">The owner automatically gets admin access in DMs and groups. Requests to share private memory always go to the owner’s DM, even when notifications go elsewhere.</p>
             <Field label="Notifications"><Select label="Telegram notification home" value={telegramHome} onValueChange={value => setTelegramHome(value as "owner" | "group" | "keep")} options={[{ value: "owner", label: "Your DM" }, { value: "group", label: "Your group · visible to everyone" }, ...(current.home_chat_id ? [{ value: "keep", label: "Keep saved home" }] : [])]} /></Field>
-            <div className="onboarding-card-actions"><Link to="/channels" className="onboarding-quiet-link">Connections<ArrowRight className="h-3.5 w-3.5" /></Link><Button onClick={saveTelegram} disabled={busy !== null || !/^[1-9]\d*$/.test(telegram.adminId.trim()) || !/^-[1-9]\d*$/.test(telegram.chatId.trim()) || (!telegram.token.trim() && current.token_present !== true)}>{busy === "telegram" ? "Connecting…" : "Save & connect"}</Button></div>
+            <div className="onboarding-card-actions"><Link to="/channels" className="onboarding-quiet-link"><span>Connections</span><ArrowRight className="h-3.5 w-3.5 shrink-0" /></Link><Button onClick={saveTelegram} disabled={busy !== null || !/^[1-9]\d*$/.test(telegram.adminId.trim()) || !/^-[1-9]\d*$/.test(telegram.chatId.trim()) || (!telegram.token.trim() && current.token_present !== true)}>{busy === "telegram" ? "Connecting…" : "Save & connect"}</Button></div>
             {telegramResult && <p role="status" className="text-sm text-muted-foreground">{telegramResult}</p>}
           </div>}
           {current.id === "honcho" && <div className="space-y-5">
@@ -433,7 +433,7 @@ export default function OnboardingPage() {
             <MemoryReasoningSelector key={modelRevision} compact />
             <div className="onboarding-card-actions">
               <Link to="/memory" className="onboarding-quiet-link">Memory settings</Link>
-              <Button onClick={startHoncho} disabled={busy !== null}>{busy === "honcho" && <Spinner className="mr-2 h-4 w-4" />}{busy === "honcho" ? "Setting up Honcho…" : "Set up Honcho"}</Button>
+              <Button onClick={startHoncho} disabled={busy !== null} prefix={busy === "honcho" ? <Spinner className="h-4 w-4" /> : undefined}><span>{busy === "honcho" ? "Setting up Honcho…" : "Set up Honcho"}</span></Button>
             </div>
             {busy === "honcho" ? <p role="status" className="text-sm">{memoryProgress || "Preparing Honcho…"}</p> : null}
           </div>}
@@ -449,10 +449,10 @@ export default function OnboardingPage() {
               </label>)}
             </div>
             {personas.find(persona => persona.id === personaId) && <details><summary className="onboarding-disclosure">View persona</summary><pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap text-sm text-muted-foreground">{personas.find(persona => persona.id === personaId)?.content}</pre></details>}
-            <div className="onboarding-card-actions"><Link to="/character" className="onboarding-quiet-link">Write your own<ArrowRight className="h-3.5 w-3.5" /></Link><Button onClick={applyPersona} disabled={busy !== null || !personas.length || !companionName.trim()}>Apply persona</Button></div>
+            <div className="onboarding-card-actions"><Link to="/character" className="onboarding-quiet-link"><span>Write your own</span><ArrowRight className="h-3.5 w-3.5 shrink-0" /></Link><Button onClick={applyPersona} disabled={busy !== null || !personas.length || !companionName.trim()}>Apply persona</Button></div>
           </div>}
           {current.id === "wake_test" && <div className="space-y-5">
-            <Field label="OpenCode Zen key"><input className={inputClass} type="password" autoComplete="off" placeholder="Optional if already connected" value={wakeKey} onChange={event => setWakeKey(event.target.value)} /></Field>
+            <Field label="OpenCode Zen key"><input dir="ltr" className={inputClass} type="password" autoComplete="off" placeholder="Optional if already connected" value={wakeKey} onChange={event => setWakeKey(event.target.value)} /></Field>
             <div className="onboarding-card-actions">
               <span className="text-xs text-muted-foreground">One model call · Nothing sent to your chats</span>
               <Button onClick={() => runWakeTest(true)} disabled={busy !== null}>{busy === "wake_test" ? "Testing…" : "Test connection"}</Button>
@@ -460,9 +460,9 @@ export default function OnboardingPage() {
             {wakeReport && <p role="status" className={`text-sm ${wakeReport.ok ? "text-success" : "text-destructive"}`}>{wakeReport.detail}</p>}
             <details><summary className="onboarding-disclosure">Test options</summary><div className="space-y-3 pt-3">
               <Button outlined size="sm" onClick={() => runWakeTest(false)} disabled={busy !== null}>Run dry-run test</Button>
-              {wakeReport?.decision && <p className="font-mono text-xs">{wakeReport.decision.action} · {wakeReport.decision.reason}</p>}
-              <p className="text-xs text-muted-foreground">Self-wakes remain off until you enable them.</p>
-              <Link to="/behaviour" className="onboarding-quiet-link">Wake settings<ArrowRight className="h-3.5 w-3.5" /></Link>
+              {wakeReport?.decision && <p dir="ltr" className="font-mono text-xs">{wakeReport.decision.action} · {wakeReport.decision.reason}</p>}
+              <p className="text-xs text-muted-foreground">Self-wakes remain off until you enable them</p>
+              <Link to="/behaviour" className="onboarding-quiet-link"><span>Wake settings</span><ArrowRight className="h-3.5 w-3.5 shrink-0" /></Link>
             </div></details>
           </div>}
           </>}
@@ -472,8 +472,8 @@ export default function OnboardingPage() {
         <Button ghost disabled={busy !== null || currentIndex <= 0} onClick={() => goTo(steps[currentIndex - 1].id)}>Back</Button>
         <div className="flex items-center gap-3">
           {optional && !skipped && <Button ghost disabled={busy !== null} onClick={() => chooseOptional(currentId as "honcho" | "wake_test" | "telegram", "skipped")}>Skip for now</Button>}
-          {currentIndex < steps.length - 1 ? <Button disabled={busy !== null || !canContinue} onClick={() => goTo(steps[currentIndex + 1].id)}>Next<ArrowRight className="ml-2 h-4 w-4" /></Button>
-            : <Link to="/chat" className="onboarding-finish">Open Chat<ArrowRight className="h-4 w-4" /></Link>}
+          {currentIndex < steps.length - 1 ? <Button disabled={busy !== null || !canContinue} suffix={<ArrowRight className="h-4 w-4" />} onClick={() => goTo(steps[currentIndex + 1].id)}><span>Next</span></Button>
+            : <Link to="/chat" className="onboarding-finish"><span>Open Chat</span><ArrowRight className="h-4 w-4 shrink-0" /></Link>}
         </div>
       </div>
       <details className="mt-5 px-1 py-3">

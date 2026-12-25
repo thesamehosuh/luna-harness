@@ -88,7 +88,7 @@ export default function MemoryPage() {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled, timeout: 180 }),
       });
-      if (!result.ok) throw new Error(result.detail || "Honcho could not be updated.");
+      if (!result.ok) throw new Error(result.detail || "Honcho could not be updated");
       await load();
     } catch (e) { setError(errorMessage(e)); await load().catch(() => undefined); }
     finally { setBusy(false); }
@@ -100,20 +100,21 @@ export default function MemoryPage() {
     value={Object.hasOwn(draft, field.key) ? draft[field.key] : field.value}
     onChange={value => { setDraft(current => ({ ...current, [field.key]: value })); setSaved(false); }} />;
   return <div className="space-y-4 p-4">
-    <div className="flex items-center gap-3"><H2>Memory</H2><Link to="/onboarding#step-honcho" className="text-sm underline">Setup and repair</Link></div>
-    <div className="flex flex-wrap gap-x-4 gap-y-2 text-sm"><Link to="/groups" className="text-primary underline">Group notes and people</Link><Link to="/people" className="text-primary underline">Shared people directory</Link></div>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-4 text-sm"><Link to="/groups" className="text-primary transition-colors hover:text-foreground hover:brightness-110">Group notes and people</Link><Link to="/people" className="text-primary transition-colors hover:text-foreground hover:brightness-110">Shared people directory</Link></div>
+      <Link to="/onboarding#step-honcho" className="text-sm text-muted-foreground transition-colors hover:text-foreground hover:brightness-110">Setup and repair</Link>
+    </div>
     <div role="tablist" aria-label="Memory views" className="flex gap-1 border-b border-border">
       {([['files', 'Files'], ['settings', 'Settings']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} aria-controls={`memory-${id}`} id={`memory-tab-${id}`}
-        className={`border-b-2 px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+        className={`border-b-2 px-4 py-3 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
         onClick={() => setParams(current => { const next = new URLSearchParams(current); if (id === "settings") next.set("tab", id); else next.delete("tab"); return next; })}>{label}</button>)}
     </div>
     {tab === "files" ? <div id="memory-files" role="tabpanel" aria-labelledby="memory-tab-files"><NoteFilesEditor /></div> : <div id="memory-settings" role="tabpanel" aria-labelledby="memory-tab-settings" className="space-y-4">
-    <p className="max-w-2xl text-sm text-muted-foreground">Control the companion's saved files and Honcho recall. Group notes use the same file-memory controls as private notes.</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {report && <>
       <Card><CardContent className="space-y-4 py-4">
         <H2 className="text-base">Saved files and automatic maintenance</H2>
-        <p className="text-xs text-muted-foreground">Each group/topic has its own MEMORY.md alongside scoped PEOPLE.md entries. The companion can update these during conversation and periodic reviews. Your owner DM can look up a group’s notes and people when needed; group contents are not loaded automatically.</p>
+        <p className="text-xs text-muted-foreground">Each group/topic keeps its own MEMORY.md and scoped PEOPLE.md entries. Your owner DM can look them up on demand instead of loading them automatically.</p>
         <div className="grid max-w-4xl gap-4 sm:grid-cols-2">{FILE_CONTROLS.map(([key, label]) =>
           <AutoField key={key} schemaKey={`memory.${key}`} label={label} schema={(schemas[`memory.${key}`] || { type: key.endsWith("enabled") || key === "write_approval" ? "boolean" : "number" }) as Record<string, unknown>}
             value={Object.hasOwn(memoryDraft, key) ? memoryDraft[key] : memory[key]}
@@ -134,7 +135,7 @@ export default function MemoryPage() {
           {Object.entries({ Workspace: report.status.workspace, "AI peer": report.status.ai_peer,
             "Owner peer": report.status.user_peer || "Derived from transport identity", "Session strategy": report.status.session_strategy,
             "Honcho endpoint": report.status.base_url, Authentication: report.status.auth_configured ? "Configured" : "Local stack" }).map(([label, value]) =>
-            <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="break-all">{value}</dd></div>)}
+            <div key={label}><dt className="text-xs text-muted-foreground">{label}</dt><dd dir="ltr" className="break-all text-start">{value}</dd></div>)}
         </dl>
         <Button outlined size="sm" disabled={busy || !report.status.enabled} onClick={async () => {
           setBusy(true); setError("");
@@ -147,7 +148,7 @@ export default function MemoryPage() {
       <Card><CardContent className="space-y-3 py-4"><H2 className="text-base">Reasoning model</H2><MemoryReasoningSelector /></CardContent></Card>
       <Card><CardContent className="space-y-4 py-4">
         <H2 className="text-base">DM dialectic and recall tuning</H2>
-        <p className="text-xs text-muted-foreground">Dialectic every 4 turns means one reasoning cycle after four conversation turns. It shares the selected model’s quota. These dialectic controls tune the private DM backend. Groups use indexed public conclusions and summaries; recall mode, context cadence and injection frequency also control their automatic recall. In tools-only mode, your companion can request public group recall explicitly.</p>
+        <p className="text-xs text-muted-foreground">Dialectic every N turns runs one reasoning cycle after N turns using the selected model's quota. These controls tune the private DM backend, while groups use indexed public conclusions and summaries.</p>
         <div className="grid max-w-4xl gap-4 sm:grid-cols-2">{report.fields.filter(field => PRIMARY.has(field.key)).map(renderField)}</div>
         <details className="space-y-3"><summary className="cursor-pointer text-sm">Advanced memory controls</summary>
           <div className="grid max-w-4xl gap-4 pt-3 sm:grid-cols-2">{report.fields.filter(field => !PRIMARY.has(field.key)).map(renderField)}</div>

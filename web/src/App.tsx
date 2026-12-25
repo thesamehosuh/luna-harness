@@ -1319,7 +1319,8 @@ function GatewayDot({ collapsed, status, tooltipWarmRef }: GatewayDotProps) {
 function SidebarTooltip({ anchor, label, warmRef }: SidebarTooltipProps) {
   const rect = anchor.getBoundingClientRect();
   const sidebar = document.getElementById("app-sidebar");
-  const sidebarRight = sidebar?.getBoundingClientRect().right ?? rect.right;
+  const sidebarRect = sidebar?.getBoundingClientRect();
+  const isRtl = getComputedStyle(sidebar ?? anchor).direction === "rtl";
   const [isWarm, setIsWarm] = useState(false);
 
   useEffect(() => {
@@ -1345,7 +1346,9 @@ function SidebarTooltip({ anchor, label, warmRef }: SidebarTooltipProps) {
       )}
       style={{
         top: rect.top + rect.height / 2,
-        left: sidebarRight + 8,
+        ...(isRtl
+          ? { right: window.innerWidth - (sidebarRect?.left ?? rect.left) + 8 }
+          : { left: (sidebarRect?.right ?? rect.right) + 8 }),
         transform: "translateY(-50%)",
         opacity: isWarm ? 1 : undefined,
         animation: isWarm ? "none" : "sidebar-tooltip-in 120ms ease-out",
