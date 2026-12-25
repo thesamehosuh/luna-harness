@@ -59,7 +59,7 @@ Read before adding or editing UI styles. These rules keep the dashboard legible 
 ### Text size floor
 
 - **Minimum body size: `text-xs` (12px / 0.75rem).** Do not use arbitrary `text-[0.6rem]`, `text-[0.65rem]`, `text-[9px]`, `text-[10px]`, or `text-[11px]` on copy, hints, labels, counts, or badges. Use the standard scale: `text-xs`, `text-sm`, `text-base`.
-- Smaller sizes are only acceptable on **decorative overlays** (chart stripes, empty-state icons) — never on text the user is meant to read.
+- Smaller sizes are only acceptable on **decorative overlays** (empty-state icons) — never on text the user is meant to read.
 
 ### Opacity floor on text
 

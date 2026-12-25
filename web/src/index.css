@@ -290,18 +290,19 @@ div.fixed.inset-0.z-50:has(+ [role="alertdialog"]) {
   font-family: var(--theme-font-mono);
 }
 
-/* Subtle grain overlay for badges. */
+/* Suppress decorative stripe/dither overlays from vendored UI/plugins. */
 .grain {
   position: relative;
 }
-.grain::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  opacity: 0.12;
-  pointer-events: none;
-  background: repeating-conic-gradient(currentColor 0% 25%, #0000 0% 50%) 0 0 /
-    2px 2px;
+.grain::after,
+.dither,
+.ha-state-secret::after {
+  background: none !important;
+  background-image: none !important;
+}
+[style*="repeating-linear-gradient"],
+[style*="repeating-conic-gradient"] {
+  background-image: none !important;
 }
 
 /* RTL support — Arabic and any future right-to-left locale. The i18n provider

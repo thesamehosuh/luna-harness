@@ -129,7 +129,7 @@ function TokenBar({
   return (
     <div className="space-y-1.5">
       {/* Stacked bar — segments fill proportionally to their share of total */}
-      <div className="relative flex min-h-[1.5rem] w-full items-stretch overflow-hidden">
+      <div className="relative flex min-h-[1.5rem] w-full items-stretch overflow-hidden rounded-control">
         {segments.map((s, i) => (
           <div
             key={i}
@@ -138,16 +138,7 @@ function TokenBar({
               backgroundColor: `color-mix(in srgb, ${s.color} 70%, transparent)`,
               width: `${(s.value / total) * 100}%`,
             }}
-          >
-            {/* Stepped fill pattern overlay */}
-            <div
-              className="absolute inset-0 opacity-30"
-              style={{
-                backgroundImage:
-                  "repeating-linear-gradient(to right, transparent 0 0.4rem, currentColor 0.4rem calc(0.4rem + 1px))",
-              }}
-            />
-          </div>
+          />
         ))}
       </div>
 
