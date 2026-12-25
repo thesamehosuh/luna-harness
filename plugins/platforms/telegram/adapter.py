@@ -5196,9 +5196,11 @@ class TelegramAdapter(BasePlatformAdapter):
             if not os.path.exists(path):
                 return SendResult(success=False, error=self._missing_media_path_error(label, path))
             with open(path, "rb") as f:
+                from plugins.platforms.telegram.media_timeouts import upload_timeouts
+                timeouts = upload_timeouts(os.fstat(f.fileno()).st_size)
                 msg = await self._send_media(
                     getattr(self._bot, f"send_{media_key}"), chat_id, reply_to, metadata, media_key,
-                    reset_media=lambda: f.seek(0), **build_kwargs(f))
+                    reset_media=lambda: f.seek(0), **build_kwargs(f), **timeouts)
             return SendResult(success=True, message_id=str(msg.message_id))
         except Exception as e:
             return await on_error(e)

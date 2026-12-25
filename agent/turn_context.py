@@ -733,13 +733,20 @@ def _collect_pre_llm_call_context(
             _spill_config_cached = None
         _ctx_parts: list[str] = []
         for r in _pre_results:
+            # Luna's validated profile-local basic directory must reach local turns whole.
+            # Keep ordinary third-party hooks subject to the configured spill guard.
+            try:
+                from luna_core.people import DirectoryTurnContext
+                _complete_directory = type(r) is DirectoryTurnContext
+            except ImportError:
+                _complete_directory = False
             if isinstance(r, dict) and r.get("context"):
                 _piece = str(r["context"])
             elif isinstance(r, str) and r.strip():
                 _piece = r
             else:
                 continue
-            if _spill_if_oversized is not None:
+            if _spill_if_oversized is not None and not _complete_directory:
                 try:
                     _piece = _spill_if_oversized(
                         _piece, session_id=agent.session_id, source="plugin hook",

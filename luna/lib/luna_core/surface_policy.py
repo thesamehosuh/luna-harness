@@ -1,6 +1,14 @@
 """Transport-derived capability and memory visibility policy."""
-SAFE_GROUP_TOOLSETS = frozenset({"web", "people", "memory"})
-SAFE_DM_TOOLSETS = frozenset({"web", "people"})
+# Messaging is ordinary chat capability, not an admin or coding grant. Admission is
+# enforced by the transport; platform tool selection can still disable messaging.
+BASELINE_MESSAGING_TOOLSETS = frozenset({"messaging"})
+SAFE_GROUP_TOOLSETS = frozenset({"web", "people", "memory"}) | BASELINE_MESSAGING_TOOLSETS
+SAFE_DM_TOOLSETS = frozenset({"web", "people"}) | BASELINE_MESSAGING_TOOLSETS
+DM_TOOLSETS = (
+    "web", "people", "clarify", "file", "terminal", "skills", "code_execution",
+    "delegation", "todo", "vision", "tts",
+)
+GRANTABLE_DM_TOOLSETS = frozenset(DM_TOOLSETS)
 
 
 def toolsets(config, source, requested):
@@ -9,8 +17,10 @@ def toolsets(config, source, requested):
     if surface in {"group", "supergroup", "channel", "forum"}:
         if policy.get("group_host_access") is True:
             return [name for name in requested if name != "luna_settings"]
-        allowed = policy.get("group_toolsets", ["web", "people", "memory"])
-        return sorted(set(allowed) & SAFE_GROUP_TOOLSETS & set(requested))
+        allowed = set(policy.get("group_toolsets", ["web", "people", "memory"]))
+        # Older saved group lists predate messaging; no per-user opt-in is required.
+        allowed |= BASELINE_MESSAGING_TOOLSETS
+        return sorted(allowed & SAFE_GROUP_TOOLSETS & set(requested))
     # Ordinary DM access is not owner access. Match only configured transport ids.
     owners = (config.get("telegram") or {}).get("allow_admin_from") or []
     uid = str(getattr(source, "user_id", "") or "")
@@ -21,6 +31,19 @@ def toolsets(config, source, requested):
         if platform == "telegram" and surface == "dm" and uid.isdecimal() and chat_id == uid:
             return sorted(set(requested) | {"luna_settings"})
         return requested
+    # Coding grants are independent of admin/private-memory authorization. Match a
+    # real Telegram private chat, not a display name, group author or another platform.
+    platform = getattr(source, "platform", None)
+    platform = getattr(platform, "value", platform)
+    chat_id = str(getattr(source, "chat_id", "") or "")
+    users = policy.get("dm_tool_users", [])
+    granted = policy.get("dm_toolsets", DM_TOOLSETS)
+    if (platform == "telegram" and surface == "dm" and uid.isascii() and uid.isdecimal()
+            and not uid.startswith("0") and chat_id == uid and isinstance(users, list)
+            and uid in {str(value) for value in users if type(value) in (str, int)}):
+        if isinstance(granted, (list, tuple)):
+            allowed = {name for name in granted if isinstance(name, str)} & GRANTABLE_DM_TOOLSETS
+            return sorted((SAFE_DM_TOOLSETS | allowed) & set(requested))
     return sorted(SAFE_DM_TOOLSETS & set(requested))
 
 

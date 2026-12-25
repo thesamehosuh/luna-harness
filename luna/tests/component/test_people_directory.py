@@ -23,6 +23,8 @@ def directory(tmp_path, monkeypatch):
         registry.upsert_auto("telegram", uid, display_name=name)
     record_inbound(conn, message_id="m1", chat_id="room-a", user_id="2", user_name="Alex", content="hi")
     record_inbound(conn, message_id="m2", chat_id="room-b", user_id="3", user_name="Other room person", content="private to this room")
+    people.observe_member(registry, "telegram", "room-a", "2")
+    people.observe_member(registry, "telegram", "room-b", "3")
     yield tmp_path, conn, registry
     conn.close()
 
@@ -83,17 +85,165 @@ def test_file_write_guard_is_honored(directory, monkeypatch):
     assert people.read() == {}
 
 
-def test_room_and_nonowner_dm_only_receive_relevant_people(directory, monkeypatch):
+def test_shared_directory_list_is_complete_but_does_not_authorize_writes(directory, monkeypatch):
+    root, conn, registry = directory
+    for index in range(80):
+        registry.upsert_auto("telegram", f"bulk{index}", display_name=f"Shared person {index:02}")
+    registry.upsert_auto("discord", "d1", display_name="Discord person")
+    people.refresh(registry)
+    entries = people.read()
+    entries[("telegram", "forged")] = {"display_name": "UNVERIFIED FORGERY"}
+    people._write(entries)
+    tool_context(monkeypatch)
+    listing = call(action="list")["context"]
+    assert len(listing) > 4000
+    assert "Shared person 79" in listing and "Discord person" in listing
+    assert "UNVERIFIED FORGERY" not in listing
+    assert not call(action="upsert", user_id="3", role="not observed here").get("ok")
+    tool_context(monkeypatch, chat_type="dm", chat_id="1", user_id="1")
+    assert not call(action="upsert", user_id="3", role="not in this DM").get("ok")
+
+
+def test_other_platform_overlay_cannot_be_selected_by_same_chat_id(directory, monkeypatch):
+    root, conn, registry = directory
+    registry.upsert_auto("discord", "d1", display_name="Discord person")
+    people.refresh(registry)
+    entries = people.read()
+    entries[("discord", "d1", "group", "room-a")] = {"role": "DISCORD SECRET"}
+    people._write(entries)
+    tool_context(monkeypatch)
+    result = call(action="list", platform="discord", chat_id="room-a")
+    assert "DISCORD SECRET" not in json.dumps(result)
+
+
+def test_owner_dm_can_edit_observed_group_person_only_when_targeting_group(directory, monkeypatch):
+    root, conn, registry = directory
+    tool_context(monkeypatch, chat_type="dm", chat_id="1", user_id="1")
+    assert not call(action="upsert", user_id="2", role="no target").get("ok")
+    assert call(action="upsert", chat_id="room-a", user_id="2", role="owner correction")["ok"]
+    assert not call(action="upsert", chat_id="room-a", user_id="3", role="not a member").get("ok")
+    tool_context(monkeypatch, chat_type="dm", chat_id="2", user_id="2")
+    assert not call(action="upsert", chat_id="room-a", user_id="2", role="not owner").get("ok")
+    assert people.read()[("telegram", "2", "group", "room-a")]["role"] == "owner correction"
+
+
+def test_complete_directory_reaches_real_turn_hooks(directory, monkeypatch):
+    root, conn, registry = directory
+    for index in range(30):
+        registry.upsert_auto("telegram", f"bulk{index}", display_name=f"Shared person {index:02}")
+    registry.upsert_auto("discord", "d1", display_name="Discord person")
+    people.refresh(registry)
+    entries = people.read()
+    entries[("telegram", "2", "group", "room-b")] = {"role": "OTHER ROOM SECRET"}
+    people._write(entries)
+    plugin_path = Path(__file__).resolve().parents[2] / "plugins/luna-room/__init__.py"
+    spec = importlib.util.spec_from_file_location("shared_people_room", plugin_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    from gateway import session_context
+    monkeypatch.setattr(module, "_index_conn", lambda: conn)
+    class Gateway:
+        def __init__(self): self.notes = {}
+        def _set_pending_turn_sidecar_notes(self, key, notes): self.notes[key] = notes
+        def _consume_pending_turn_sidecar_notes(self, key): return self.notes.pop(key, [])
+    store = SimpleNamespace(get_or_create_session=lambda source: SimpleNamespace(session_id="s", session_key="s"))
+    for chat_type in ("group", "dm"):
+        gateway = Gateway()
+        source = SimpleNamespace(platform="telegram", chat_type=chat_type, chat_id="room-a", user_id="2", user_name="Alex", thread_id="")
+        event = SimpleNamespace(source=source, text="hello", message_id="hook-" + chat_type, raw_message=None, channel_prompt="")
+        module._on_pre_gateway_dispatch(event=event, gateway=gateway, session_store=store)
+        values = {"HERMES_SESSION_PLATFORM": "telegram", "HERMES_SESSION_CHAT_TYPE": chat_type,
+                  "HERMES_SESSION_CHAT_ID": "room-a", "HERMES_SESSION_THREAD_ID": ""}
+        monkeypatch.setattr(session_context, "get_session_env", lambda key, default=None: values.get(key, default))
+        note = module._on_pre_llm_call(platform="telegram")["context"]
+        assert "Shared person 29" in note and "Discord person" in note
+        assert "OTHER ROOM SECRET" not in note and event.channel_prompt == ""
+        assert "[PEOPLE.md:" not in str(gateway.notes)
+    monkeypatch.setattr(session_context, "get_session_env", lambda key, default=None: default)
+    local = module._on_pre_llm_call(platform="tui")["context"]
+    assert "Shared person 29" in local and "Discord person" in local
+    assert "OTHER ROOM SECRET" not in local
+
+
+def test_local_directory_survives_real_pre_llm_spill_pipeline(directory, monkeypatch):
+    root, conn, registry = directory
+    for index in range(200):
+        registry.upsert_auto("telegram", f"bulk{index:03}", display_name=f"Long shared directory person {index:03}")
+    plugin_path = Path(__file__).resolve().parents[2] / "plugins/luna-room/__init__.py"
+    spec = importlib.util.spec_from_file_location("spill_people_room", plugin_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    from gateway import session_context
+    monkeypatch.setattr(session_context, "get_session_env", lambda key, default=None: default)
+    from hermes_cli import lifecycle
+    monkeypatch.setattr(lifecycle, "invoke_hook", lambda *args, **kwargs: [module._on_pre_llm_call(platform="tui")])
+    from agent.turn_context import _collect_pre_llm_call_context
+    agent = SimpleNamespace(session_id="test", model="test", platform="tui")
+    block = _collect_pre_llm_call_context(agent, effective_task_id="task", turn_id="turn", original_user_message="hi", messages=[], conversation_history=[])
+    assert len(block) > 10000
+    assert "Long shared directory person 000" in block and "Long shared directory person 199" in block
+    assert "output truncated" not in block
+    monkeypatch.setattr(lifecycle, "invoke_hook", lambda *args, **kwargs: [{"context": "x" * 20000}])
+    ordinary = _collect_pre_llm_call_context(agent, effective_task_id="task", turn_id="turn", original_user_message="hi", messages=[], conversation_history=[])
+    assert "output truncated" in ordinary
+
+
+def test_internal_gateway_turn_gets_complete_scoped_directory_once(directory, monkeypatch):
+    root, conn, registry = directory
+    for index in range(120):
+        registry.upsert_auto("telegram", f"wake{index:03}", display_name=f"Wake person {index:03}")
+    people.refresh(registry)
+    entries = people.read()
+    entries[("telegram", "2", "group", "room-a")] = {"role": "THIS TOPIC"}
+    entries[("telegram", "2", "group", "room-b")] = {"role": "OTHER ROOM SECRET"}
+    people._write(entries)
+    plugin_path = Path(__file__).resolve().parents[2] / "plugins/luna-room/__init__.py"
+    spec = importlib.util.spec_from_file_location("wake_people_room", plugin_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    from gateway import session_context
+    from hermes_cli import lifecycle
+    from hermes_cli.plugins import PluginManager
+    manager = PluginManager()
+    manager._hooks["pre_llm_call"] = [module._on_pre_llm_call]
+    monkeypatch.setattr(lifecycle, "invoke_hook", manager.invoke_hook)
+    from agent.turn_context import _collect_pre_llm_call_context
+    agent = SimpleNamespace(session_id="wake", model="test", platform="telegram")
+    tokens = session_context.set_session_vars(platform="telegram", source="telegram", chat_type="group", chat_id="room-a")
+    try:
+        block = _collect_pre_llm_call_context(agent, effective_task_id="task", turn_id="turn", original_user_message="wake brief", messages=[], conversation_history=[])
+    finally:
+        session_context.clear_session_vars(tokens)
+    assert "Wake person 119" in block and "THIS TOPIC" in block
+    assert "OTHER ROOM SECRET" not in block and "output truncated" not in block
+    assert block.count("[PEOPLE.md:") == 1
+
+
+@pytest.mark.parametrize("values", [
+    {"HERMES_SESSION_PLATFORM": "telegram", "HERMES_SESSION_CHAT_TYPE": "group"},
+    {"HERMES_SESSION_PLATFORM": "discord", "HERMES_SESSION_CHAT_TYPE": "group", "HERMES_SESSION_CHAT_ID": "room-a"},
+])
+def test_gateway_directory_refuses_missing_or_mismatched_routing(directory, monkeypatch, values):
+    plugin_path = Path(__file__).resolve().parents[2] / "plugins/luna-room/__init__.py"
+    spec = importlib.util.spec_from_file_location("unscoped_people_room", plugin_path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    from gateway import session_context
+    monkeypatch.setattr(session_context, "get_session_env", lambda key, default=None: values.get(key, default))
+    assert module._on_pre_llm_call(platform="telegram") is None
+
+
+def test_room_and_nonowner_dm_receive_shared_people(directory, monkeypatch):
     root, conn, registry = directory
     tool_context(monkeypatch)
     group = call(action="list")["context"]
-    assert "Alex" in group and "Other room person" not in group and "Owner" not in group
+    assert "Alex" in group and "Other room person" in group and "Owner" in group
     block = build_room_block(conn, "room-a", registry=registry, current_message_id="m1", max_chars=1200)
     assert "PEOPLE.md" in block.text and "Alex" in block.text
     assert "Other room person" not in block.text and block.chars <= 1200
     tool_context(monkeypatch, chat_type="dm", user_id="2")
     dm = call(action="list")["context"]
-    assert "Alex" in dm and "Owner" not in dm
+    assert "Alex" in dm and "Owner" in dm
     tool_context(monkeypatch, chat_type="dm", chat_id="1", user_id="1")
     owner = call(action="list")["context"]
     assert "Alex" in owner and "Other room person" in owner

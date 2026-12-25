@@ -236,13 +236,37 @@ Set operator chat (Config → companion → notify) to your DM chat id and these
 there instead of in the group, so approval never depends on a group member seeing them.
 
 The toolsets per surface are an explicit allowlist (Config, toolsets). Fresh group defaults allow
-web tools, scoped people and group memory. Private-file requests require separate owner-DM approval. The owner's DM supports the broader assistant toolkit.
-Actions requiring approval
-raise an approval prompt that routes to the operator DM, and chat surfaces can never create
-shell-backed cron jobs.
+web tools, scoped people, group memory and messaging. Private-file requests require separate
+owner-DM approval. The owner's DM supports the broader assistant toolkit, unchanged by trusted-user
+grants.
 
-File writes go through the edit-approval guard. The terminal runs in a sandboxed policy with
-command allowlists per surface.
+Messaging is available to every admitted user in DMs and groups; no admin status or trusted coding
+grant is needed. The companion can send a requested message to a connected chat or person using the
+messaging tool. Existing platform admission and destination checks still apply. To turn this off
+for a platform, disable messaging in Config → toolsets. This does not grant private-memory reads,
+owner settings or host tools. Local file attachments require host file access; ordinary messaging
+permission alone cannot be used to upload files from the host.
+
+To give a trusted person coding tools without making them an administrator, open Config → companion
+and set luna.access.dm_tool_users to their numeric Telegram transport user ID. Enter IDs as
+comma-separated values, not names or @usernames. The default is empty: nobody receives this grant.
+Choose the capabilities in luna.access.dm_toolsets. The defaults are web, people, clarify, file,
+terminal, skills, code_execution, delegation, todo, vision and tts. Only requested toolsets that
+also appear in this grant become available; web, scoped people and messaging remain available
+independently, subject to the platform's tool selection.
+The grant applies only to a verified Telegram DM where the sender ID equals the DM chat ID. It
+does not expand permissions in groups or on other platforms.
+
+These grants do not make users admins and do not provide the dedicated owner memory or settings
+APIs. Owner memory, session_search, luna_settings and cronjob cannot be granted through
+this list. Existing command approval remains separately owner controlled: granting tools does not
+grant permission to approve commands or change approval policy.
+
+File, terminal, skills and code_execution access runs as the host account. It is NOT a per-user
+filesystem sandbox, and does not isolate the host's files or secrets from a trusted tool user.
+Grant only to trusted people. The dedicated owner API restrictions are not filesystem isolation.
+File writes still go through the edit-approval guard; configured command approval and execution
+policies still apply. Chat surfaces can never create shell-backed cron jobs.
 
 All of this is a config edit on the Config page, so you can see and change it without reading
 code.`,

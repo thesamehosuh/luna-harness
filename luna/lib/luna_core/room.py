@@ -296,6 +296,7 @@ def build_room_block(
     include_thread: bool = True,
     excluded_message_ids: Iterable[str] = (),
     thread_id: str = "",
+    include_people: bool = True,
 ) -> RoomBlock:
     """Build the bounded room/thread block for the current turn."""
     now = now or datetime.now(timezone.utc)
@@ -330,7 +331,7 @@ def build_room_block(
     disambiguate_names(lines)
     roster = [l.name for l in lines if not l.is_bot]
     directory = ""
-    if registry is not None and max_chars >= 900:
+    if include_people and registry is not None and max_chars >= 900:
         from luna_core.people import context
         people_ids = [line.user_id for line in lines if line.message_id == current_message_id and line.user_id]
         people_ids += [line.user_id for line in reversed(lines) if line.user_id and not line.is_bot]

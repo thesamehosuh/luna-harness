@@ -17,11 +17,7 @@ from tools.send_message_senders import (
     _adapter_media_method, _error, _live_adapter, _media_caption_split, _plugin_standalone_sender,
     _registry_standalone_send, _resolve_slack_user_target, _sanitize_error_text, _send_bluebubbles,
     _send_matrix_via_adapter, _send_qqbot, _send_signal, _send_telegram, _send_weixin, _send_yuanbao)
-from tools.registry import tool_error
-
-# NOTE: ``send_message`` is intentionally NOT registered as an agent-callable model tool
-# (the agent must not fire cross-platform messages on its own); cron delivery, the
-# ``hermes send`` CLI, the kanban notifier and the opt-in MCP server import the helpers.
+from tools.registry import registry, tool_error
 
 
 def prepare_send_message_platforms() -> None:
@@ -38,6 +34,38 @@ def send_message_tool(args, **kw):
     if action in ("react", "unreact"):
         return _handle_react(args, remove=action == "unreact")
     return _handle_send(args)
+
+
+def _model_send_message_tool(args, **kw):
+    """Messaging does not grant chat participants permission to read host files.
+
+    Keep standalone CLI/cron callers on the shared handler; only model calls need
+    this transport-derived capability check before MEDIA parsing or file probes.
+    """
+    message = args.get("message", "")
+    attachment_send = (
+        args.get("action", "send") not in ("list", "react", "unreact")
+        and isinstance(message, str) and "MEDIA:" in message.upper()
+    )
+    if attachment_send:
+        allowed = False
+        try:
+            from types import SimpleNamespace
+            from luna_core import config_read
+            from luna_core.group_memory import transport_context
+            from luna_core.surface_policy import toolsets
+
+            context = transport_context()
+            local = context["platform"] in {"cli", "tui", "desktop", "local"} and not context["chat_type"]
+            allowed = local or "file" in toolsets(
+                config_read.load_config(), SimpleNamespace(**context), ["file"])
+        except Exception:
+            logger.exception("Could not verify host file access for send_message MEDIA; refusing attachment")
+        if not allowed:
+            return tool_error(
+                "Local MEDIA attachments require host file access in this chat. "
+                "Text messaging, target listing and reactions are still available.")
+    return send_message_tool(args, **kw)
 
 
 def _resolve_tool_target(target: str, *, pass_unresolved_references: bool = False):
@@ -735,13 +763,7 @@ async def _send_to_platform(platform, pconfig, chat_id, message, thread_id=None,
     return last_result
 
 
-# ---- BEGIN PLUGIN-COMPAT (revert-scheduled; see COMPAT_MANIFEST.md) ----
-# Names external plugins imported from this module before the Sep 2026 decomposition.
-# Internal code MUST NOT use these (scripts/check_compat_pointers.py fails CI if it does).
-# The whole block is removed by reverting the commit that added it.
-import re  # noqa: F401,E402
-import time  # noqa: F401,E402
-
+# Public agent schema; also imported by CLI/plugin callers.
 SEND_MESSAGE_SCHEMA = {
     "name": "send_message",
     "description": (
@@ -766,7 +788,7 @@ SEND_MESSAGE_SCHEMA = {
             },
             "message": {
                 "type": "string",
-                "description": "The message text to send. To send an image or file, include MEDIA:<local_path> (e.g. 'MEDIA:~/.hermes/cache/scratch/report.pdf') in the message — the platform will deliver it as a native media attachment."
+                "description": "The message text to send. Local MEDIA:<local_path> attachments require host file access in the calling chat and remain subject to media path validation. Without that grant, send text only."
             },
             "emoji": {
                 "type": "string",
@@ -781,6 +803,22 @@ SEND_MESSAGE_SCHEMA = {
     }
 }
 
+
+registry.register(
+    name="send_message",
+    toolset="messaging",
+    schema=SEND_MESSAGE_SCHEMA,
+    handler=_model_send_message_tool,
+    description="Messages and reactions on connected platforms",
+)
+
+
+# ---- BEGIN PLUGIN-COMPAT (revert-scheduled; see COMPAT_MANIFEST.md) ----
+# Names external plugins imported from this module before the Sep 2026 decomposition.
+# Internal code MUST NOT use these (scripts/check_compat_pointers.py fails CI if it does).
+# The whole block is removed by reverting the commit that added it.
+import re  # noqa: F401,E402
+import time  # noqa: F401,E402
 
 _PLUGIN_COMPAT_LAZY = {
     'redact_sensitive_text': ('agent.redact', 'redact_sensitive_text'),

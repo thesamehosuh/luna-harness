@@ -11,6 +11,10 @@
  * user on every reload, which is how a guard trains people to dismiss it without reading.
  */
 
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -205,6 +209,75 @@ describe("ConfigPage form guard", () => {
     if (!button) throw new Error("button not found");
     button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   };
+
+  it("renders and saves trusted Telegram DM grants as lists without raw YAML", async () => {
+    // Exercise the actual backend schema rather than a duplicate fixture that could hide a
+    // missing dashboard field. The schema module needs only Python's standard library.
+    const repoRoot = resolve(process.cwd(), "..");
+    const home = mkdtempSync(join(tmpdir(), "luna-config-schema-"));
+    let fields: Record<string, Record<string, unknown>>;
+    try {
+      fields = JSON.parse(execFileSync(process.env.PYTHON ?? "python3", [
+        "-c",
+        "import json; from luna_cli.config_schema import LUNA_SCHEMA_FIELDS; " +
+          "print(json.dumps({k: v for k, v in LUNA_SCHEMA_FIELDS.items() " +
+          "if k in ('luna.access.dm_tool_users', 'luna.access.dm_toolsets')}))",
+      ], {
+        cwd: repoRoot,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          HOME: home,
+          HERMES_HOME: join(home, ".luna"),
+          PYTHONPATH: join(repoRoot, "luna/lib"),
+        },
+      }));
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+    configApi.getSchema.mockResolvedValue({
+      fields: {
+        "display.name": { type: "string", category: "general" },
+        ...fields,
+      },
+      category_order: ["general", "companion"],
+    });
+    configApi.getConfig.mockResolvedValue({
+      display: { name: "saved" },
+      luna: { access: { dm_tool_users: [], dm_toolsets: ["web", "people", "file", "terminal"] } },
+    });
+
+    await renderPage();
+    const companion = [...container.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Companion"),
+    );
+    expect(companion, "Companion schema fields must be exposed in the form").toBeDefined();
+    await act(async () => click(companion));
+    const users = inputNamed("Dm Tool Users");
+    const toolsets = inputNamed("Dm Toolsets");
+    expect(users).toBeDefined();
+    expect(toolsets).toBeDefined();
+    expect(users?.value).toBe("");
+    expect(toolsets?.value).toBe("web, people, file, terminal");
+    expect(container.querySelector("textarea")).toBeNull();
+    expect(container.textContent).toContain("numeric Telegram");
+    expect(container.textContent).toContain("host account");
+
+    await act(async () => setValue(users!, "1001, 1002"));
+    await act(async () => setValue(toolsets!, "web, people, file, terminal, skills"));
+    let saved = false;
+    await act(async () => { saved = await unsavedRegistry.saveAll(); });
+    expect(saved).toBe(true);
+    expect(configApi.saveConfig).toHaveBeenLastCalledWith({
+      display: { name: "saved" },
+      luna: { access: {
+        dm_tool_users: ["1001", "1002"],
+        dm_toolsets: ["web", "people", "file", "terminal", "skills"],
+      } },
+    });
+    expect(configApi.saveConfigRaw).not.toHaveBeenCalled();
+    expect(unsavedRegistry.isDirty()).toBe(false);
+  });
 
   it("registers the actual form draft and keeps Save and leave blocked when its write fails", async () => {
     await renderPage();

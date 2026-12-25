@@ -349,24 +349,13 @@ def _inject(event: Any, gateway: Any, session_store: Any) -> None:
         sid = _session_id(session_store, source)
         if sid:
             _remember_surface(sid, {"surface": "dm", "chat_id": str(getattr(source, "chat_id", "") or "")})
-        # This local directory is available even when memory was skipped or Honcho is down.
-        # Only transport ids authorize visibility; an ordinary DM sees its own entry.
+        # Only transport ingress can establish identity; the turn hook supplies the directory.
         if not _looks_like_command(event):
-            from luna_core import people, config_read
             registry = IdentityRegistry(_index_conn(), prefix=_peer_prefix())
             platform = normalize_platform(getattr(source, "platform", "telegram") or "telegram")
             uid = _sender_author_id(event)
             if uid:
                 registry.upsert_auto(platform, str(uid), display_name=getattr(source, "user_name", None))
-            allowed = people.allowed_ids(registry, platform=platform,
-                chat_type=str(getattr(source, "chat_type", "") or ""),
-                chat_id=str(getattr(source, "chat_id", "") or ""), user_id=uid,
-                thread_id=str(getattr(source, "thread_id", "") or ""),
-                config=config_read.load_config())
-            directory = people.context(registry, platform, allowed, chat_type=str(getattr(source, "chat_type", "") or ""), chat_id=str(getattr(source, "chat_id", "") or ""), thread_id=str(getattr(source, "thread_id", "") or ""))
-            if directory:
-                _install_append_staging(gateway)
-                _stage_turn_note(gateway, _session_key(gateway, source, session_store), directory)
         return
     chat_id = str(getattr(source, "chat_id", "") or "")
     topic = str(getattr(source, "thread_id", "") or "")
@@ -492,6 +481,7 @@ def _inject(event: Any, gateway: Any, session_store: Any) -> None:
         thread_depth=_num("LUNA_ROOM_THREAD_DEPTH", "thread_depth", 8),
         excluded_message_ids=target.excluded_message_ids if target is not None else (),
         thread_id=topic,
+        include_people=False,
     )
 
     # Record the surface so transform_llm_output shapes group replies and post_llm_call can index
@@ -620,22 +610,29 @@ def _on_post_llm_call(user_message: Any = "", assistant_response: Any = "", sess
 
 
 def _on_pre_llm_call(platform="", **kwargs):
-    """Local dashboard/TUI/CLI turns get the same bounded reference, in the user sidecar."""
+    """Inject once per model turn, including internal turns that bypass dispatch hooks."""
     from luna_core.room_dispatch import current_target
     target = current_target()
-    if target is not None:
-        return {"context": target.note()}
+
     from gateway.session_context import get_session_env
-    local = {"", "cli", "tui", "desktop", "local"}
-    if str(platform or "") not in local or get_session_env("HERMES_SESSION_PLATFORM", "") not in local:
-        return None
+    local = {"", "cli", "tui", "desktop", "local", "api_server"}
+    turn_platform = str(platform or "")
+    session_platform = str(get_session_env("HERMES_SESSION_PLATFORM", "") or "")
+    is_local = turn_platform in local and session_platform in local
+    chat_type = str(get_session_env("HERMES_SESSION_CHAT_TYPE", "") or "")
+    chat_id = str(get_session_env("HERMES_SESSION_CHAT_ID", "") or "")
+    thread_id = str(get_session_env("HERMES_SESSION_THREAD_ID", "") or "")
+    if not is_local and (not session_platform or normalize_platform(turn_platform) != normalize_platform(session_platform) or not chat_id or not chat_type):
+        return {"context": target.note()} if target is not None else None
     from luna_cli.api_models import _registry
     from luna_core import people
     conn, registry = _registry()
     try:
-        ids = [ident.user_id for ident in registry.all_for_platform("telegram")]
-        block = people.context(registry, "telegram", ids)
-        return {"context": block} if block else None
+        block = people.shared_context(registry, scope_platform=session_platform,
+                                      chat_type=chat_type, chat_id=chat_id, thread_id=thread_id) if not is_local else people.shared_context(registry)
+        if target is not None:
+            block = "\n\n".join(filter(None, (target.note(), block)))
+        return people.DirectoryTurnContext(context=block) if block else None
     finally:
         conn.close()
 

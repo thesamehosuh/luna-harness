@@ -234,8 +234,9 @@ platform_toolsets:
     - tts
     - vision
     - web
-  # The Telegram DM toolset below is for configured owner DMs. Group access is
-  # restricted separately by luna.access.group_toolsets (web + people + scoped memory by default).
+  # The Telegram list below is the maximum platform capability set, filtered per sender.
+  # Messaging is ordinary access for every admitted DM/group; host tools need owner/coding access.
+  # Group access is restricted separately by luna.access.group_toolsets.
   # Host actions remain approval-gated and operational notices route to the owner DM.
   telegram:
     - people
@@ -280,7 +281,15 @@ luna:
     memory_budget_mib: 640
     timeout_seconds: 180
   access:
-    group_toolsets: [web, people, memory]
+    # Opt-in coding access for trusted numeric Telegram transport user IDs, verified DMs only.
+    # This is not admin membership and does not grant dedicated owner memory/settings APIs.
+    # Host tools run as the host account, NOT in a per-user filesystem sandbox.
+    # Grant only to trusted people; existing command approvals remain separately owner controlled.
+    dm_tool_users: []
+    # Granted capabilities are intersected with the requested toolsets; web/people/messaging stay available.
+    dm_toolsets: [web, people, clarify, file, terminal, skills, code_execution, delegation, todo, vision, tts]
+    # Messaging is baseline for every admitted chat, independently of coding grants.
+    group_toolsets: [web, people, memory, messaging]
     group_host_access: false
   character:
     name: ""  # Empty derives from the SOUL title.

@@ -19,6 +19,10 @@ VENDOR_DOC = REPO_ROOT / "luna" / "docs" / "engine-vendor.md"
 # Engine files carrying Luna product edits (folded patch series 0001-0015 + P1 trims + P2 hooks).
 # Keep in step with luna/docs/engine-vendor.md.
 EDITED_ENGINE_FILES = (
+    "plugins/platforms/telegram/media_timeouts.py",
+    "tools/send_message_senders.py",
+    "tools/send_message_tool.py",
+    "toolsets.py",
     "hermes_constants.py",
     "hermes_cli/product_runtime.py",
     "hermes_cli/gateway_windows.py",

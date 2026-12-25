@@ -73,15 +73,20 @@ write guards, writes atomically and is confined to this profile's file. General 
 added to group chats. New group defaults allow web tools and this narrowly scoped people tool.
 
 One Telegram ID identifies the same person across groups. Shared transport/dashboard basics form
-the base entry. Model updates made in a group or DM are stored under that conversation's scope;
-they never appear in a different group, forum topic or DM automatically. Group reads include only
-people observed in that room/topic. Ordinary DMs see their own person's entry; configured owner DMs and local
-authenticated interfaces may consult the broader basic directory. Accounts across transports
+the base entry. All admitted groups, DMs and local turns receive the complete registry-verified
+shared basic directory, including other platforms. Model updates made in a group or DM are stored
+under that conversation's scope; they never appear in a different group, forum topic or DM
+automatically. Visibility does not authorize edits: chat writes require an observed participant
+in that conversation, and owner DM group lookups remain explicit. Accounts across transports
 remain separate unless the owner explicitly links them through the identity registry.
 
-Group/wake turns use the existing bounded ephemeral room sidecar. DM and local TUI/dashboard
-turns use bounded per-turn reference context. No people facts enter the system prompt, channel
-prompt or cached-agent signature. Honcho is never queried to build this reference.
+Group, DM, internal wake and local turns receive the directory once through the per-turn user
+reference context; room chatter remains in its separate ephemeral sidecar. Gateway overlays require
+matching session platform, chat type and chat ID. The complete shared directory can be large (the
+file is limited to 256 KiB). No people facts enter the system prompt, channel prompt or cached-agent
+signature. Honcho is never queried to build this reference. The validated directory hook is exempt
+from the engine's generic hook output spill; other plugin outputs remain subject to it
+(`agent/turn_context.py`).
 
 The People page displays the local file. Its identity editor updates shared basic metadata;
 model updates retain their conversation scope. Private data/release snapshots include the file;

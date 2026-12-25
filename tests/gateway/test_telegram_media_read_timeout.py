@@ -64,7 +64,102 @@ def _stub_download(monkeypatch, size: int):
 
 
 @pytest.mark.asyncio
-async def test_send_image_url_path_uses_media_read_timeout(adapter):
+async def test_large_document_has_time_to_upload_and_receive_response(adapter, tmp_path):
+    archive = tmp_path / "fixture.7z"
+    with archive.open("wb") as stream:
+        stream.truncate(45_085_084)
+
+    async def slow_upload(**kwargs):
+        # Reproduce a slow transfer without sleeping or contacting Telegram.
+        assert kwargs.get("write_timeout", 60) >= 180
+        assert kwargs["read_timeout"] >= 180
+        return MagicMock(message_id=23)
+
+    adapter._bot.send_document = AsyncMock(side_effect=slow_upload)
+    result = await adapter.send_document("123", str(archive), caption="fixture")
+    assert result.success
+    assert result.message_id == "23"
+    adapter._bot.send_document.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_standalone_large_document_uses_same_transfer_budget(tmp_path):
+    from tools.send_message_senders import _telegram_send_one_media
+    archive = tmp_path / "fixture.7z"
+    with archive.open("wb") as stream:
+        stream.truncate(45_085_084)
+
+    async def slow_upload(**kwargs):
+        assert kwargs.get("write_timeout", 20) >= 180
+        assert kwargs.get("read_timeout", 5) >= 180
+        return MagicMock(message_id=24)
+
+    bot = MagicMock()
+    bot.send_document = AsyncMock(side_effect=slow_upload)
+    result = await _telegram_send_one_media(
+        bot, 123, str(archive), False, caption=None, parse_mode=None,
+        has_html=False, thread_kwargs={}, force_document=False,
+    )
+    assert result.message_id == 24
+    bot.send_document.assert_awaited_once()
+
+
+def test_upload_budget_is_bounded():
+    from plugins.platforms.telegram.media_timeouts import upload_timeouts
+    for size in (0, -1, 1024, 45_085_084, 2 * 1024**3):
+        budget = upload_timeouts(size)
+        assert 60 <= budget["read_timeout"] <= 600
+        assert 60 <= budget["write_timeout"] <= 600
+
+
+@pytest.mark.asyncio
+async def test_standalone_topic_retry_rewinds_file_and_keeps_budget(tmp_path):
+    from tools.send_message_senders import _telegram_send_one_media
+    archive = tmp_path / "fixture.7z"
+    with archive.open("wb") as stream:
+        stream.truncate(45_085_084)
+    calls = []
+
+    async def upload(**kwargs):
+        calls.append(kwargs)
+        assert kwargs["document"].tell() == 0
+        assert kwargs["write_timeout"] >= 180
+        assert kwargs["read_timeout"] >= 180
+        kwargs["document"].read(10)
+        if len(calls) == 1:
+            raise RuntimeError("Thread not found")
+        assert "message_thread_id" not in kwargs
+        return MagicMock(message_id=25)
+
+    bot = MagicMock()
+    bot.send_document = AsyncMock(side_effect=upload)
+    result = await _telegram_send_one_media(
+        bot, 123, str(archive), False, caption=None, parse_mode=None,
+        has_html=False, thread_kwargs={"message_thread_id": 7}, force_document=False,
+    )
+    assert result.message_id == 25
+    assert len(calls) == 2
+
+
+@pytest.mark.asyncio
+async def test_standalone_upload_timeout_is_not_retried(tmp_path):
+    from telegram.error import TimedOut
+    from tools.send_message_senders import _telegram_send_one_media
+    archive = tmp_path / "fixture.7z"
+    archive.write_bytes(b"fixture")
+    bot = MagicMock()
+    bot.send_document = AsyncMock(side_effect=TimedOut())
+    with pytest.raises(TimedOut):
+        await _telegram_send_one_media(
+            bot, 123, str(archive), False, caption=None, parse_mode=None,
+            has_html=False, thread_kwargs={}, force_document=False,
+        )
+    bot.send_document.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+async def test_send_image_url_path_uses_media_read_timeout(adapter, monkeypatch):
+    monkeypatch.setattr("tools.url_safety.is_safe_url", lambda url: True)
     calls = []
 
     async def _photo(**kwargs):
@@ -84,6 +179,7 @@ async def test_send_image_url_path_uses_media_read_timeout(adapter):
 @pytest.mark.asyncio
 async def test_send_image_upload_fallback_uses_media_read_timeout(adapter, monkeypatch):
     """The >5MB fallback is the slowest send in the file — it needs it most."""
+    monkeypatch.setattr("tools.url_safety.is_safe_url", lambda url: True)
     _stub_download(monkeypatch, 8 * 1024 * 1024)
     calls = []
 

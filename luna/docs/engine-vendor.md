@@ -13,7 +13,7 @@ history; upstream updates are deliberate re-vendors, not routine merges.
 | `agent/conversation_loop.py` | After the ordinary turn prologue, dispatch OpenCode turns to the product overlay. The ordinary finalizer still enforces output transforms, memory sync, cleanup and persistence. |
 | `agent/auxiliary_client.py` | Route explicit and automatic text auxiliary calls to the same native free engine; support the async wrapper without constructing an HTTP client. |
 | `agent/turn_finalizer.py` | Failed turns do not synchronize an error response into external memory or start background memory/skill reviews. Native quota/error turns exposed this failure path. |
-| `agent/turn_context.py` | Multimodal turns query memory using their clean text, then stamp/replay the memory/plugin text sidecar while retaining attachment parts. Gateway note merging preserves the original lookup input. Shared send-path substitution also preserves live attachments across provider changes. |
+| `agent/turn_context.py` | Multimodal turns query memory using their clean text, then stamp/replay the memory/plugin text sidecar while retaining attachment parts. Gateway note merging preserves the original lookup input. Shared send-path substitution also preserves live attachments across provider changes. The validated basic people directory bypasses hook output spill so the full directory reaches the turn. |
 | `web/src/pages/OnboardingPage.tsx`, `web/src/pages/ModelsPage.tsx` | Reusable dashboard install/catalog/probe/selection flow, with no terminal or API key required for free chat models. |
 
 Implementation, protocol and installer tests live under `luna/`; UI tests live under `web/`.
@@ -595,6 +595,34 @@ directory lookup remains in `people.py`.
   changing voice presets preserves it.
 
 Validation is run after implementation and before installing, per the operator's updated request.
+
+### Large Telegram attachment transfers
+
+`plugins/platforms/telegram/media_timeouts.py` shares a size-aware read/write budget
+between `plugins/platforms/telegram/adapter.py` native local-file sends and
+`tools/send_message_senders.py` standalone uploads. A minute of processing allowance
+plus transfer time at 128 KiB/s, capped at ten minutes per phase, replaces the fixed
+60-second timeout that rejected a 43 MiB archive on a slow connection. Routing and
+caption retries retain the budget and rewind the file; ambiguous timeouts are not
+automatically retried. Text and polling timeouts and inbound size limits are unchanged.
+
+### Messaging and trusted DM capabilities
+
+- `toolsets.py`: restore an explicit `messaging` toolset containing `send_message`;
+  messaging is not added to the core or coding bundles.
+- `tools/send_message_tool.py`: register the public schema and reuse the existing
+  send/list/reaction handlers, destination resolution, relay authorization and media
+  validation. Model calls require transport-derived host file access before parsing
+  local MEDIA attachments; missing context or failed policy loading denies attachments.
+  Standalone CLI and cron callers retain their existing handler.
+- Overlay surface policy grants messaging to every admitted DM/group when selected
+  for that platform, including older saved group allowlists. Dashboard-configurable
+  trusted Telegram DM coding grants remain separate from administrator status and
+  private-memory APIs. Revoking a coding grant retains ordinary messaging.
+
+Regression coverage exercises the dashboard save/revoke path through the gateway
+resolver and model schemas, and registry dispatch through network-mocked Telegram
+senders, including delivery failures, relay checks and attachment boundaries.
 
 ### Python dependency security refresh
 

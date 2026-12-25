@@ -204,6 +204,8 @@ async def _telegram_send_one_media(bot, chat_id, media_path, is_voice, *, captio
             if duration is not None:
                 media_kwargs["duration"] = duration
     with open(media_path, "rb") as f:
+        from plugins.platforms.telegram.media_timeouts import upload_timeouts
+        media_kwargs.update(upload_timeouts(os.fstat(f.fileno()).st_size))
         try:
             return await _telegram_send_media(bot, chat_id, f, ext, is_voice, force_document, **media_kwargs)
         except Exception as media_err:

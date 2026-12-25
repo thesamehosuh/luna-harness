@@ -50,6 +50,47 @@ def test_every_template_companion_key_has_a_schema_field():
     )
 
 
+def test_trusted_dm_grants_have_editable_list_fields_with_safe_defaults():
+    expected_toolsets = [
+        "web", "people", "clarify", "file", "terminal", "skills", "code_execution",
+        "delegation", "todo", "vision", "tts",
+    ]
+    for key, default in {
+        "luna.access.dm_tool_users": [],
+        "luna.access.dm_toolsets": expected_toolsets,
+    }.items():
+        field = config_schema.LUNA_SCHEMA_FIELDS.get(key)
+        assert field is not None, f"{key} is raw-YAML only"
+        assert field["type"] == "list"
+        assert field["category"] == "companion"
+        assert field["default"] == default
+        assert field["description"]
+
+
+def test_trusted_dm_template_defaults_match_dashboard_schema():
+    import yaml
+
+    access = yaml.safe_load(TEMPLATE.read_text(encoding="utf-8"))["luna"]["access"]
+    for name in ("dm_tool_users", "dm_toolsets"):
+        assert name in access, f"{name} must have an explicit template default"
+        assert access[name] == config_schema.LUNA_SCHEMA_FIELDS[f"luna.access.{name}"]["default"]
+    assert access["dm_tool_users"] == []
+
+
+def test_messaging_defaults_and_schema_do_not_require_a_coding_grant():
+    import yaml
+
+    doc = yaml.safe_load(TEMPLATE.read_text(encoding="utf-8"))
+    assert "messaging" in doc["platform_toolsets"]["telegram"]
+    assert "messaging" in doc["luna"]["access"]["group_toolsets"]
+    for name in ("dm_tool_users", "dm_toolsets", "group_toolsets"):
+        description = config_schema.LUNA_SCHEMA_FIELDS[f"luna.access.{name}"]["description"].lower()
+        assert "messaging" in description
+        assert "baseline" in description
+    description = config_schema.LUNA_SCHEMA_FIELDS["luna.access.dm_toolsets"]["description"]
+    assert "luna_settings, messaging and cronjob" not in description
+
+
 def test_fields_are_wellformed():
     for key, entry in config_schema.LUNA_SCHEMA_FIELDS.items():
         assert entry.get("type"), key

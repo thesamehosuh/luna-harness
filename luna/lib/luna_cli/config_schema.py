@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typing import Any, Dict
 
+from luna_core.surface_policy import DM_TOOLSETS
+
 CATEGORY = "companion"
 
 # ── Field builders ───────────────────────────────────────────────────────────────────────────────
@@ -433,8 +435,25 @@ LUNA_SCHEMA_FIELDS.update({
     "luna.memory.recall_timeout_seconds": _num("Maximum synchronous recall wait; chat continues while memory is degraded.", minimum=0.01, maximum=10, step=0.1),
     "luna.data.backup_days": _num("Backup archive retention in days (0 keeps all).", minimum=0, maximum=365, step=1),
     "luna.opencode.memory_budget_mib": _num("Native worker memory budget (320 MiB reserved per worker; at most four workers).", minimum=320, maximum=1280, step=320),
+    "luna.access.dm_tool_users": _list(
+        "Trusted numeric Telegram transport user IDs for coding tools in their verified DMs only. "
+        "Empty grants nobody coding access; messaging remains baseline for every admitted chat. "
+        "Groups and other platforms receive no coding grant. This does not make "
+        "users admins or grant dedicated owner memory/settings APIs. Command approval remains "
+        "separately owner controlled.",
+        default=[],
+    ),
+    "luna.access.dm_toolsets": _list(
+        "Capabilities granted to trusted Telegram DM users, intersected with the requested toolsets. "
+        "Allowed: web, people, clarify, file, terminal, skills, code_execution, delegation, todo, "
+        "vision, tts. Web, scoped people and messaging remain baseline capabilities. "
+        "File, terminal, skills and code_execution "
+        "run as the host account, NOT in a per-user filesystem sandbox; grant only to trusted people. "
+        "Owner memory, session_search, luna_settings and cronjob cannot be granted here.",
+        default=list(DM_TOOLSETS),
+    ),
     "luna.access.group_host_access": _bool("Allow group members to use host tools. Owner opt-in; grant only to a trusted room."),
-    "luna.access.group_toolsets": _list("Group capabilities: web, scoped people, and room file memory. Private owner file reads always require one-use owner-DM approval."),
+    "luna.access.group_toolsets": _list("Group capabilities: web, scoped people, and room file memory. Messaging is baseline for every admitted chat; disable it through platform toolsets if needed. Private owner file reads always require one-use owner-DM approval."),
     "luna.conversation.enabled": _bool("Choose one reply at a time in each group/topic, with bounded bursts and a fixed recipient."),
     "luna.conversation.settle_seconds": _num("Gather a short incoming burst before choosing a question.", minimum=0, maximum=3, step=0.1),
     "luna.conversation.response_gap_seconds": _num("Minimum pause after a group reply before another answer.", minimum=0, maximum=30, step=0.5),
