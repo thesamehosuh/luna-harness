@@ -21,7 +21,7 @@ import threading
 import urllib.request
 from pathlib import Path
 
-RELEASES = json.loads(Path(__file__).with_name("opencode-releases.json").read_text())
+RELEASES = json.loads(Path(__file__).with_name("opencode-releases.json").read_text(encoding="utf-8"))
 VERSION = RELEASES["version"]
 _INSTALL_LOCK = threading.Lock()
 

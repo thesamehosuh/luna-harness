@@ -25,7 +25,7 @@ def create_app(token, record, ready, *, embedder=None):
         _replace(ready, json.dumps(record))
         yield
         try:
-            if json.loads(ready.read_text()).get("nonce") == record["nonce"]:
+            if json.loads(ready.read_text(encoding="utf-8")).get("nonce") == record["nonce"]:
                 ready.unlink(missing_ok=True)
         except (OSError, ValueError):
             pass
@@ -84,7 +84,7 @@ def main():
     parser.add_argument("--nonce", required=True)
     args = parser.parse_args()
     directory = home() / "honcho"
-    token = (directory / ".bridge-key").read_text().strip()
+    token = (directory / ".bridge-key").read_text(encoding="utf-8").strip()
     sock = socket.socket()
     if os.name == "nt":
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -94,7 +94,7 @@ def main():
     # Binding loopback would make Docker Desktop's host-gateway route unreachable.
     saved_port = directory / ".bridge-port"
     try:
-        preferred = int(saved_port.read_text())
+        preferred = int(saved_port.read_text(encoding="utf-8"))
         if not 1024 <= preferred <= 65535: preferred = 0
     except (OSError, ValueError):
         preferred = 0

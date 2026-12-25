@@ -27,7 +27,7 @@ def record(capability, ok, detail, *, revision=None, **checks):
     path = home() / ".readiness.json"
     with settings.transaction():
         try:
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
         value = {"ok": bool(ok), "detail": detail, "checks": checks,
@@ -39,7 +39,7 @@ def record(capability, ok, detail, *, revision=None, **checks):
 
 def get(capability):
     try:
-        value = json.loads((home() / ".readiness.json").read_text()).get(capability)
+        value = json.loads((home() / ".readiness.json").read_text(encoding="utf-8")).get(capability)
         if value:
             age = (datetime.now(timezone.utc) - datetime.fromisoformat(value["at"])).total_seconds()
             stale = value.get("revision") != fingerprint() or age > 86400

@@ -28,17 +28,17 @@ def ensure():
     from luna_core.settings import _replace
     directory = home() / "honcho"
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with (directory / ".bridge.lock").open("a+") as lock:
+    with (directory / ".bridge.lock").open("a+", encoding="utf-8") as lock:
         acquire(lock)
         key_path = directory / ".bridge-key"
         if not key_path.is_file():
             _replace(key_path, secrets.token_urlsafe(48) + "\n")
-        key = key_path.read_text().strip()
+        key = key_path.read_text(encoding="utf-8").strip()
         if len(key) < 48: raise ValueError("The memory bridge credential is damaged; repair it in Setup")
         ready = directory / ".bridge-ready.json"
         if ready.is_file():
             try:
-                record = json.loads(ready.read_text())
+                record = json.loads(ready.read_text(encoding="utf-8"))
                 if _healthy(record, key):
                     if record.get("release") == str(code_root(home()).resolve()): return {**record, "key": key}
                     _stop_record(record)
@@ -57,7 +57,7 @@ def ensure():
             if process.poll() is not None:
                 raise RuntimeError("The bundled memory worker could not start. Repair the runtime in Setup.")
             if ready.is_file():
-                record = json.loads(ready.read_text())
+                record = json.loads(ready.read_text(encoding="utf-8"))
                 if record.get("nonce") == nonce and _healthy(record, key):
                     return {**record, "key": key}
             time.sleep(0.2)
@@ -87,10 +87,10 @@ def stop():
     from hermes_cli._file_lock import acquire
     directory = home() / "honcho"
     if not (directory / ".bridge-ready.json").exists(): return False
-    with (directory / ".bridge.lock").open("a+") as lock:
+    with (directory / ".bridge.lock").open("a+", encoding="utf-8") as lock:
         acquire(lock)
-        record = json.loads((directory / ".bridge-ready.json").read_text())
-        key = (directory / ".bridge-key").read_text().strip()
+        record = json.loads((directory / ".bridge-ready.json").read_text(encoding="utf-8"))
+        key = (directory / ".bridge-key").read_text(encoding="utf-8").strip()
         if not _healthy(record, key): return False
         _stop_record(record)
         (directory / ".bridge-ready.json").unlink(missing_ok=True)

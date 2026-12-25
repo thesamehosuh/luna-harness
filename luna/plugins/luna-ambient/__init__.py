@@ -23,8 +23,6 @@ Config (env, all optional):
 
 from __future__ import annotations
 
-from luna_core.runtime import home as runtime_home, getenv
-
 import asyncio
 import hashlib
 import logging
@@ -40,11 +38,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 _LIB = Path(__file__).resolve().parents[2] / "lib"
-if str(_LIB) not in sys.path:
+if _LIB.is_dir() and str(_LIB) not in sys.path:
     sys.path.insert(0, str(_LIB))
 
 from luna_core import config_read  # noqa: E402
 from luna_core import db as luna_db  # noqa: E402
+from luna_core.runtime import getenv, home as runtime_home  # noqa: E402
 from luna_core.cascade import (  # noqa: E402
     Candidate,
     CascadeConfig,

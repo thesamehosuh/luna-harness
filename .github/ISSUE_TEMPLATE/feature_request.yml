@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest a change to the Luna harness.
+description: Suggest an improvement or new capability for the Luna harness.
 body:
   - type: markdown
     attributes:
@@ -7,19 +7,37 @@ body:
   - type: input
     id: version
     attributes:
-      label: Luna version and operating system
-      placeholder: "0.1.0-alpha.1, Linux x64"
+      label: Luna version (optional)
+      placeholder: "0.1.0-alpha.13"
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard UI
+        - Companion / room behavior
+        - Memory (Honcho / file memory)
+        - Desktop launcher / installer
+        - CLI / configuration
+        - Other
     validations:
       required: true
   - type: textarea
-    id: description
+    id: problem
     attributes:
-      label: What happened, and what did you expect?
-      description: Include the dashboard or launcher step and a reproducible example when possible.
+      label: What problem would this solve?
+      description: Describe the workflow gap or user need this addresses.
     validations:
       required: true
   - type: textarea
-    id: evidence
+    id: proposal
     attributes:
-      label: Redacted details
-      description: Optional screenshots or logs with credentials and personal information removed.
+      label: Proposed solution
+      description: Describe how you would like this to behave (dashboard controls, defaults, safety boundaries).
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Optional workarounds or alternative designs you tried or considered.

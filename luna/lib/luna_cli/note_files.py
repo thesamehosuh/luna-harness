@@ -2,6 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+from pathlib import Path
+from typing import Any
+
 from luna_core import config_read, people
 from luna_core.runtime import home
 from luna_core.settings import _replace
@@ -12,7 +15,7 @@ class Conflict(ValueError):
     pass
 
 
-def _catalog():
+def _catalog() -> dict[str, dict[str, Any]]:
     from luna_cli.api_models import _registry
     from luna_cli.groups import _catalog as groups
     from luna_core.group_memory import directory
@@ -44,12 +47,12 @@ def _catalog():
     return files
 
 
-def catalog():
+def catalog() -> dict[str, list[dict[str, Any]]]:
     return {'files': [{key: value for key, value in item.items() if key not in {'path', 'group'}}
                       for item in _catalog().values()]}
 
 
-def _file(file_id):
+def _file(file_id: str) -> dict[str, Any]:
     item = _catalog().get(file_id)
     if item is None:
         raise ValueError('Choose a note file from this profile')
@@ -62,24 +65,24 @@ def _file(file_id):
     return item
 
 
-def _read(path):
+def _read(path: Path) -> str:
     if path.exists() and path.stat().st_size > people.MAX_BYTES:
         raise ValueError('This note file is too large to edit')
     return path.read_text(encoding='utf-8') if path.exists() else ''
 
 
-def _revision(file_id, text):
+def _revision(file_id: str, text: str) -> str:
     return hashlib.sha256((str(home().resolve()) + '\0' + file_id + '\0' + text).encode()).hexdigest()
 
 
-def read(file_id):
+def read(file_id: str) -> dict[str, Any]:
     item = _file(file_id)
     content = _read(item['path'])
     return {**{key: value for key, value in item.items() if key not in {'path', 'group'}},
             'content': content, 'revision': _revision(file_id, content)}
 
 
-def save(file_id, content, revision):
+def save(file_id: str, content: str, revision: str) -> dict[str, Any]:
     if not isinstance(content, str) or len(content.encode()) > people.MAX_BYTES:
         raise ValueError('Keep the note file within 256 KiB')
     item = _file(file_id)

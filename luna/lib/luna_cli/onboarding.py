@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from luna_cli import tune
+from luna_core.network import is_loopback_host, is_loopback_url
 
 STEP_ORDER = ("provider", "telegram", "honcho", "character", "wake_test")
 
@@ -157,7 +158,7 @@ def check_provider() -> Dict[str, Any]:
         "opencode-go": "OPENCODE_GO_API_KEY", "anthropic": "ANTHROPIC_API_KEY",
     }.get(provider, "OPENAI_API_KEY")) if isinstance(model, dict) else "OPENAI_API_KEY"
     keys = {key_env: _secret(key_env)} if not _placeholder(_secret(key_env)) else {}
-    loopback = urlparse(base_url).hostname in {"127.0.0.1", "localhost", "::1"}
+    loopback = is_loopback_url(base_url)
     configured = bool(model_name)
     account_connected = False
     if provider:
@@ -271,7 +272,7 @@ def _honcho_base_url(cfg: Optional[Dict[str, Any]] = None) -> str:
 def _container_endpoint(url: str) -> str:
     """A loopback model endpoint means the user's host, not the API container."""
     parsed = urlparse(url)
-    if parsed.hostname in {"localhost", "127.0.0.1", "::1"}:
+    if is_loopback_host(parsed.hostname):
         return parsed._replace(netloc="host.docker.internal" + (f":{parsed.port}" if parsed.port else "")).geturl()
     return url
 
@@ -409,7 +410,7 @@ def _seed_honcho_env(stack: Path, *, refresh: bool = False, worker=None) -> List
     path = stack / ".env"
     if path.exists() and not refresh:
         return []
-    previous = path.read_text().splitlines() if path.exists() else []
+    previous = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     existing = {line.split("=", 1)[0]: line.split("=", 1)[1].strip().strip("'").strip('"')
                 for line in previous if "=" in line and not line.lstrip().startswith("#")}
     lines = [
@@ -419,7 +420,7 @@ def _seed_honcho_env(stack: Path, *, refresh: bool = False, worker=None) -> List
     memory = ((_config().get("luna") or {}).get("memory_stack") or {})
     key = (_secret(str(memory.get("api_key_env") or "LUNA_MEMORY_API_KEY")) or _secret("OPENAI_API_KEY")
            or existing.get("LUNA_MEMORY_API_KEY", ""))
-    if not key and urlparse(str(memory.get("base_url") or "")).hostname in {"localhost", "127.0.0.1", "::1"}:
+    if not key and is_loopback_url(str(memory.get("base_url") or "")):
         key = "local-no-key"
     previous_embedding_key = existing.get("LUNA_EMBEDDING_API_KEY", "")
     if previous_embedding_key == existing.get("LUNA_MEMORY_API_KEY", ""):
@@ -503,7 +504,7 @@ def honcho_up(timeout: int = 180) -> Dict[str, Any]:
         return {"ok": False, "detail": "honcho stack files not found (run install.sh)"}
     memory = ((_config().get("luna") or {}).get("memory_stack") or {})
     key_env = str(memory.get("api_key_env") or "LUNA_MEMORY_API_KEY")
-    local = urlparse(str(memory.get("base_url") or "")).hostname in {"localhost", "127.0.0.1", "::1"}
+    local = is_loopback_url(str(memory.get("base_url") or ""))
     if not local and not (stack / ".env").exists() and _placeholder(_secret(key_env)) and _placeholder(_secret("OPENAI_API_KEY")):
         return {"ok": False, "detail": "Add a memory provider API key below before starting the stack."}
     written = _seed_honcho_env(stack, refresh=(stack / "stack-version").exists())

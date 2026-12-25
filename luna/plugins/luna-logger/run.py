@@ -15,7 +15,9 @@ import time
 from pathlib import Path
 
 _HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(_HERE.parents[1] / "lib"))
+_LIB = _HERE.parents[1] / "lib"
+if _LIB.is_dir() and str(_LIB) not in sys.path:
+    sys.path.insert(0, str(_LIB))
 
 _spec = importlib.util.spec_from_file_location("luna_logger_plugin", _HERE / "__init__.py")
 _mod = importlib.util.module_from_spec(_spec)

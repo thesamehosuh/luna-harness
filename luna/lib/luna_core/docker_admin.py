@@ -25,7 +25,7 @@ def main():
         (keys / "luna-docker.asc").write_bytes(key); (keys / "luna-docker.asc").chmod(0o644)
         source = Path("/etc/apt/sources.list.d/luna-docker.sources")
         if not source.exists():
-            source.write_text(f"Types: deb\nURIs: https://download.docker.com/linux/{distro}\nSuites: {codename}\nComponents: stable\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/luna-docker.asc\n")
+            source.write_text(f"Types: deb\nURIs: https://download.docker.com/linux/{distro}\nSuites: {codename}\nComponents: stable\nArchitectures: amd64\nSigned-By: /etc/apt/keyrings/luna-docker.asc\n", encoding="utf-8")
         subprocess.run(["apt-get", "update"], check=True)
         subprocess.run(["apt-get", "install", "-y", str(package)], check=True)
     elif distro == "fedora":

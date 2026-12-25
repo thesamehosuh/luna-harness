@@ -18,7 +18,7 @@ def rollback(home: Path) -> None:
     if not manifest.exists():
         print("No service units were installed for this home. Nothing to stop.")
         return
-    units = json.loads(manifest.read_text())
+    units = json.loads(manifest.read_text(encoding="utf-8"))
     for unit in units:
         if not isinstance(unit, str) or "/" in unit or not unit.endswith((".service", ".timer")):
             raise ValueError("invalid unit manifest")

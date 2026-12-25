@@ -1,5 +1,6 @@
 """Authenticated dashboard routes for scoped group knowledge."""
 import asyncio
+from collections.abc import Callable
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -21,7 +22,7 @@ class PersonUpdate(BaseModel):
     inherit: bool = False
 
 
-async def run(function, *args):
+async def run(function: Callable[..., Any], *args: Any) -> Any:
     try:
         return await asyncio.to_thread(function, *args)
     except groups.Conflict as exc:
@@ -31,25 +32,25 @@ async def run(function, *args):
 
 
 @router.get("/groups")
-async def list_groups():
+async def list_groups() -> Any:
     return await run(groups.bundle)
 
 
 @router.get("/groups/{group_id}")
-async def get_group(group_id: str):
+async def get_group(group_id: str) -> Any:
     return await run(groups.bundle, group_id)
 
 
 @router.put("/groups/{group_id}/notes")
-async def save_notes(group_id: str, body: NotesUpdate):
+async def save_notes(group_id: str, body: NotesUpdate) -> Any:
     return await run(groups.update_notes, group_id, body.entries, body.revision)
 
 
 @router.put("/groups/{group_id}/people/{user_id}")
-async def save_person(group_id: str, user_id: str, body: PersonUpdate):
+async def save_person(group_id: str, user_id: str, body: PersonUpdate) -> Any:
     return await run(groups.update_person, group_id, user_id, body.values, body.revision, body.inherit)
 
 
 @router.get("/people/scopes")
-async def get_people_scopes():
+async def get_people_scopes() -> Any:
     return await run(groups.people_bundle)

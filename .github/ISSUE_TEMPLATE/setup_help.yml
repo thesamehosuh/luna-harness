@@ -1,5 +1,5 @@
 name: Installation or setup help
-description: A launcher download, installation or dashboard setup step failed.
+description: Get help with a launcher download, installation, or dashboard setup step.
 body:
   - type: markdown
     attributes:
@@ -8,18 +8,32 @@ body:
     id: version
     attributes:
       label: Luna version and operating system
-      placeholder: "0.1.0-alpha.1, Linux x64"
+      placeholder: "0.1.0-alpha.13, Linux x64"
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where did setup get stuck?
+      options:
+        - Downloading the installer or runtime archive
+        - Installing or launching the desktop app
+        - Connecting a model provider or account
+        - Telegram bot setup or pairing
+        - Memory (Honcho / Docker) setup
+        - Updating or rolling back
+        - Other
     validations:
       required: true
   - type: textarea
     id: description
     attributes:
-      label: What happened, and what did you expect?
-      description: Include the dashboard or launcher step and a reproducible example when possible.
+      label: What step failed, and what did you see?
+      description: Describe the steps you took and the exact error message shown in the launcher or dashboard.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Redacted details
-      description: Optional screenshots or logs with credentials and personal information removed.
+      label: Redacted logs or screenshots
+      description: Optional logs or screenshots with API keys, tokens, user IDs, and chat history removed.

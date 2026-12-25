@@ -25,6 +25,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Mapping, Optional, Union
 
+from luna_core.network import is_loopback_host
+
 DEFAULT_BASE_URL = "https://opencode.ai/zen/v1"
 DEFAULT_MODEL = "jev-1.13-free"
 DEFAULT_TIMEOUT = 20.0
@@ -231,9 +233,6 @@ def normalize_fallback_entries(fallback) -> List[Dict[str, Any]]:
     return out
 
 
-_LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1", "0.0.0.0", "host.docker.internal"}
-
-
 def route_tier(entry: Mapping[str, Any]) -> str:
     """Cost class of a jev route: ``free`` | ``local`` | ``paid``.
 
@@ -251,7 +250,7 @@ def route_tier(entry: Mapping[str, Any]) -> str:
     host = ""
     if "://" in base:
         host = base.split("://", 1)[1].split("/", 1)[0].rsplit("@", 1)[-1].split(":", 1)[0]
-    if host in _LOCAL_HOSTS or "local" in provider:
+    if is_loopback_host(host, include_docker=True, include_wildcard=True) or "local" in provider:
         return "local"
     if host:
         try:

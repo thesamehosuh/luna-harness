@@ -8,10 +8,11 @@ from __future__ import annotations
 
 import argparse
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     from luna_core.runtime import home
     from gateway.control_socket import query_gateway_control
     parser = argparse.ArgumentParser(description=__doc__)

@@ -148,7 +148,7 @@ def saved_groups():
         if metadata.is_symlink() or metadata.parent.is_symlink():
             continue
         try:
-            group = scope(**json.loads(metadata.read_text()))
+            group = scope(**json.loads(metadata.read_text(encoding="utf-8")))
             if metadata.parent != directory(group):
                 continue
             path = metadata.parent / "MEMORY.md"
@@ -235,7 +235,7 @@ def tool_handler(args, **kwargs):
             return json.dumps({"scope": group, "source": "Honcho public group history (may span topics)",
                                "content": content, "degraded": memory.degraded}, ensure_ascii=False)
         path = directory(group) / "MEMORY.md"
-        text = path.read_text() if path.exists() else ""
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
         if len(text) > 32_000:
             text = text[:32_000] + "\n[Memory excerpt truncated]"
         return json.dumps({"scope": group, "file": "MEMORY.md", "content": text}, ensure_ascii=False)

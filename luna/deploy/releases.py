@@ -31,7 +31,7 @@ def stage(source, home):
     target = releases / uuid.uuid4().hex
     try:
         assemble(source, target)
-        (target / ".luna-state-home").write_text(str(home.resolve()))
+        (target / ".luna-state-home").write_text(str(home.resolve()), encoding="utf-8")
     except BaseException:
         shutil.rmtree(target, ignore_errors=True)
         raise
@@ -40,7 +40,7 @@ def stage(source, home):
 
 def publish(home, release):
     from hermes_cli._file_lock import acquire
-    with (home / ".release.lock").open("a+") as lock:
+    with (home / ".release.lock").open("a+", encoding="utf-8") as lock:
         acquire(lock)
         return _publish(home, release)
 
@@ -69,7 +69,7 @@ def _snapshot_state(home):
                             raise ValueError("Upgrade state snapshot failed integrity verification")
             else:
                 shutil.copy2(source, target)
-        (staging / "backup.json").write_text(json.dumps({"format": 1, "kind": "upgrade-local", "honcho": "not included; no remote migration", "at": datetime.now(timezone.utc).isoformat()}))
+        (staging / "backup.json").write_text(json.dumps({"format": 1, "kind": "upgrade-local", "honcho": "not included; no remote migration", "at": datetime.now(timezone.utc).isoformat()}), encoding="utf-8")
         target = directory / name
         with tarfile.open(target, "w:gz") as archive:
             for child in staging.iterdir():
@@ -146,7 +146,7 @@ def rollback(home):
     if state.exists():
         with closing(sqlite3.connect(state.as_uri() + "?mode=ro", uri=True)) as conn:
             version = conn.execute("SELECT value FROM schema_meta WHERE key='schema_version'").fetchone()
-        compatible = json.loads(manifest.read_text()).get("data", {}).get("supported_luna_schemas", []) if manifest.exists() else []
+        compatible = json.loads(manifest.read_text(encoding="utf-8")).get("data", {}).get("supported_luna_schemas", []) if manifest.exists() else []
         if version and int(version[0]) not in compatible:
             raise ValueError("Previous release does not declare support for this data schema. Restore its compatible state backup first.")
     return publish(home, previous.resolve())

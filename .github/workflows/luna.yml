@@ -16,13 +16,14 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # 8.2.0
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
         with:
           version: "0.13.5"
           python-version: "3.11"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 26
+          # Matches luna-release.json chat_runtime.node (v22.23.4) and package.json engines.
+          node-version: 22
           cache: npm
       - name: Install runtime and test dependencies
         run: |
@@ -42,6 +43,10 @@ jobs:
           tests/hermes_cli/test_luna_web_server_copy.py
           tests/hermes_cli/test_web_server.py
           tests/hermes_cli/test_update_contract.py
+      - name: Dashboard typecheck
+        run: npm run typecheck --workspace web
+      - name: Dashboard lint
+        run: npm run lint --workspace web
       - name: Dashboard tests
         run: npm test --workspace web
       - name: Bundled companion chat runtime
@@ -71,8 +76,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # v8.2.0
         with:
           version: "0.13.5"
           python-version: ${{ matrix.python }}

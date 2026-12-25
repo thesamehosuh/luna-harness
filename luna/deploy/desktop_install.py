@@ -34,7 +34,7 @@ def install(release, home, uv):
 
     home = validate_luna_home(home)
     home.mkdir(parents=True, exist_ok=True, mode=0o700)
-    with (home / ".release.lock").open("a+") as lock:
+    with (home / ".release.lock").open("a+", encoding="utf-8") as lock:
         acquire(lock)
         return _install(release, home, uv)
 
@@ -58,7 +58,7 @@ def _install(release, home, uv):
         subprocess.run(list(map(str, args)), cwd=release, env=env, check=True, creationflags=0x08000000 if os.name == "nt" else 0)
     marker = home / "current-release.json"
     try:
-        prior_record = json.loads(marker.read_text()) if marker.is_file() else {}
+        prior_record = json.loads(marker.read_text(encoding="utf-8")) if marker.is_file() else {}
         old = (home / prior_record["path"]).resolve() if prior_record else (home / "current").resolve()
         if old.parent != home / "releases": old = home / "no-valid-previous-release"
     except (OSError, ValueError, KeyError, TypeError):
@@ -117,7 +117,7 @@ def _install(release, home, uv):
             if marker.exists() and not prior_record:
                 shutil.copy2(marker, home / (".invalid-release-pointer-" + release.name + ".json"))
             atomic_json(marker, {"format": 1, "path": str(release.relative_to(home)),
-                                 "version": json.loads((release / "luna-release.json").read_text())["version"], "previous": previous})
+                                 "version": json.loads((release / "luna-release.json").read_text(encoding="utf-8"))["version"], "previous": previous})
             print("LUNA_STAGE ready", flush=True)
 
 

@@ -189,7 +189,7 @@ def install_units() -> list[str]:
             if not template.exists():
                 continue
             lines = []
-            for line in template.read_text().splitlines():
+            for line in template.read_text(encoding="utf-8").splitlines():
                 key, separator, value = line.partition("=")
                 if separator and key in {"ExecStart", "Environment", "EnvironmentFile", "WorkingDirectory"}:
                     arguments = [arg.replace("@HERMES_HOME@", str(home)).replace("@REPO_ROOT@", str(home))
@@ -203,7 +203,7 @@ def install_units() -> list[str]:
             unit_name = f"{stem}-{suffix}.{extension}"
             (unit_dir / unit_name).write_text(rendered, encoding="utf-8")
             installed.append(unit_name)
-    (home / ".luna-units.json").write_text(json.dumps(installed) + "\n")
+    (home / ".luna-units.json").write_text(json.dumps(installed) + "\n", encoding="utf-8")
     print("==> installed service definitions (not started or enabled): " + ", ".join(installed))
     return installed
 

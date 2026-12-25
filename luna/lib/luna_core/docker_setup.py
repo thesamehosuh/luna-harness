@@ -35,7 +35,7 @@ def command():
     """Shared by setup, backups and maintenance: never run `docker context use` for normal operations."""
     from luna_core import config_read
     record = home() / "honcho/.docker-runtime.json"
-    value = json.loads(record.read_text()) if record.exists() else {}
+    value = json.loads(record.read_text(encoding="utf-8")) if record.exists() else {}
     binary = _binary() or "docker"
     context = str(config_read.section("luna", "memory_stack", "docker_context", default="") or value.get("context") or "")
     if (home() / "honcho/.embedding-contract.json").exists() and value.get("context") and context != value["context"]:

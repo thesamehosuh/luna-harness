@@ -312,7 +312,7 @@ def enforce(home: str | Path | None = None, *, now: datetime | None = None) -> d
     summary["checked_at"] = (now or datetime.now(timezone.utc)).isoformat()
     summary["last_success_at"] = summary["checked_at"] if not any(isinstance(item, dict) and item.get("failed") for item in summary.values()) else None
     temporary = root / ".retention-status.tmp"
-    temporary.write_text(json.dumps(summary))
+    temporary.write_text(json.dumps(summary), encoding="utf-8")
     temporary.chmod(0o600)
     os.replace(temporary, root / ".retention-status.json")
     return summary
@@ -403,6 +403,6 @@ def status(home=None):
     import json
     path = _home(str(home) if home else None) / ".retention-status.json"
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"last_success_at": None, "coverage": "not yet checked"}

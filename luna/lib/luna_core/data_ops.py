@@ -144,7 +144,7 @@ def backup():
             if result.returncode:
                 raise RuntimeError("Managed memory backup failed; no complete backup was published")
             report["honcho"] = "pg_dump"
-        (stage / "backup.json").write_text(json.dumps(report))
+        (stage / "backup.json").write_text(json.dumps(report), encoding="utf-8")
         target = directory / name
         temporary_archive = target.with_suffix(".partial")
         try:
@@ -177,7 +177,7 @@ def restore(name):
                 if top not in {*FILES, *TREES, "backup.json", "honcho.dump"} and not (top.endswith(".db") and len(Path(top).parts) == 1):
                     raise ValueError("Unsupported backup contents")
             archive.extractall(stage, filter="data")
-        if json.loads((stage / "backup.json").read_text()).get("format") != 1:
+        if json.loads((stage / "backup.json").read_text(encoding="utf-8")).get("format") != 1:
             raise ValueError("Unsupported backup format")
         dump = stage / "honcho.dump"
         if dump.exists():

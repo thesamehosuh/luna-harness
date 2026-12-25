@@ -10,7 +10,7 @@ SPEC = Path(__file__).resolve().parents[1] / "lib/luna_core/embedding-model.json
 
 
 def bundle(destination):
-    spec = json.loads(SPEC.read_text())
+    spec = json.loads(SPEC.read_text(encoding="utf-8"))
     destination.mkdir(parents=True, exist_ok=True)
     for name, file in spec["files"].items():
         target = destination / name
@@ -27,14 +27,14 @@ def bundle(destination):
         if size != file["bytes"] or hashlib.sha256(partial.read_bytes()).hexdigest() != file["sha256"]:
             raise ValueError("Embedding artifact failed verification")
         os.replace(partial, target)
-    (destination / "model.json").write_text(json.dumps(spec, indent=2) + "\n")
+    (destination / "model.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
     (destination / "NOTICE").write_text(
         "Luna multilingual embeddings\n"
         "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2\n"
         "Copyright its model contributors. Licensed under Apache License, Version 2.0.\n"
         "Generic int8 ONNX conversion: Xenova/paraphrase-multilingual-MiniLM-L12-v2.\n"
         "Model/export revisions and artifact hashes are recorded in model.json.\n"
-        "Luna adds token-weighted long-document pooling and normalized vectors.\n")
+        "Luna adds token-weighted long-document pooling and normalized vectors.\n", encoding="utf-8")
     # Full license is vendored in the source; no mutable license download during builds.
     license_path = SPEC.with_name("embedding-LICENSE.txt")
     (destination / "LICENSE").write_bytes(license_path.read_bytes())

@@ -48,7 +48,7 @@ def probe(root: Path, fixtures: Path) -> dict:
         decisions.append(dataclasses.asdict(decision))
     rooms = {}
     for path in sorted(fixtures.glob("*.json")):
-        fixture = json.loads(path.read_text())
+        fixture = json.loads(path.read_text(encoding="utf-8"))
         conn = db.connect(":memory:")
         db.init_db(conn)
         registry = IdentityRegistry(conn)

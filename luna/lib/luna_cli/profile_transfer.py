@@ -16,6 +16,8 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from luna_core.network import is_loopback_host
+
 MAX_BYTES = 2 * 1024 * 1024
 FORMAT = "luna-profile"
 VERSION = 1
@@ -96,7 +98,7 @@ def portable_config(config):
             if parsed.username or parsed.password or parsed.query or parsed.fragment:
                 omitted.add(".".join(path))
                 return ""
-            if parsed.hostname in {"localhost", "127.0.0.1", "::1", "host.docker.internal"}:
+            if is_loopback_host(parsed.hostname, include_docker=True):
                 omitted.add(".".join(path))
                 return ""
         if value is not None and not isinstance(value, (str, int, float, bool)):

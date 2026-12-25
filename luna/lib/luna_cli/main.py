@@ -28,7 +28,7 @@ def luna_home() -> str:
     installed = Path(sys.prefix).parent
     marker = installed / ".luna-state-home"
     if marker.is_file():
-        default = marker.read_text().strip()
+        default = marker.read_text(encoding="utf-8").strip()
     else:
         from hermes_constants import _get_platform_default_hermes_home
         default = str(installed) if (installed / ".luna-assemble-manifest.json").is_file() else str(_get_platform_default_hermes_home())

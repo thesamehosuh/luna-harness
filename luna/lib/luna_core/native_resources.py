@@ -18,7 +18,7 @@ def lease(root, session, timeout=30):
     deadline = time.monotonic() + timeout
     while True:
         for index in range(slots):
-            worker = (directory / f"{index}.lock").open("a+")
+            worker = (directory / f"{index}.lock").open("a+", encoding="utf-8")
             try:
                 acquire(worker, blocking=False)
             except BlockingIOError:
@@ -31,7 +31,7 @@ def lease(root, session, timeout=30):
             try:
                 locks = root / "leases"
                 locks.mkdir(parents=True, exist_ok=True, mode=0o700)
-                activity = (locks / f"{session}.lock").open("a+")
+                activity = (locks / f"{session}.lock").open("a+", encoding="utf-8")
                 acquire(activity, blocking=False)
             except BlockingIOError:
                 worker.close()
@@ -50,7 +50,7 @@ def lease(root, session, timeout=30):
 def idle(root, session):
     locks = root / "leases"
     locks.mkdir(parents=True, exist_ok=True, mode=0o700)
-    handle = (locks / f"{session}.lock").open("a+")
+    handle = (locks / f"{session}.lock").open("a+", encoding="utf-8")
     try:
         acquire(handle, blocking=False)
     except BlockingIOError:

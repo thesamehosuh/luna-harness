@@ -43,15 +43,15 @@ def installation():
 
 
 def running_version():
-    return json.loads((Path(__file__).resolve().parents[3] / "luna-release.json").read_text())["version"]
+    return json.loads((Path(__file__).resolve().parents[3] / "luna-release.json").read_text(encoding="utf-8"))["version"]
 
 
 def installed_version(root):
     marker = root / "current-release.json"
     if marker.is_file():
-        return json.loads(marker.read_text())["version"]
+        return json.loads(marker.read_text(encoding="utf-8"))["version"]
     manifest = root / "current/luna-release.json"
-    return json.loads(manifest.read_text())["version"] if manifest.is_file() else running_version()
+    return json.loads(manifest.read_text(encoding="utf-8"))["version"] if manifest.is_file() else running_version()
 
 
 def _fetch(url, limit, accept):
@@ -173,7 +173,7 @@ def _checked_release(root, current, *, force=False):
     cache = root / "cache/luna-release-check.json"
     if not force:
         try:
-            cached = json.loads(cache.read_text())
+            cached = json.loads(cache.read_text(encoding="utf-8"))
             if cached["checked_at"] + 900 > time.time():
                 descriptor = cached["release"]
                 version = descriptor["version"]
@@ -267,7 +267,7 @@ def unpack(archive, target, version):
             with source.extractfile(member) as incoming, destination.open("xb") as output:
                 shutil.copyfileobj(incoming, output)
             destination.chmod(member.mode & 0o755)
-    manifest = json.loads((target / "luna-release.json").read_text())
+    manifest = json.loads((target / "luna-release.json").read_text(encoding="utf-8"))
     if manifest.get("product") != "Luna" or manifest.get("version") != version:
         raise ValueError("The runtime identity did not match the release")
 
@@ -289,7 +289,7 @@ def install(descriptor, root):
         raise ValueError("This is not a managed Luna installation")
     require_stopped(root)
     from hermes_cli._file_lock import acquire
-    with (root / ".luna-update.lock").open("a+") as lock:
+    with (root / ".luna-update.lock").open("a+", encoding="utf-8") as lock:
         acquire(lock, blocking=False)
         if _version(descriptor["version"]) <= _version(installed_version(root)):
             return installed_version(root)

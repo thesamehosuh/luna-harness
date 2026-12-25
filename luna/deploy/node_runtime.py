@@ -21,7 +21,7 @@ def _archive(url, target):
     cache.mkdir(parents=True, exist_ok=True, mode=0o700)
     archive = cache / target["filename"]
     partial = archive.with_suffix(archive.suffix + ".partial")
-    with (cache / (archive.name + ".lock")).open("a+") as lock:
+    with (cache / (archive.name + ".lock")).open("a+", encoding="utf-8") as lock:
         acquire(lock)
         if archive.is_file() and hashlib.sha256(archive.read_bytes()).hexdigest() == target["sha256"]:
             return archive
@@ -60,7 +60,7 @@ def _archive(url, target):
 
 
 def install(release):
-    manifest = json.loads(Path(__file__).with_name("node-releases.json").read_text())
+    manifest = json.loads(Path(__file__).with_name("node-releases.json").read_text(encoding="utf-8"))
     system = {"Linux": "linux", "Darwin": "darwin", "Windows": "win32"}.get(platform.system())
     arch = {"x86_64": "x64", "AMD64": "x64", "aarch64": "arm64", "arm64": "arm64"}.get(platform.machine())
     target = manifest["targets"].get(f"{system}-{arch}")

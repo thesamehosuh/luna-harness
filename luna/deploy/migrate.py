@@ -64,7 +64,7 @@ def snapshot(source: Path, destination: Path, *, dry_run: bool = False) -> dict:
                         if dst.execute("PRAGMA quick_check").fetchone()[0] != "ok":
                             raise ValueError(f"SQLite integrity check failed: {relative}")
                 report["databases"][str(relative)] = "verified SQLite backup"
-        (staging / ".luna-migration.json").write_text(json.dumps(report, indent=2) + "\n")
+        (staging / ".luna-migration.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         if destination.exists():
             destination.rmdir()  # checked empty above; refuses if another process put anything here
         staging.rename(destination)

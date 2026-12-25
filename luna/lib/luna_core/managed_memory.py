@@ -18,7 +18,7 @@ from luna_core.settings import _replace
 
 def status():
     path = home() / "honcho/.setup-status.json"
-    try: return json.loads(path.read_text())
+    try: return json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError): return {"stage": "idle", "detail": "Memory has not been set up"}
 
 
@@ -31,7 +31,7 @@ def _contract(stack):
     wanted = {"model": MODEL["id"], "revision": MODEL["revision"], "dimensions": MODEL["dimensions"],
               "weights": MODEL["files"]["model.onnx"]["sha256"], "pooling": MODEL["pooling"]}
     path = stack / ".embedding-contract.json"
-    if path.exists() and json.loads(path.read_text()) != wanted:
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) != wanted:
         raise ValueError("This memory index uses a different embedding model. Export/backup and migrate it before switching models; the existing database has been kept.")
     env = stack / ".env"
     if not path.exists() and env.exists():
@@ -49,7 +49,7 @@ def _serialized_lifecycle(function):
         if not stack.is_dir():
             return function(*args, **kwargs)
         from hermes_cli._file_lock import acquire
-        with (stack / ".lifecycle.lock").open("a+") as lock:
+        with (stack / ".lifecycle.lock").open("a+", encoding="utf-8") as lock:
             acquire(lock)
             return function(*args, **kwargs)
     return serialized
@@ -122,7 +122,7 @@ def setup(timeout=180):
     if not stack.exists():
         source = Path(__file__).resolve().parents[3] / "luna/honcho"
         shutil.copytree(source, stack)
-    with (stack / ".setup.lock").open("a+") as lock:
+    with (stack / ".setup.lock").open("a+", encoding="utf-8") as lock:
         try: acquire(lock, blocking=False)
         except BlockingIOError:
             return {"ok": False, "detail": "Memory setup is already running", "progress": status()}

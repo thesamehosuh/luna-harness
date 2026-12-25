@@ -431,7 +431,7 @@ def character_identity():
     from luna_core.runtime import home
     configured = config_read.section("luna", "character", default={}) or {}
     try:
-        first = (home() / "SOUL.md").read_text().splitlines()[0]
+        first = (home() / "SOUL.md").read_text(encoding="utf-8").splitlines()[0]
         title = first[2:].strip()[:80] if first.startswith("# ") else "Companion"
     except (OSError, IndexError):
         title = "Companion"
@@ -443,7 +443,7 @@ def character_brief():
     from luna_core.runtime import home
     name, aliases = character_identity()
     try:
-        soul = (home() / "SOUL.md").read_text()[:1500]
+        soul = (home() / "SOUL.md").read_text(encoding="utf-8")[:1500]
     except OSError:
         soul = "A companion in this room."
     return f"Companion name: {name}. Aliases: {', '.join(aliases)}. Persona:\n{soul}"

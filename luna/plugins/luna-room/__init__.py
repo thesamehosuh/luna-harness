@@ -26,8 +26,6 @@ per_line_chars, thread_depth), with env overrides:
 
 from __future__ import annotations
 
-from luna_core.runtime import home as runtime_home, getenv
-
 import logging
 import os
 import sys
@@ -38,11 +36,12 @@ from typing import Any, Dict, Optional
 
 # Make the shared library importable whether or not install.sh wired it into site-packages.
 _LIB = Path(__file__).resolve().parents[2] / "lib"
-if str(_LIB) not in sys.path:
+if _LIB.is_dir() and str(_LIB) not in sys.path:
     sys.path.insert(0, str(_LIB))
 
 from luna_core import config_read  # noqa: E402
 from luna_core import db as luna_db  # noqa: E402
+from luna_core.runtime import getenv, home as runtime_home  # noqa: E402
 from luna_core.identity import IdentityRegistry, apply_overrides, normalize_platform  # noqa: E402
 from luna_core.indexer import parse_observed_content  # noqa: E402
 from luna_core.room import (  # noqa: E402

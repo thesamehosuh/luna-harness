@@ -22,7 +22,7 @@ def rollback():
     root = home()
     if root.parent.name == "profiles": root = root.parent.parent
     with ExitStack() as stack:
-        lock = stack.enter_context((root / ".release.lock").open("a+"))
+        lock = stack.enter_context((root / ".release.lock").open("a+", encoding="utf-8"))
         acquire(lock)
         stack.enter_context(settings_lock(root))
         from hermes_constants import set_hermes_home_override, reset_hermes_home_override
@@ -32,15 +32,15 @@ def rollback():
         finally:
             reset_hermes_home_override(token)
         path = root / "current-release.json"
-        current = json.loads(path.read_text())
+        current = json.loads(path.read_text(encoding="utf-8"))
         previous = current.get("previous")
         if not previous:
             fallback = root / "previous-release.json"
-            previous = json.loads(fallback.read_text()) if fallback.exists() else None
+            previous = json.loads(fallback.read_text(encoding="utf-8")) if fallback.exists() else None
         if not previous: raise ValueError("No previous verified runtime is available")
         target = _release(root, previous)
         _release(root, current)
-        supported = json.loads((target / "luna-release.json").read_text()).get("data", {}).get("supported_luna_schemas", [])
+        supported = json.loads((target / "luna-release.json").read_text(encoding="utf-8")).get("data", {}).get("supported_luna_schemas", [])
         for owner in [root, *[p for p in (root / "profiles").glob("*") if p.is_dir()]]:
             database = owner / "luna-state.db"
             if database.exists():

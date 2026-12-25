@@ -45,7 +45,7 @@ DEFAULT_PATTERNS = [
 def find_amdgpu_hwmon() -> Path | None:
     for d in sorted(Path("/sys/class/hwmon").glob("hwmon*")):
         try:
-            if (d / "name").read_text().strip() == "amdgpu" and (d / "fan1_input").exists():
+            if (d / "name").read_text(encoding="utf-8").strip() == "amdgpu" and (d / "fan1_input").exists():
                 return d
         except OSError:
             continue
@@ -63,7 +63,7 @@ class Guard:
     @staticmethod
     def _fan_max(hwmon: Path) -> int:
         try:
-            return int((hwmon / "fan1_max").read_text().strip()) or 3500
+            return int((hwmon / "fan1_max").read_text(encoding="utf-8").strip()) or 3500
         except OSError:
             return 3500
 
@@ -79,8 +79,8 @@ class Guard:
                 pass
 
     def read_fan(self) -> tuple[int, int]:
-        rpm = int(self.fan_input.read_text().strip())
-        pwm = int(self.pwm.read_text().strip()) if self.pwm.exists() else -1
+        rpm = int(self.fan_input.read_text(encoding="utf-8").strip())
+        pwm = int(self.pwm.read_text(encoding="utf-8").strip()) if self.pwm.exists() else -1
         return rpm, pwm
 
     def kill_gpu_load(self) -> None:

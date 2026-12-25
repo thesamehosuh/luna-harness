@@ -42,7 +42,7 @@ def _catalog(conn):
         add(group["platform"], group["chat_id"], group["thread_id"])
     names = {}
     try:
-        saved = json.loads((home() / "channel_directory.json").read_text())
+        saved = json.loads((home() / "channel_directory.json").read_text(encoding="utf-8"))
         for platform, rows in (saved.get("platforms") or {}).items():
             for row in rows:
                 if isinstance(row, dict) and row.get("id"):
@@ -84,7 +84,7 @@ def _notes(group):
         raise ValueError("Group memory cannot be a linked file")
     if path.exists() and path.stat().st_size > 256_000:
         raise ValueError("Group memory is too large to open")
-    raw = path.read_text() if path.exists() else ""
+    raw = path.read_text(encoding="utf-8") if path.exists() else ""
     entries = list(dict.fromkeys(MemoryStore._parse_entries(raw)))
     return {"entries": entries, "chars": len(ENTRY_DELIMITER.join(entries)), "revision": _revision(entries)}
 

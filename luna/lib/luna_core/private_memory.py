@@ -19,7 +19,7 @@ def _excerpt(path, query):
         return ""
     if path.stat().st_size > 256_000:
         raise ValueError("Private memory is too large to share through this tool")
-    text = path.read_text()
+    text = path.read_text(encoding="utf-8")
     entries = [entry.strip() for entry in text.split("\n§\n") if entry.strip()]
     tokens = set(re.findall(r"\w{2,}", query.lower()))
     if tokens:

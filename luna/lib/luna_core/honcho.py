@@ -153,7 +153,7 @@ def connection_settings():
     from luna_core.runtime import home, getenv
     import json
     path = home() / "honcho.json"
-    raw = json.loads(path.read_text()) if path.exists() else {}
+    raw = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     host = owned_host_block(raw)
     cfg = config_read.section("honcho", default={}) or {}
     return {

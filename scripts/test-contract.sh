@@ -2,7 +2,7 @@
 # Private-API + prompt-cache contract set for the Luna harness.
 #
 # Run after EVERY upstream merge. A failing private-symbol contract BLOCKS the merge until the
-# pin/engine-edit is reconciled (see AGENTS.md §6 and §7).
+# pin/engine-edit is reconciled (see AGENTS.md §4 and §5).
 #
 # The source-level contract tests run anywhere. The upstream gateway subset needs the hermes runtime
 # deps (and pytest); set HERMES_PY or it is auto-detected from $HERMES_HOME/venv.

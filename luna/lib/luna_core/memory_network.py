@@ -10,7 +10,7 @@ from luna_core.settings import _replace
 
 
 def connection():
-    try: return json.loads((home() / "honcho/.connection.json").read_text())
+    try: return json.loads((home() / "honcho/.connection.json").read_text(encoding="utf-8"))
     except (OSError, ValueError): return {"mode": "bridge"}
 
 
@@ -41,7 +41,7 @@ def _loopback(stack, *, database_port=0, redis_port=0):
         "database": {"ports": ["127.0.0.1::5432"]}, "redis": {"ports": ["127.0.0.1::6379"]}}}
     path = stack / "docker-compose.connection.yaml"
     try:
-        previous = yaml.safe_load(path.read_text()) or {}
+        previous = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     except (OSError, yaml.YAMLError):
         previous = {}
     previous_environment = (previous.get("services", {}).get("api", {}).get("environment") or {})

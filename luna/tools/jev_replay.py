@@ -19,7 +19,7 @@ def main():
     args = parser.parse_args()
     result = replay(args.db, load_config(), args.limit)
     if args.json:
-        Path(args.json).write_text(json.dumps(result, indent=2))
+        Path(args.json).write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result, indent=2))
     return 0
 

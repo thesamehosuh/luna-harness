@@ -28,12 +28,12 @@ def build(source: Path, output: Path, *, skip_build: bool = False, download_base
         destination.parent.mkdir(parents=True, exist_ok=True)
         import shutil
         shutil.copy2(source / "ui-tui/dist/entry.js", destination)
-        (destination.parent / "package.json").write_text('{"name":"luna-chat","private":true,"type":"module"}\n')
+        (destination.parent / "package.json").write_text('{"name":"luna-chat","private":true,"type":"module"}\n', encoding="utf-8")
     if not (source / "hermes_cli/web_dist/index.html").is_file():
         raise ValueError("dashboard assets are missing")
     if not (source / "hermes_cli/tui_dist/entry.js").is_file():
         raise ValueError("dashboard chat assets are missing")
-    version = json.loads((source / "luna-release.json").read_text())["version"]
+    version = json.loads((source / "luna-release.json").read_text(encoding="utf-8"))["version"]
     output.mkdir(parents=True, exist_ok=True)
     artifact = output / f"luna-{version}.tar.gz"
     with tempfile.TemporaryDirectory(prefix="luna-release-") as tmp:
@@ -48,20 +48,20 @@ def build(source: Path, output: Path, *, skip_build: bool = False, download_base
         windows = runtime / "luna/deploy/windows-bootstrap.ps1"
         shutil.copy2(source / "scripts/install.ps1", windows)
         inventory = runtime / ".luna-assemble-manifest.json"
-        entries = json.loads(inventory.read_text())
+        entries = json.loads(inventory.read_text(encoding="utf-8"))
         entries["files"] = sorted(set(entries["files"]) | {str(p.relative_to(runtime)) for p in assets.rglob("*") if p.is_file()} | {str(windows.relative_to(runtime))})
-        inventory.write_text(json.dumps(entries, indent=2) + "\n")
+        inventory.write_text(json.dumps(entries, indent=2) + "\n", encoding="utf-8")
         with tarfile.open(artifact, "w:gz") as tar:
             tar.add(runtime, arcname=runtime.name)
     checksum = hashlib.sha256(artifact.read_bytes()).hexdigest()
-    artifact.with_suffix(artifact.suffix + ".sha256").write_text(f"{checksum}  {artifact.name}\n")
+    artifact.with_suffix(artifact.suffix + ".sha256").write_text(f"{checksum}  {artifact.name}\n", encoding="utf-8")
     if download_base:
         from urllib.parse import urlparse
         if urlparse(download_base).scheme != "https":
             raise ValueError("Published release URLs require HTTPS")
         (output / "luna-launcher-release.json").write_text(json.dumps({
             "version": version, "runtime": {"url": download_base.rstrip("/") + "/" + artifact.name, "sha256": checksum}
-        }, indent=2) + "\n")
+        }, indent=2) + "\n", encoding="utf-8")
     return artifact
 
 

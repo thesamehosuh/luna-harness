@@ -589,16 +589,16 @@ async def get_data_status():
     root = home()
     from pathlib import Path
     manifest = Path(__file__).resolve().parents[3] / "luna-release.json"
-    product = json.loads(manifest.read_text()) if manifest.exists() else {}
+    product = json.loads(manifest.read_text(encoding="utf-8")) if manifest.exists() else {}
     from hermes_cli.product_runtime import installation_home
     install = installation_home(root)
     try:
-        pointer = json.loads((install / "current-release.json").read_text())
+        pointer = json.loads((install / "current-release.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pointer = {}
     previous = pointer.get("previous") or {}
     try:
-        native = json.loads((root / ".native-status.json").read_text())
+        native = json.loads((root / ".native-status.json").read_text(encoding="utf-8"))
     except (OSError, ValueError):
         native = None
     return {"product": product, "inventory": data_ops.INVENTORY, "retention": retention.status(), "delivery": api_models.memory_delivery(),

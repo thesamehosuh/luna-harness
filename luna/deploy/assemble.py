@@ -61,7 +61,7 @@ def assemble(source: Path, target: Path, *, dry_run: bool = False) -> list[str]:
     if not dry_run:
         assemble(source, target, dry_run=True)
     old_manifest = target / ".luna-assemble-manifest.json"
-    old_files = json.loads(old_manifest.read_text()).get("files", []) if old_manifest.exists() else []
+    old_files = json.loads(old_manifest.read_text(encoding="utf-8")).get("files", []) if old_manifest.exists() else []
     copied: list[str] = []
 
     def copy_tree(root: Path, dest: Path, relative: Path, overlay: bool = False):
@@ -105,7 +105,7 @@ def assemble(source: Path, target: Path, *, dry_run: bool = False) -> list[str]:
             if stale.resolve().is_relative_to(target) and stale.is_file():
                 stale.unlink()
         manifest = {"format": 1, "generated": datetime.now(timezone.utc).isoformat(), "files": copied}
-        (target / ".luna-assemble-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+        (target / ".luna-assemble-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     return copied
 
 

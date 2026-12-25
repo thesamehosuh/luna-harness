@@ -6,7 +6,7 @@ import json
 import threading
 import os
 
-MODEL = json.loads(Path(__file__).with_name("embedding-model.json").read_text())
+MODEL = json.loads(Path(__file__).with_name("embedding-model.json").read_text(encoding="utf-8"))
 
 
 def model_directory():
