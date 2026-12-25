@@ -106,7 +106,7 @@ export default function MemoryPage() {
     </div>
     <div role="tablist" aria-label="Memory views" className="flex gap-1 border-b border-border">
       {([['files', 'Files'], ['settings', 'Settings']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} aria-controls={`memory-${id}`} id={`memory-tab-${id}`}
-        className={`border-b-2 px-4 py-3 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
+        className={`rounded-none border-b-2 px-4 py-3 text-sm font-medium outline-none transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
         onClick={() => setParams(current => { const next = new URLSearchParams(current); if (id === "settings") next.set("tab", id); else next.delete("tab"); return next; })}>{label}</button>)}
     </div>
     {tab === "files" ? <div id="memory-files" role="tabpanel" aria-labelledby="memory-tab-files"><NoteFilesEditor /></div> : <div id="memory-settings" role="tabpanel" aria-labelledby="memory-tab-settings" className="space-y-4">
