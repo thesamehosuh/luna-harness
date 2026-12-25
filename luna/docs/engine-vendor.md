@@ -274,7 +274,7 @@ part of this redesign.
 
 - `apps/bootstrap-installer/src-tauri/src/lib.rs`, `apps/bootstrap-installer/src-tauri/src/launcher.rs`:
   adapt the existing Tauri bootstrap into Luna's verified-runtime launcher, keeping the existing
-  `events.rs` and `powershell.rs` console decoder and tests. Dashboard webviews cannot invoke
+  `powershell.rs` console decoder and tests. Dashboard webviews cannot invoke
   setup commands: Rust checks the calling window label and bundled origin explicitly.
 - `apps/bootstrap-installer/src-tauri/src/desktop_controls.rs`,
   `apps/bootstrap-installer/src/desktop-controls.tsx`: opt-in launch at login, background/tray
