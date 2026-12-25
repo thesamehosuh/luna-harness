@@ -768,7 +768,7 @@ export default function ProfileBuilderPage() {
                       </Label>
                       <textarea
                         id="pb-mcp-env"
-                        className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-courier shadow-sm placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30"
+                        className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-mono shadow-sm placeholder:text-muted-foreground focus-visible:border-foreground/25 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30"
                         placeholder={"API_KEY=secret\nDEBUG=1"}
                         value={mcpDraft.env}
                         onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) =>

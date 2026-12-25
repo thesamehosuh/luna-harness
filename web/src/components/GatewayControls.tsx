@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Play, RotateCw, Server, Square } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
 import { api, type StatusResponse, type GatewayServiceStatus } from "@/lib/api";
 import { errorMessage } from "@/lib/api-error";
 import { runGatewayAction, runGatewayServiceAction, type GatewayAction } from "@/lib/gateway-lifecycle";

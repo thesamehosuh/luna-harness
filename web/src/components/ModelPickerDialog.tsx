@@ -3,7 +3,7 @@ import { Checkbox } from "@nous-research/ui/ui/components/checkbox";
 import { Spinner } from "@nous-research/ui/ui/components/spinner";
 import { Input } from "@/components/ui/Input";
 import { Label } from "@/components/ui/Label";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
 import type { GatewayClient } from "@/lib/gatewayClient";
 import type { ModelOptionProvider, ModelOptionsResult } from "@hermes/shared";
 import { Check, RefreshCw, Search, X } from "lucide-react";
@@ -446,7 +446,7 @@ export function ModelPickerDialog(props: Props) {
               />
 
               <Label
-                className="font-mondwest normal-case tracking-normal text-xs text-muted-foreground cursor-pointer"
+                className="font-sans normal-case tracking-normal text-xs text-muted-foreground cursor-pointer"
                 htmlFor="model-picker-persist-global"
               >
                 Use for future conversations too

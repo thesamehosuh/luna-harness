@@ -333,7 +333,7 @@ function CronAdvancedFields({
             <Label htmlFor={`${idPrefix}-context-from`}>context_from job IDs</Label>
             <textarea
               id={`${idPrefix}-context-from`}
-              className="flex min-h-[64px] w-full border border-border bg-background/40 px-3 py-2 text-xs font-courier shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
+              className="flex min-h-[64px] w-full border border-border bg-background/40 px-3 py-2 text-xs font-mono shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
               placeholder="one job id per line"
               value={form.context_from}
               onChange={(e) => update("context_from", e.target.value)}
@@ -410,7 +410,7 @@ function CronJobFormFields({
         <Label htmlFor={`${idPrefix}-prompt`}>{t.cron.prompt}</Label>
         <textarea
           id={`${idPrefix}-prompt`}
-          className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-courier shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
+          className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-mono shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
           placeholder={t.cron.promptPlaceholder}
           value={form.prompt}
           onChange={(e) => update("prompt", e.target.value)}
@@ -1043,7 +1043,7 @@ export default function CronPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="create-cron-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 {t.cron.newJob}
               </h2>
@@ -1118,7 +1118,7 @@ export default function CronPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="edit-cron-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 Edit job
               </h2>

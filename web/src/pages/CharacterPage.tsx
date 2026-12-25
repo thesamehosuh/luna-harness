@@ -121,8 +121,14 @@ export default function CharacterPage() {
   }, [applyBundle, showToast]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    lunaApi
+      .getCharacter()
+      .then((bundle) => { if (active) applyBundle(bundle); })
+      .catch((e) => { if (active) showToast(`Could not load character: ${errorMessage(e)}`, "error"); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [applyBundle, showToast]);
 
   useEffect(() => {
     setEnd(

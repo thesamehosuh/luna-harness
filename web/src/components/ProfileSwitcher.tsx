@@ -68,7 +68,7 @@ export function ProfileSwitcher({ collapsed }: ProfileSwitcherProps) {
           isOther &&
             "[&_button]:border-warning/50 [&_button]:text-warning",
         )}
-        id="hermes-profile-switcher"
+        id="luna-profile-switcher"
         onValueChange={selectProfile}
         value={profile}
       >

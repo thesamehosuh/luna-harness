@@ -46,7 +46,37 @@ export default function GroupsPage() {
     } catch (e) { if (version === generation.current) setError(errorMessage(e)); }
     finally { if (version === generation.current) setLoading(false); }
   }, [active, setParams]);
-  useEffect(() => { void load(); return () => { generation.current++; }; }, [load]);
+  useEffect(() => {
+    const gen = generation;
+    let activeRun = true;
+    const version = ++gen.current;
+    const req = active ? groupsApi.get(active) : groupsApi.list();
+    req
+      .then((data) => {
+        if (!activeRun || version !== gen.current) return;
+        if (!active && data.groups.length) {
+          setParams({ group: data.groups[0].id }, { replace: true });
+          return;
+        }
+        const text = data.group?.notes.entries.join("\n\n") || "";
+        setBundle(data);
+        setNotes(text);
+        setNoteBaseline(text);
+        setNoteRevision(data.group?.notes.revision || "");
+        setEditing(null);
+        setError("");
+      })
+      .catch((e) => {
+        if (activeRun && version === gen.current) setError(errorMessage(e));
+      })
+      .finally(() => {
+        if (activeRun && version === gen.current) setLoading(false);
+      });
+    return () => {
+      activeRun = false;
+      gen.current++;
+    };
+  }, [active, setParams]);
   const saveNotes = async () => {
     if (!group) return false;
     setBusy(true); setError(""); setSaved("");

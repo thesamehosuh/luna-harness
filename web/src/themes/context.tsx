@@ -219,6 +219,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- context hook co-located with provider
 export function useTheme(): ThemeContextValue {
   return useContext(ThemeContext);
 }

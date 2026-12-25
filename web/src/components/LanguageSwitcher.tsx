@@ -34,6 +34,27 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
   const dropdownRef = useRef<HTMLDivElement>(null);
   const narrowViewport = useBelowBreakpoint(640);
   const useMobileSheet = Boolean(dropUp && narrowViewport);
+  const [dropUpPos, setDropUpPos] = useState<{ bottom: number; left: number } | null>(null);
+
+  const updateDropUpPos = () => {
+    if (!dropUp || useMobileSheet) return;
+    const rect = containerRef.current?.getBoundingClientRect();
+    setDropUpPos(
+      rect ? { bottom: window.innerHeight - rect.top + 4, left: rect.left } : null,
+    );
+  };
+
+  useEffect(() => {
+    if (!open || !dropUp || useMobileSheet) return;
+    const onResize = () => {
+      const rect = containerRef.current?.getBoundingClientRect();
+      setDropUpPos(
+        rect ? { bottom: window.innerHeight - rect.top + 4, left: rect.left } : null,
+      );
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [open, dropUp, useMobileSheet]);
 
   useEffect(() => {
     if (!open) return;
@@ -66,7 +87,11 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
     <div ref={containerRef} className="relative inline-flex">
       <Button
         ghost
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          const next = !open;
+          if (next) updateDropUpPos();
+          setOpen(next);
+        }}
         title={t.language.switchTo}
         aria-label={t.language.switchTo}
         aria-haspopup="listbox"
@@ -104,7 +129,6 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
       )}
 
       {open && !useMobileSheet && (() => {
-        const rect = containerRef.current?.getBoundingClientRect();
         const dropdown = (
           <div
             ref={dropdownRef}
@@ -114,11 +138,7 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
               dropUp ? "fixed z-[100]" : "absolute z-50 right-0 top-full mt-1",
             )}
             role="listbox"
-            style={
-              dropUp && rect
-                ? { bottom: window.innerHeight - rect.top + 4, left: rect.left }
-                : undefined
-            }
+            style={dropUp && dropUpPos ? dropUpPos : undefined}
           >
             <LanguageSwitcherOptions
               allLocales={allLocales}

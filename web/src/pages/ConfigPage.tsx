@@ -134,7 +134,9 @@ export default function ConfigPage() {
   const [yamlLoading, setYamlLoading] = useState(false);
   const [yamlSaving, setYamlSaving] = useState(false);
   const [configPath, setConfigPath] = useState<string | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("");
+  const activeCategory = selectedCategory || categoryOrder[0] || "";
+  const setActiveCategory = setSelectedCategory;
   const [confirmReset, setConfirmReset] = useState(false);
   // The YAML as last loaded from disk. Typed edits are compared against this, so reloading the
   // textarea (or saving it) both clear the dirty state — see `handleYamlLoad`.
@@ -264,46 +266,46 @@ export default function ConfigPage() {
       .catch(() => {});
   }, [setLoadedConfig]);
 
-  // Set active category when categories load
+  // Load YAML when switching to YAML mode.
+  const failedToLoadRawRef = useRef(t.config.failedToLoadRaw);
   useEffect(() => {
-    if (categoryOrder.length > 0 && !activeCategory) {
-      setActiveCategory(categoryOrder[0]);
-    }
-  }, [categoryOrder, activeCategory]);
+    failedToLoadRawRef.current = t.config.failedToLoadRaw;
+  }, [t.config.failedToLoadRaw]);
 
-  // Load YAML when switching to YAML mode, and whenever the raw view is re-requested (the DirtyBar's
-  // Discard action). Loading sets the baseline, so a load is never itself "unsaved".
-  const handleYamlReload = useCallback(() => {
-    setYamlLoading(true);
-    return api
+  useEffect(() => {
+    if (!yamlMode) return;
+    let active = true;
+    api
       .getConfigRaw()
       .then((resp) => {
+        if (!active) return;
         setYamlTextDraft(resp.yaml);
         setYamlBaseline(resp.yaml);
       })
-      .catch(() => showToast(t.config.failedToLoadRaw, "error"))
-      .finally(() => setYamlLoading(false));
-  }, [setYamlTextDraft, showToast, t.config.failedToLoadRaw]);
-
-  useEffect(() => {
-    if (yamlMode) void handleYamlReload();
-    // Only `yamlMode` deliberately. Depending on the callback also re-ran this when the *locale*
-    // changed — `handleYamlReload` closes over `t.config.failedToLoadRaw` — so switching language
-    // while the raw view was open silently refetched and overwrote whatever the user had typed.
-  }, [yamlMode]); // eslint-disable-line react-hooks/exhaustive-deps
+      .catch(() => {
+        if (active) showToast(failedToLoadRawRef.current, "error");
+      })
+      .finally(() => {
+        if (active) setYamlLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [yamlMode, setYamlTextDraft, showToast]);
 
   /* ---- Categories ---- */
-  const categories = useMemo(() => {
-    if (!schema) return [];
-    const allCats = [
-      ...new Set(
-        Object.values(schema).map((s) => String(s.category ?? "general")),
-      ),
-    ];
-    const ordered = categoryOrder.filter((c) => allCats.includes(c));
-    const extra = allCats.filter((c) => !categoryOrder.includes(c)).sort();
-    return [...ordered, ...extra];
-  }, [schema, categoryOrder]);
+  const categories = !schema
+    ? []
+    : (() => {
+        const allCats = [
+          ...new Set(
+            Object.values(schema).map((s) => String(s.category ?? "general")),
+          ),
+        ];
+        const ordered = categoryOrder.filter((c) => allCats.includes(c));
+        const extra = allCats.filter((c) => !categoryOrder.includes(c)).sort();
+        return [...ordered, ...extra];
+      })();
 
   /* ---- Category field counts ---- */
   const categoryCounts = useMemo(() => {
@@ -433,15 +435,19 @@ export default function ConfigPage() {
    * through the same decision bar used for page navigation.
    */
   const setYamlModeGuarded = (next: boolean) => {
+    const apply = () => {
+      if (next) setYamlLoading(true);
+      setYamlMode(next);
+    };
     if (!next && yamlDirty) {
-      requestLeave(() => setYamlMode(next));
+      requestLeave(apply);
       return;
     }
     if (next && formDirty) {
-      requestLeave(() => setYamlMode(next));
+      requestLeave(apply);
       return;
     }
-    setYamlMode(next);
+    apply();
   };
 
   const handleReset = () => {
@@ -544,7 +550,7 @@ export default function ConfigPage() {
                 category={cat}
                 className="h-4 w-4 text-muted-foreground"
               />
-              <span className="font-mondwest text-display text-xs font-semibold tracking-wider text-muted-foreground">
+              <span className="font-sans text-display text-xs font-semibold tracking-wider text-muted-foreground">
                 {prettyCategoryName(cat)}
               </span>
               <div className="flex-1 border-t border-border" />
@@ -552,7 +558,7 @@ export default function ConfigPage() {
           )}
           {showSection && (
             <div className="flex items-center gap-2 pt-4 pb-2 first:pt-0">
-              <span className="font-mondwest text-display text-xs font-semibold tracking-wider text-muted-foreground">
+              <span className="font-sans text-display text-xs font-semibold tracking-wider text-muted-foreground">
                 {section.replace(/_/g, " ")}
               </span>
               <div className="flex-1 border-t border-border" />
@@ -694,12 +700,12 @@ export default function ConfigPage() {
               <div className="rounded-panel flex flex-col border border-border bg-muted/20">
                 <div className="hidden sm:flex items-center gap-2 px-3 py-2 border-b border-border">
                   <Filter className="h-3 w-3 text-text-tertiary" />
-                  <span className="font-mondwest text-display text-xs tracking-[0.12em] text-text-secondary">
+                  <span className="font-sans text-display text-xs tracking-[0.12em] text-text-secondary">
                     {t.config.filters}
                   </span>
                 </div>
 
-                <div className="hidden sm:block px-3 pt-2 pb-1 font-mondwest text-display text-xs tracking-[0.12em] text-text-tertiary">
+                <div className="hidden sm:block px-3 pt-2 pb-1 font-sans text-display text-xs tracking-[0.12em] text-text-tertiary">
                   {t.config.sections}
                 </div>
 

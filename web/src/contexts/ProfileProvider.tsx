@@ -60,13 +60,16 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   // page's "Manage skills & tools" linking to /skills?profile=X) must win
   // over current state — it's an explicit scope request.
   const urlProfile = searchParams.get("profile");
-  useEffect(() => {
+  const [prevUrlProfile, setPrevUrlProfile] = useState(urlProfile);
+  if (urlProfile !== prevUrlProfile) {
+    setPrevUrlProfile(urlProfile);
     if (urlProfile !== null && urlProfile !== profile) {
-      setManagementProfile(urlProfile);
       setProfileState(urlProfile);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlProfile]);
+  }
+  useEffect(() => {
+    setManagementProfile(profile);
+  }, [profile]);
 
   // Re-assert ?profile= after navigations that dropped it (bare nav links).
   // Runs on every pathname/profile change; no-ops when already in sync.

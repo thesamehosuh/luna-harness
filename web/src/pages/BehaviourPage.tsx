@@ -727,8 +727,32 @@ export default function BehaviourPage() {
   }, [showToast]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    Promise.all([
+      lunaApi.getHealth(),
+      lunaApi.getThresholds(),
+      lunaApi.getVerdicts(40),
+      lunaApi.getWakes(20),
+      lunaApi.getCost(0),
+      lunaApi.getBehaviour(),
+    ])
+      .then(([h, t, v, w, c, b]) => {
+        if (!active) return;
+        setHealth(h);
+        setThresholds(t);
+        setEvents(v.events);
+        setWakes(w.wakes as unknown as Array<Record<string, unknown>>);
+        setCost(c);
+        setBehaviour(b);
+      })
+      .catch((e) => {
+        if (active) showToast(`Could not load wake behaviour: ${errorMessage(e)}`, "error");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [showToast]);
 
   // Keep the verdict feed current while the page is open (poll, like the analytics
   // surfaces — EventSource cannot carry the session-token header).

@@ -72,29 +72,26 @@ Read before adding or editing UI styles. These rules keep the dashboard legible 
   - `text-text-disabled` — disabled states.
   - `text-text-on-accent` — text on filled accent surfaces.
 
-### Brand uppercase via `text-display`, not raw `uppercase`
+### Case & display headings
 
-- The dashboard preserves the Nous brand uppercase aesthetic, but it is **opt-in per element, not global**.
-- Apply uppercase via the DS utility `text-display` on **brand chrome only** — page titles, nav section headings, badges, brand wordmark. DS components (`Button`, `Badge`, `Tabs`, `Segmented`, etc.) already self-apply `text-display`.
-- **Do not introduce new `uppercase`** (the literal Tailwind class) in `hermes-agent/web/src`. Prefer `text-display` for new brand chrome. Legacy `uppercase` call sites (e.g. `components/ui/label.tsx`, `card.tsx`) remain until migrated.
-- The app shell no longer forces uppercase globally, so blanket `normal-case` opt-outs are unnecessary. Use `normal-case` only where a DS component applies `text-display` but the label should stay sentence case — e.g. dynamic user content (model slugs, theme names) **or** fixed UI copy that is not brand chrome (EnvPage “not configured” toggle, sidebar “New chat”).
+- Use sentence case by default across buttons, nav links, labels, and body copy.
+- Apply `font-display` (DM Serif Display) only to primary page headings, the Luna wordmark, and modal/dialog titles.
+- **Do not introduce new `uppercase`** (the literal Tailwind class) in `web/src`. Keep uppercase styling limited to short technical acronyms or legacy call sites awaiting migration.
+- Use `normal-case` only where a vendored `@nous-research/ui` component applies `text-display` or uppercase styling to sentence-case labels or dynamic user content (model slugs, theme names).
 
 ### Fonts
 
-Typography is **opt-in per surface**, not global on layout shells — the app shell and page header keep their original theme/expanded fonts; Mondwest applies only where explicitly set.
+Typography uses locally bundled OFL typefaces with Sakura Dusk as the default theme (no external font requests):
 
-| Tier | Classes | Use for |
-|------|---------|---------|
-| Brand chrome | `font-mondwest text-display` (or `themedChrome`) | Sidebar nav, card section headers (`CardTitle`), Segmented filter buttons, filter panel headings |
-| Themed body | `font-mondwest normal-case` (or `themedBody`) | Card content (`Card`, `CardDescription`), session/platform rows, analytics tables — **scoped to the component** |
-| Page chrome | `font-expanded` | Page header h1 (`PageHeaderProvider`) — sentence case, not `text-display` |
-| Wordmark | `Typography` + size/tracking only | Sidebar/mobile “Hermes Agent” — mixed case, no Mondwest, no `text-display` |
-| Technical | `font-mono-ui` / `font-mono` / `font-courier` | Model slugs, env keys, schedules, YAML, repo URLs |
+| Tier | Classes / tokens | Font | Use for |
+|------|------------------|------|---------|
+| UI & body | `font-sans` (`--theme-font-sans`) | Manrope | Sidebar nav, controls, card copy, tables, badges, descriptions |
+| Display headings | `font-display` (`--theme-font-display`) | DM Serif Display | Wordmark (“Luna”), page header h1 (`.luna-page-title`), dialog titles |
+| Technical | `font-mono` / `font-mono-ui` (`--theme-font-mono`) | JetBrains Mono | Model slugs, env keys, schedules, YAML, repo URLs, embedded terminal |
 
-- Do **not** put `themedBody` or `themedFont` on `<main>`, `App`, or other layout wrappers — it overrides component-scoped styles.
-- **`Card`** applies `themedBody`; **`CardTitle`** uses `text-display` (uppercase chrome); **`CardDescription`** uses `themedBody`.
-- **`NouiTypography`** defaults to `font-sans` unless a font prop is passed.
-- Do **not** use raw `font-sans` or `font-display` (theme sans variable) on new dashboard UI — prefer Mondwest tiers above where brand-appropriate.
+- Font files live under `web/public/fonts-luna/` (`Manrope`, `DM Serif Display`) and `web/public/fonts-terminal/` (`JetBrains Mono`), referenced via root-relative URLs (`/fonts-luna/...`, `/fonts-terminal/...`) so Vite serves one canonical copy shared with the pre-auth login page.
+- Theme helpers (`themedFont`, `themedBody`, `themedChrome`) in `src/lib/utils.ts` map to `font-sans`.
+- Legacy vintage font classes (`font-mondwest`, `font-courier`) are aliased in `index.css` solely so vendored `@nous-research/ui` internals inherit the Sakura theme fonts; do not use them in new code.
 
 ### Color tokens
 

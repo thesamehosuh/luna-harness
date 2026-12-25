@@ -40,7 +40,9 @@ export function ChatSidebar({ channel, profile, className, isActive = true, onDa
   const [error, setError] = useState('')
   const [pendingModel, setPendingModel] = useState<string | null>(null)
   const callbacks = useRef({ onDashboardNewSessionRequest, onSessionTitleChange, onSessionIdChange, onAssistantResponse })
-  callbacks.current = { onDashboardNewSessionRequest, onSessionTitleChange, onSessionIdChange, onAssistantResponse }
+  useEffect(() => {
+    callbacks.current = { onDashboardNewSessionRequest, onSessionTitleChange, onSessionIdChange, onAssistantResponse }
+  })
 
   const refresh = useCallback(() => setRevision(value => value + 1), [])
   useEffect(() => {
@@ -54,14 +56,20 @@ export function ChatSidebar({ channel, profile, className, isActive = true, onDa
     return () => { disposed = true }
   }, [profile, channel, revision, isActive])
 
+  const feedKey = `${channel}\0${profile}\0${revision}`
+  const [prevFeedKey, setPrevFeedKey] = useState(feedKey)
+  if (feedKey !== prevFeedKey) {
+    setPrevFeedKey(feedKey)
+    setInfo({})
+    setFeedError('')
+  }
+
   useEffect(() => {
     let disposed = false
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempts = 0
     let opening = false
     let terminalClose = false
-    setInfo({})
-    setFeedError('')
     const schedule = () => {
       if (disposed || retry || terminalClose) return
       if (attempts >= EVENTS_MAX_RECONNECT_ATTEMPTS) { setFeedError(eventsGaveUpMessage()); return }

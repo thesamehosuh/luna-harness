@@ -1,4 +1,4 @@
-import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
 
 /**
  * Confirm + full-page reload after a model change.

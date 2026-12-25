@@ -18,21 +18,21 @@
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../public/fonts-terminal/JetBrainsMono-Regular.woff2') format('woff2');
+  src: url('/fonts-terminal/JetBrainsMono-Regular.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
   font-weight: 700;
   font-display: swap;
-  src: url('../public/fonts-terminal/JetBrainsMono-Bold.woff2') format('woff2');
+  src: url('/fonts-terminal/JetBrainsMono-Bold.woff2') format('woff2');
 }
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
   font-weight: 400;
   font-display: swap;
-  src: url('../public/fonts-terminal/JetBrainsMono-Italic.woff2') format('woff2');
+  src: url('/fonts-terminal/JetBrainsMono-Italic.woff2') format('woff2');
 }
 
 /* Locally bundled OFL typefaces: no external font request on the default themes. */
@@ -41,14 +41,14 @@
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
-  src: url('../public/fonts-luna/Manrope-Variable.ttf') format('truetype');
+  src: url('/fonts-luna/Manrope-Variable.ttf') format('truetype');
 }
 @font-face {
   font-family: 'DM Serif Display';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url('../public/fonts-luna/DMSerifDisplay-Regular.ttf') format('truetype');
+  src: url('/fonts-luna/DMSerifDisplay-Regular.ttf') format('truetype');
 }
 
 /* Sakura Dusk is also the first-paint palette, before preferences load. */
@@ -228,6 +228,12 @@ button[role="checkbox"] {
   text-transform: none;
   letter-spacing: normal;
 }
+[role="alertdialog"] {
+  z-index: 200;
+}
+div.fixed.inset-0.z-50:has(+ [role="alertdialog"]) {
+  z-index: 200;
+}
 [role="alertdialog"] h2, [data-slot="dialog-title"] {
   font-family: var(--theme-font-display);
   letter-spacing: normal;
@@ -277,10 +283,8 @@ button[role="checkbox"] {
   display: none;
 }
 
-/* System UI-monospace stack — distinct from `font-courier` (Courier
-   Prime), used for dense data readouts where the display font would
-   break the grid. Routes through the theme's mono stack so themes
-   with a different monospace (JetBrains Mono, IBM Plex Mono, etc.)
+/* System UI-monospace stack — routes through the theme's mono stack so
+   themes with a different monospace (JetBrains Mono, IBM Plex Mono, etc.)
    still apply here. */
 .font-mono-ui {
   font-family: var(--theme-font-mono);

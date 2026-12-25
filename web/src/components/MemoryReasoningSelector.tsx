@@ -14,7 +14,13 @@ export function MemoryReasoningSelector({ compact = false }: { compact?: boolean
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const load = useCallback(async () => setRoute(await fetchJSON<Route>("/api/luna/onboarding/memory/reasoning")), []);
-  useEffect(() => { void load().catch(e => setError(errorMessage(e))); }, [load]);
+  useEffect(() => {
+    let active = true;
+    fetchJSON<Route>("/api/luna/onboarding/memory/reasoning")
+      .then((next) => { if (active) setRoute(next); })
+      .catch((e) => { if (active) setError(errorMessage(e)); });
+    return () => { active = false; };
+  }, []);
   const selectCompanion = async () => {
     setBusy(true); setError("");
     try { await api.saveConfig({ luna: { memory_stack: { reasoning_source: "companion" } } }); await load(); }

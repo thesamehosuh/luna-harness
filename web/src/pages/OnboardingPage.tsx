@@ -111,8 +111,57 @@ export default function OnboardingPage() {
   }, [showToast]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    onboardingApi
+      .get()
+      .then((report) => {
+        if (!active) return;
+        setLoadError("");
+        setSteps(report.steps);
+        const identity = report.steps.find((step) => step.id === "character");
+        setCompanionName((previous) => previous || (identity?.name && identity.name !== "Companion" ? String(identity.name) : ""));
+        setActiveStep((previous) => previous || firstIncomplete(report.steps) || report.steps[0]?.id || null);
+        const messaging = report.steps.find((step) => step.id === "telegram");
+        if (messaging) {
+          setTelegram((previous) => ({
+            ...previous,
+            chatId: previous.chatId || String((messaging.groups as string[] | undefined)?.[0] || ""),
+            adminId: previous.adminId || String((messaging.admin_ids as string[] | undefined)?.[0] || ""),
+          }));
+        }
+        if (messaging?.home_chat_id) {
+          const homeId = String(messaging.home_chat_id);
+          setTelegramHome(
+            (messaging.admin_ids as string[] | undefined)?.includes(homeId)
+              ? "owner"
+              : (messaging.groups as string[] | undefined)?.includes(homeId)
+                ? "group"
+                : "keep",
+          );
+        }
+        const saved = report.steps.find((step) => step.id === "provider");
+        if (saved?.configured === true) {
+          const preset =
+            PROVIDER_PRESETS.find((item) => item.provider === saved.provider) ||
+            PROVIDER_PRESETS.find((item) => item.provider === (saved.account_connected ? "subscription" : ""))!;
+          setProvider({
+            ...preset,
+            model: String(saved.model || ""),
+            baseUrl: String(saved.base_url || preset.baseUrl),
+            keyEnv: String(saved.key_env || preset.keyEnv),
+          });
+        }
+      })
+      .catch((e) => {
+        if (!active) return;
+        setLoadError(errorMessage(e));
+        showToast(`Could not load setup status: ${errorMessage(e)}`, "error");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [showToast]);
 
   useEffect(() => {
     const followHash = () => setActiveStep(window.location.hash.replace("#step-", "") || null);

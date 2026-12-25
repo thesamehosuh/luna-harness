@@ -51,7 +51,26 @@ export default function MemoryPage() {
     const auxiliary = config.auxiliary as { background_review?: { enabled?: boolean } } | undefined;
     setReviewEnabled(auxiliary?.background_review?.enabled !== false);
   }, []);
-  useEffect(() => { void load().catch(e => setError(errorMessage(e))); }, [load]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetchJSON<Report>("/api/luna/memory/settings"),
+      fetchJSON<ServiceProgress>("/api/luna/onboarding/memory/progress"),
+      api.getConfig(),
+      api.getSchema(),
+    ])
+      .then(([settings, progress, config, schema]) => {
+        if (!active) return;
+        setReport(settings);
+        setService(progress);
+        setMemory((config.memory || {}) as Record<string, unknown>);
+        setSchemas(schema.fields);
+        const auxiliary = config.auxiliary as { background_review?: { enabled?: boolean } } | undefined;
+        setReviewEnabled(auxiliary?.background_review?.enabled !== false);
+      })
+      .catch((e) => { if (active) setError(errorMessage(e)); });
+    return () => { active = false; };
+  }, []);
   const save = async () => {
     setBusy(true); setError(""); setSaved(false);
     try {
@@ -86,7 +105,7 @@ export default function MemoryPage() {
     <div role="tablist" aria-label="Memory views" className="flex gap-1 border-b border-border">
       {([['files', 'Files'], ['settings', 'Settings']] as const).map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} aria-controls={`memory-${id}`} id={`memory-tab-${id}`}
         className={`border-b-2 px-4 py-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${tab === id ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
-        onClick={() => setParams(current => { const next = new URLSearchParams(current); id === 'settings' ? next.set('tab', id) : next.delete('tab'); return next; })}>{label}</button>)}
+        onClick={() => setParams(current => { const next = new URLSearchParams(current); if (id === "settings") next.set("tab", id); else next.delete("tab"); return next; })}>{label}</button>)}
     </div>
     {tab === "files" ? <div id="memory-files" role="tabpanel" aria-labelledby="memory-tab-files"><NoteFilesEditor /></div> : <div id="memory-settings" role="tabpanel" aria-labelledby="memory-tab-settings" className="space-y-4">
     <p className="max-w-2xl text-sm text-muted-foreground">Control the companion's saved files and Honcho recall. Group notes use the same file-memory controls as private notes.</p>

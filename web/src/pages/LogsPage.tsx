@@ -148,8 +148,23 @@ export default function LogsPage() {
   ]);
 
   useEffect(() => {
-    fetchLogs();
-  }, [fetchLogs]);
+    let active = true;
+    api
+      .getLogs({ file, lines: lineCount, level, component })
+      .then((resp) => {
+        if (!active) return;
+        setLines(resp.lines);
+        setError(null);
+        setTimeout(() => {
+          if (scrollRef.current) {
+            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+          }
+        }, 50);
+      })
+      .catch((err) => { if (active) setError(errorMessage(err)); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [file, lineCount, level, component]);
 
   useEffect(() => {
     if (!autoRefresh) return;

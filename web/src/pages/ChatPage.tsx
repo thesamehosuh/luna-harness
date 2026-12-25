@@ -215,10 +215,17 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
   // PTY alive across later tab switches (the persistence UX) — once true it
   // stays true.
   const [hasActivated, setHasActivated] = useState(isActive);
-  useEffect(() => {
-    setHasActivated((prev) => latchChatActivation(prev, isActive));
-  }, [isActive]);
+  const nextHasActivated = latchChatActivation(hasActivated, isActive);
+  if (nextHasActivated !== hasActivated) {
+    setHasActivated(nextHasActivated);
+  }
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchParamsRef = useRef(searchParams);
+  const setSearchParamsRef = useRef(setSearchParams);
+  useEffect(() => {
+    searchParamsRef.current = searchParams;
+    setSearchParamsRef.current = setSearchParams;
+  }, [searchParams, setSearchParams]);
   // Lazy-init: the missing-token check happens at construction so the effect
   // body doesn't have to setState (React 19's set-state-in-effect rule).
   // In gated (OAuth) mode the server intentionally omits the session token —
@@ -266,7 +273,6 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
   // True until the first real PTY payload arrives for a resumed session.
   // Covers the blank terminal + blinking-cursor window so users don't think
   // chat is broken; clears as soon as there is something to show.
-  const [resumeHydrating, setResumeHydrating] = useState(false);
   // NS-504: when the agent process exits cleanly (the user typed `/exit`, or
   // started a new session that ended the current PTY child), the PTY socket
   // closes with a normal code. Before this fix the terminal just printed
@@ -383,6 +389,10 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
     () => buildTerminalTheme(terminalBg, terminalFg),
     [terminalBg, terminalFg],
   );
+  const terminalThemeRef = useRef(terminalTheme);
+  useEffect(() => {
+    terminalThemeRef.current = terminalTheme;
+  }, [terminalTheme]);
 
   // The dashboard keeps ChatPage mounted persistently so the PTY survives tab
   // switches. That is great for ordinary /chat navigation, but it means query
@@ -399,6 +409,13 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
     () => generateChannelId(`${resumeParam ?? ""}\0${scopedProfile}`),
     [resumeParam, scopedProfile],
   );
+  const [resumeHydrating, setResumeHydrating] = useState(() => Boolean(resumeParam && hasActivated));
+  const resumeScopeKey = `${hasActivated}\0${channel}\0${resumeParam ?? ""}\0${scopedProfile}\0${reconnectNonce}`;
+  const [prevResumeScopeKey, setPrevResumeScopeKey] = useState(resumeScopeKey);
+  if (resumeScopeKey !== prevResumeScopeKey) {
+    setPrevResumeScopeKey(resumeScopeKey);
+    setResumeHydrating(Boolean(hasActivated && resumeParam));
+  }
   const titleScope = `${channel}\0${reconnectNonce}`;
   const sessionTitle =
     sessionTitleState.scope === titleScope ? sessionTitleState.title : null;
@@ -588,7 +605,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       // Browser-embedded chat runs the TUI in inline mode. Keep transcript
       // history in xterm.js so the browser wheel can scroll it directly.
       scrollback: 5000,
-      theme: terminalTheme,
+      theme: terminalThemeRef.current,
     });
     termRef.current = term;
 
@@ -1143,13 +1160,10 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       }
     };
     if (resumeParam) {
-      setResumeHydrating(true);
       resumeMaxTimer = setTimeout(
         finishResumeHydration,
         PTY_RESUME_LOADING_MAX_MS,
       );
-    } else {
-      setResumeHydrating(false);
     }
     const forceFresh = forceFreshPtyRef.current;
     forceFreshPtyRef.current = false;
@@ -1323,11 +1337,11 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
       // skill" panel) is typed into the composer as a /learn command once the
       // PTY is up. /learn resolves via command.dispatch → a normal agent turn,
       // so this reuses the existing composer path — no special PTY protocol.
-      const learnSeed = searchParams.get("learn");
+      const learnSeed = searchParamsRef.current.get("learn");
       if (learnSeed) {
-        const next = new URLSearchParams(searchParams);
+        const next = new URLSearchParams(searchParamsRef.current);
         next.delete("learn");
-        setSearchParams(next, { replace: true });
+        setSearchParamsRef.current(next, { replace: true });
         const cmd = `/learn ${learnSeed}`.trim();
         // Delay so Ink's composer has mounted and grabbed focus before input.
         setTimeout(() => {

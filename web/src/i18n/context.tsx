@@ -43,6 +43,7 @@ const SUPPORTED_LOCALES = Object.keys(TRANSLATIONS) as Locale[];
 
 // Display metadata for the language picker — endonyms from @hermes/shared so the
 // desktop and web pickers can never disagree on a language's native name.
+// eslint-disable-next-line react-refresh/only-export-components -- shared i18n metadata co-located with provider
 export const LOCALE_META: Record<Locale, { name: string }> = Object.fromEntries(
   SUPPORTED_LOCALES.map((id) => [id, { name: LOCALE_ENDONYMS[id] }]),
 ) as Record<Locale, { name: string }>;
@@ -104,6 +105,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- context hook co-located with provider
 export function useI18n() {
   return useContext(I18nContext);
 }

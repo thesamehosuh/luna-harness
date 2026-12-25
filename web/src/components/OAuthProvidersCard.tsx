@@ -62,7 +62,9 @@ export function OAuthProvidersCard({ onError, onSuccess, guided = true, compact 
   const { t } = useI18n();
 
   const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  useEffect(() => {
+    onErrorRef.current = onError;
+  });
 
   const refresh = useCallback(() => {
     setLoading(true);
@@ -74,8 +76,14 @@ export function OAuthProvidersCard({ onError, onSuccess, guided = true, compact 
   }, []);
 
   useEffect(() => {
-    refresh();
-  }, [refresh]);
+    let active = true;
+    api
+      .getOAuthProviders()
+      .then((resp) => { if (active) setProviders(resp.providers); })
+      .catch((e) => { if (active) onErrorRef.current?.(`Failed to load providers: ${errorMessage(e)}`); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   const handleDisconnect = async (provider: OAuthProvider) => {
     setBusyId(provider.id);
@@ -197,7 +205,7 @@ export function OAuthProvidersCard({ onError, onSuccess, guided = true, compact 
                         </span>
 
                         {!guided && <div className="flex min-w-0 flex-wrap items-center gap-2">
-                          <code className="font-courier truncate text-xs opacity-60">
+                          <code className="font-mono truncate text-xs opacity-60">
                             {p.cli_command}
                           </code>
 

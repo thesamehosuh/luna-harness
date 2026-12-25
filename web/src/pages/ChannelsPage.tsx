@@ -377,7 +377,7 @@ export default function ChannelsPage() {
             <WifiOff className="h-4 w-4 shrink-0" />
             <span>
               The gateway is not running. Configure channels here, then start the
-              gateway with <code className="font-courier">{gatewayStartCommand}</code>{" "}
+              gateway with <code className="font-mono">{gatewayStartCommand}</code>{" "}
               (or the Restart button above).
             </span>
           </CardContent>
@@ -386,7 +386,7 @@ export default function ChannelsPage() {
 
       <p className="text-xs text-muted-foreground">
         {configured} of {platforms.length} channels configured. Credentials are
-        written to <code className="font-courier">{envPath}</code>; the
+        written to <code className="font-mono">{envPath}</code>; the
         gateway connects each enabled channel on its next restart.
       </p>
 
@@ -423,7 +423,7 @@ export default function ChannelsPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="channel-config-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 {editing.id === "telegram"
                   ? "Use your own Telegram bot"
@@ -452,7 +452,7 @@ export default function ChannelsPage() {
                   <ol className="grid list-decimal gap-1.5 pl-5">
                     <li>
                       Open <span className="text-foreground">@BotFather</span>, send
-                      <code className="mx-1 font-courier text-xs">/newbot</code>, and
+                      <code className="mx-1 font-mono text-xs">/newbot</code>, and
                       follow its prompts.
                     </li>
                     <li>Copy the complete bot token BotFather gives you.</li>
@@ -595,7 +595,7 @@ export default function ChannelsPage() {
                     />
                     <div className="flex flex-col gap-0.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-mondwest normal-case text-sm font-medium">
+                        <span className="font-sans normal-case text-sm font-medium">
                           {platform.name}
                         </span>
                         <Badge tone={badge.tone}>{badge.label}</Badge>
@@ -712,18 +712,12 @@ function WhatsAppOnboardingPanel({
   const [phase, setPhase] = useState<
     "idle" | "starting" | "waiting" | "connected" | "applying"
   >("idle");
-  const [mode, setMode] = useState<"bot" | "self-chat">(
-    configuredMode ?? "bot",
-  );
+  const [selectedMode, setMode] = useState<"bot" | "self-chat" | null>(null);
+  const mode: "bot" | "self-chat" =
+    selectedMode ?? (configuredMode ?? "bot");
   const [allowedUsers, setAllowedUsers] = useState("");
   const [error, setError] = useState("");
   const [tick, setTick] = useState(0);
-
-  useEffect(() => {
-    if (!setup && phase === "idle" && configuredMode) {
-      setMode(configuredMode);
-    }
-  }, [configuredMode, phase, setup]);
 
   const updateQr = useCallback(async (payload?: string | null) => {
     if (!payload) return;
@@ -1312,7 +1306,7 @@ function TelegramOnboardingPanel({
   return (
     <div className="rounded-sm border border-border bg-background/35 p-4">
       <div className="grid gap-1">
-        <span className="font-mondwest text-sm text-foreground">
+        <span className="font-sans text-sm text-foreground">
           Choose how to connect your Telegram bot
         </span>
         <span className="text-xs text-muted-foreground">
@@ -1398,7 +1392,7 @@ function TelegramOnboardingPanel({
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="success">Ready</Badge>
                   {botUsername && (
-                    <span className="font-courier text-sm text-muted-foreground">
+                    <span className="font-mono text-sm text-muted-foreground">
                       @{botUsername}
                     </span>
                   )}
@@ -1418,7 +1412,7 @@ function TelegramOnboardingPanel({
                       <button
                         key={id}
                         type="button"
-                        className="inline-flex items-center gap-1 border border-border px-2 py-1 font-courier text-xs text-foreground hover:border-destructive/50"
+                        className="inline-flex items-center gap-1 border border-border px-2 py-1 font-sans text-xs text-foreground hover:border-destructive/50"
                         onClick={() =>
                           setAllowedIds((ids) =>
                             ids.filter((existing) => existing !== id),
@@ -1442,7 +1436,7 @@ function TelegramOnboardingPanel({
                     value={newAllowedId}
                     onChange={(event) => setNewAllowedId(event.target.value)}
                     placeholder="Telegram user ID"
-                    className="font-courier"
+                    className="font-mono"
                   />
                   <Button size="sm" outlined onClick={addAllowedId} prefix={<Check />}>
                     Add

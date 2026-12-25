@@ -59,7 +59,8 @@ import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
 import { cn } from "@/lib/utils";
 import { needsFirstRun, onboardingApi } from "@/lib/luna-onboarding";
 import { SidebarFooter } from "@/components/SidebarFooter";
-import { SidebarStatusStrip, gatewayLine } from "@/components/SidebarStatusStrip";
+import { SidebarStatusStrip } from "@/components/SidebarStatusStrip";
+import { gatewayLine } from "@/lib/gateway-line";
 import { useSidebarStatus } from "@/hooks/useSidebarStatus";
 import { PageHeaderProvider } from "@/contexts/PageHeaderProvider";
 import { ProfileProvider } from "@/contexts/ProfileProvider";
@@ -387,9 +388,10 @@ export default function App() {
   // user has actually opened /chat at least once. Sticky after that so the
   // PTY survives later tab switches.
   const [chatHostMounted, setChatHostMounted] = useState(isChatRoute);
-  useEffect(() => {
-    setChatHostMounted((prev) => latchChatActivation(prev, isChatRoute));
-  }, [isChatRoute]);
+  const nextChatHostMounted = latchChatActivation(chatHostMounted, isChatRoute);
+  if (nextChatHostMounted !== chatHostMounted) {
+    setChatHostMounted(nextChatHostMounted);
+  }
 
   // `dashboard.show_token_analytics` gates the Analytics nav item.  The
   // page itself remains reachable by URL (it renders an explanation when
@@ -689,7 +691,7 @@ export default function App() {
 
               {sidebarNav.pluginItems.length > 0 && (
                 <div
-                  aria-labelledby="hermes-sidebar-plugin-nav-heading"
+                  aria-labelledby="luna-sidebar-plugin-nav-heading"
                   className="flex flex-col border-t border-current/10 pb-2"
                   role="group"
                 >
@@ -699,7 +701,7 @@ export default function App() {
                       "font-sans text-xs font-medium text-text-tertiary",
                       isDesktopCollapsed && "lg:hidden",
                     )}
-                    id="hermes-sidebar-plugin-nav-heading"
+                    id="luna-sidebar-plugin-nav-heading"
                   >
                     {t.app.pluginNavSection}
                   </span>
@@ -954,11 +956,9 @@ function SidebarSystemActions({
 
   useEffect(() => {
     if (!updateConfirmOpen) {
-      setUpdateConfirmInfo(null);
       return;
     }
     let cancelled = false;
-    setUpdateConfirmChecking(true);
     api
       .checkLunaUpdate(false)
       .then((info) => {
@@ -1018,6 +1018,8 @@ function SidebarSystemActions({
       return;
     }
     if (action === "update") {
+      setUpdateConfirmInfo(null);
+      setUpdateConfirmChecking(true);
       setUpdateConfirmOpen(true);
       return;
     }
@@ -1109,7 +1111,10 @@ function SidebarSystemActions({
         updateConfirmChecking ? t.common.loading : updateConfirmDescription
       }
       loading={pendingAction === "update" || updateConfirmChecking}
-      onCancel={() => setUpdateConfirmOpen(false)}
+      onCancel={() => {
+        setUpdateConfirmOpen(false);
+        setUpdateConfirmInfo(null);
+      }}
       onConfirm={confirmUpdate}
       open={updateConfirmOpen}
       title={t.status.updateLunaConfirmTitle ?? `${t.status.updateLuna}?`}

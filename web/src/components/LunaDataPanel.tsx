@@ -24,7 +24,13 @@ export function LunaDataPanel() {
     try { setData(await fetchJSON<DataStatus>("/api/luna/data")); }
     catch (e) { setError(errorMessage(e)); }
   }, []);
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    let active = true;
+    fetchJSON<DataStatus>("/api/luna/data")
+      .then((next) => { if (active) setData(next); })
+      .catch((e) => { if (active) setError(errorMessage(e)); });
+    return () => { active = false; };
+  }, []);
   const action = async (path: string, body: object = {}) => {
     setBusy(true); setError(""); setNotice("");
     try {

@@ -136,8 +136,33 @@ export default function PeoplePage() {
   }, [showToast]);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let active = true;
+    let dirErr = "";
+    Promise.all([
+      lunaApi.getIdentity(),
+      lunaApi.getAudit(),
+      lunaApi.getPeopleDirectory().catch((e) => {
+        dirErr = errorMessage(e);
+        return null;
+      }),
+      groupsApi.people(),
+    ])
+      .then(([list, report, local, scoped]) => {
+        if (!active) return;
+        setDirectoryError(dirErr);
+        setIdentities(list.identities);
+        setAudit(report);
+        setDirectory(local);
+        setScopes(scoped);
+      })
+      .catch((e) => {
+        if (active) showToast(`Could not load people: ${errorMessage(e)}`, "error");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [showToast]);
 
   useEffect(() => {
     setEnd(

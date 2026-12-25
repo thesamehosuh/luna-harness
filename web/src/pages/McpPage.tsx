@@ -444,7 +444,7 @@ export default function McpPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="create-mcp-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 Add MCP server
               </h2>
@@ -556,7 +556,7 @@ export default function McpPage() {
                     </Label>
                     <textarea
                       id="mcp-env"
-                      className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-courier shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
+                      className="flex min-h-[80px] w-full border border-border bg-background/40 px-3 py-2 text-sm font-mono shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
                       placeholder={"API_KEY=secret\nDEBUG=1"}
                       value={env}
                       onChange={(e) => setEnv(e.target.value)}
@@ -610,7 +610,7 @@ export default function McpPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="install-mcp-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 Install {installEntry.name}
               </h2>

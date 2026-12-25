@@ -32,7 +32,30 @@ export function NoteFilesEditor() {
       if (version === generation.current) setLoading(false);
     }
   }, [selected]);
-  useEffect(() => { void load(); return () => { generation.current++; }; }, [load]);
+  useEffect(() => {
+    const gen = generation;
+    let active = true;
+    const version = ++gen.current;
+    Promise.all([noteFilesApi.list(), noteFilesApi.read(selected)])
+      .then(([catalog, next]) => {
+        if (!active || version !== gen.current) return;
+        setFiles(catalog.files);
+        setFile(next);
+        setDraft(next.content);
+        setError("");
+        setSaved(false);
+      })
+      .catch((e) => {
+        if (active && version === gen.current) setError(errorMessage(e));
+      })
+      .finally(() => {
+        if (active && version === gen.current) setLoading(false);
+      });
+    return () => {
+      active = false;
+      gen.current++;
+    };
+  }, [selected]);
   const save = async () => {
     if (!file || loading) return false;
     setSaving(true); setError(""); setSaved(false);

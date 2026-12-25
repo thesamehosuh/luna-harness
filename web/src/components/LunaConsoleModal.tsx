@@ -14,6 +14,7 @@ import { api } from "@/lib/api";
 import { maybeReloadForLoopbackWsAuthFailure } from "@/lib/dashboard-auth-reload";
 import { cn, themedBody } from "@/lib/utils";
 import { useTheme } from "@/themes";
+import { sakuraDuskTheme } from "@/themes/presets";
 import { errorMessage } from "@/lib/api-error";
 import { lunaConsolePrompt, lunaDashboardCommand } from "@/lib/luna-paths";
 
@@ -126,6 +127,7 @@ export function LunaConsoleModal({ open, onClose }: LunaConsoleModalProps) {
   const [consoleProfile, setConsoleProfile] = useState("current");
   const { profile } = useProfileScope();
   const { theme } = useTheme();
+  const themeRef = useRef(theme);
 
   const redrawInput = useCallback((line = lineRef.current) => {
     const term = termRef.current;
@@ -365,8 +367,8 @@ export function LunaConsoleModal({ open, onClose }: LunaConsoleModalProps) {
       macOptionIsMeta: true,
       scrollback: 3000,
       theme: buildTerminalTheme(
-        theme.terminalBackground ?? "#000000",
-        theme.terminalForeground ?? "#f0e6d2",
+        themeRef.current.terminalBackground ?? sakuraDuskTheme.terminalBackground!,
+        themeRef.current.terminalForeground ?? sakuraDuskTheme.terminalForeground!,
       ),
     });
     termRef.current = term;
@@ -477,15 +479,16 @@ export function LunaConsoleModal({ open, onClose }: LunaConsoleModalProps) {
       activeCommandRef.current = false;
       hasReadyFrameRef.current = false;
     };
-  }, [connectNonce, handleFrame, handleInputData, open, profile, theme]);
+  }, [connectNonce, handleFrame, handleInputData, open, profile]);
 
   useEffect(() => {
+    themeRef.current = theme;
     if (!open) return;
     const term = termRef.current;
     if (!term) return;
     term.options.theme = buildTerminalTheme(
-      theme.terminalBackground ?? "#000000",
-      theme.terminalForeground ?? "#f0e6d2",
+      theme.terminalBackground ?? sakuraDuskTheme.terminalBackground!,
+      theme.terminalForeground ?? sakuraDuskTheme.terminalForeground!,
     );
   }, [open, theme]);
 
@@ -522,7 +525,7 @@ export function LunaConsoleModal({ open, onClose }: LunaConsoleModalProps) {
           <div className="min-w-0 flex-1">
             <h2
               id="hermes-console-title"
-              className="font-mondwest text-display text-base tracking-wider"
+              className="font-sans text-display text-base tracking-wider"
             >
               Luna Console
             </h2>
@@ -554,7 +557,13 @@ export function LunaConsoleModal({ open, onClose }: LunaConsoleModalProps) {
             <X />
           </Button>
         </header>
-        <div className="min-h-0 flex-1 bg-black">
+        <div
+          className="min-h-0 flex-1"
+          style={{
+            backgroundColor:
+              theme.terminalBackground ?? sakuraDuskTheme.terminalBackground,
+          }}
+        >
           <div
             ref={hostRef}
             className="h-full min-h-0 w-full overflow-hidden p-2 [&_.xterm]:h-full [&_.xterm-viewport]:!bg-transparent"

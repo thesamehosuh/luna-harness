@@ -918,7 +918,7 @@ export default function ProfilesPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="create-profile-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 {t.profiles.newProfile}
               </h2>
@@ -1012,7 +1012,7 @@ export default function ProfilesPage() {
 
               <fieldset className="grid gap-3 border-t border-border pt-4">
                 {cloning && <p className="text-xs leading-relaxed text-muted-foreground">Saved note files can be copied. Honcho starts disconnected with its own workspace. Proactive wakes start off; connect chats and choose watched groups in the new profile.</p>}
-                <legend className="font-mondwest text-display text-xs tracking-wider text-muted-foreground">
+                <legend className="font-sans text-display text-xs tracking-wider text-muted-foreground">
                   {L.advancedOptions}
                 </legend>
 
@@ -1026,7 +1026,7 @@ export default function ProfilesPage() {
 
                   <Label
                     className={cn(
-                      "font-mondwest normal-case tracking-normal text-sm cursor-pointer",
+                      "font-sans normal-case tracking-normal text-sm cursor-pointer",
                       !cloning && "opacity-50",
                     )}
                     htmlFor="clone-all"
@@ -1045,7 +1045,7 @@ export default function ProfilesPage() {
 
                   <Label
                     className={cn(
-                      "font-mondwest normal-case tracking-normal text-sm cursor-pointer",
+                      "font-sans normal-case tracking-normal text-sm cursor-pointer",
                       cloning && "opacity-50",
                     )}
                     htmlFor="no-skills"
@@ -1344,7 +1344,7 @@ export default function ProfilesPage() {
             <header className="p-5 pb-3 border-b border-border">
               <h2
                 id="profile-editor-title"
-                className="font-mondwest text-display text-base tracking-wider"
+                className="font-sans text-display text-base tracking-wider"
               >
                 {editorKind === "model"
                   ? L.editModel
@@ -1409,7 +1409,7 @@ export default function ProfilesPage() {
                   <div className="flex items-center justify-between gap-2">
                     <Label
                       htmlFor="profile-desc-editor"
-                      className="font-mondwest text-display text-xs tracking-wider text-muted-foreground"
+                      className="font-sans text-display text-xs tracking-wider text-muted-foreground"
                     >
                       {L.description}
                     </Label>
@@ -1451,7 +1451,7 @@ export default function ProfilesPage() {
                 <>
                   <Label
                     htmlFor="profile-soul-editor"
-                    className="font-mondwest text-display text-xs tracking-wider text-muted-foreground"
+                    className="font-sans text-display text-xs tracking-wider text-muted-foreground"
                   >
                     {t.profiles.soulSection}
                   </Label>

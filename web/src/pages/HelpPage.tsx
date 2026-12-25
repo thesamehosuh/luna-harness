@@ -8,19 +8,20 @@ import { HELP_SECTIONS } from "@/content/help";
 import { useLocation } from "react-router";
 
 export default function HelpPage() {
-  const [active, setActive] = useState(HELP_SECTIONS[0].id);
+  const [selected, setSelected] = useState<string | null>(null);
   const { setEnd } = usePageHeader();
   const { hash } = useLocation();
+  const hashId = hash.replace("#", "");
+  const active =
+    selected ??
+    (hashId && HELP_SECTIONS.some((s) => s.id === hashId)
+      ? hashId
+      : HELP_SECTIONS[0].id);
+  const setActive = setSelected;
 
   useEffect(() => {
     setEnd(null);
   }, [setEnd]);
-
-  // Deep links: /help#wakes (the login page links to #authentication).
-  useEffect(() => {
-    const id = hash.replace("#", "");
-    if (id && HELP_SECTIONS.some((s) => s.id === id)) setActive(id);
-  }, [hash]);
 
   const section = useMemo(
     () => HELP_SECTIONS.find((s) => s.id === active) ?? HELP_SECTIONS[0],
