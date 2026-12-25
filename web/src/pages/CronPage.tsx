@@ -72,7 +72,7 @@ import { cn, themedBody } from "@/lib/utils";
 import { errorMessage } from "@/lib/api-error";
 
 function formatTime(iso?: string | null): string {
-  if (!iso) return "—";
+  if (!iso) return "-";
   const d = new Date(iso);
   return d.toLocaleString();
 }
@@ -387,7 +387,7 @@ function CronJobFormFields({
       const base = target.id === "local" ? t.cron.delivery.local : target.name;
       if (target.id !== "local" && !target.home_target_set) {
         const hint = t.cron.delivery.needsHomeChannel ?? "set a home channel first";
-        return { value: target.id, label: `${base} — ${hint}` };
+        return { value: target.id, label: `${base}: ${hint}` };
       }
       return { value: target.id, label: base };
     }),
@@ -449,7 +449,7 @@ function CronJobFormFields({
           emptyLabel="No skills installed for this profile."
         />
         <p className="text-xs text-muted-foreground">
-          Selected skills are loaded before the prompt runs — the cron
+          Selected skills are loaded before the prompt runs: the cron
           sets when, the skill sets how.
         </p>
       </div>
@@ -1011,7 +1011,7 @@ export default function CronPage() {
         title={t.cron.confirmDeleteTitle}
         description={
           pendingJob
-            ? `"${truncateText(getJobTitle(pendingJob), 40)}" — ${
+            ? `"${truncateText(getJobTitle(pendingJob), 40)}": ${
                 t.cron.confirmDeleteMessage
               }`
             : t.cron.confirmDeleteMessage

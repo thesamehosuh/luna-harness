@@ -197,7 +197,7 @@ export default function McpPage() {
       await api.addMcpServer(body);
       showToast(
         transport === "http" && httpAuth === "oauth"
-          ? "Added — authenticate with OAuth"
+          ? "Added: authenticate with OAuth"
           : "Add ✓",
         "success",
       );
@@ -409,8 +409,8 @@ export default function McpPage() {
         title="Remove MCP server"
         description={
           serverDelete.pendingId
-            ? `"${truncateText(serverDelete.pendingId, 40)}" — this will remove the server.`
-            : "This will remove the server."
+            ? `"${truncateText(serverDelete.pendingId, 40)}": this will remove the server`
+            : "This will remove the server"
         }
         loading={serverDelete.isDeleting}
       />
@@ -732,13 +732,13 @@ export default function McpPage() {
                   <div className="flex items-center gap-4 text-xs text-muted-foreground">
                     {server.transport === "http" ? (
                       <span className="font-mono truncate">
-                        {server.url ?? "—"}
+                        {server.url ?? "-"}
                       </span>
                     ) : (
                       <span className="font-mono truncate">
                         {[server.command, ...(server.args ?? [])]
                           .filter(Boolean)
-                          .join(" ") || "—"}
+                          .join(" ") || "-"}
                       </span>
                     )}
                     {envCount > 0 && (
@@ -752,7 +752,7 @@ export default function McpPage() {
                       {result.ok ? (
                         <p className="text-success">
                           {result.tools.length === 0
-                            ? "Connected — no tools"
+                            ? "Connected, no tools"
                             : `Tools: ${result.tools
                                 .map((tool) => tool.name)
                                 .join(", ")}`}

@@ -36,6 +36,7 @@ import { Spinner } from "@nous-research/ui/ui/components/spinner";
 import { Stats } from "@nous-research/ui/ui/components/stats";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Badge } from "@/components/ui/Badge";
+import { Select } from "@/components/ui/Select";
 import { Switch } from "@nous-research/ui/ui/components/switch";
 import { ConfirmDialog } from "@nous-research/ui/ui/components/confirm-dialog";
 import { useModalBehavior } from "@/hooks/useModalBehavior";
@@ -183,7 +184,7 @@ function CapabilityBadges({
         </span>
       )}
       {capabilities.supports_reasoning && (
-        <span className="inline-flex items-center gap-1 bg-purple-500/10 px-1.5 py-0.5 text-xs font-medium text-purple-600 dark:text-purple-400">
+        <span className="inline-flex items-center gap-1 bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
           <Brain className="h-2.5 w-2.5" /> Reasoning
         </span>
       )}
@@ -416,7 +417,7 @@ function ModelCard({
                 </span>
               )}
               {mainAuxTask && (
-                <span className="inline-flex items-center bg-purple-500/10 px-1.5 py-0.5 text-display text-xs font-medium tracking-wider text-purple-600 dark:text-purple-400">
+                <span className="inline-flex items-center bg-primary/10 px-1.5 py-0.5 text-display text-xs font-medium tracking-wider text-primary">
                   aux · {mainAuxTask}
                 </span>
               )}
@@ -428,12 +429,12 @@ function ModelCard({
                 </Badge>
               )}
               {caps.context_window && caps.context_window > 0 && (
-                <span className="text-xs text-text-secondary">
+                <span className="text-xs tabular-nums text-text-secondary">
                   {compactNumber(caps.context_window)} ctx
                 </span>
               )}
               {caps.max_output_tokens && caps.max_output_tokens > 0 && (
-                <span className="text-xs text-text-secondary">
+                <span className="text-xs tabular-nums text-text-secondary">
                   {compactNumber(caps.max_output_tokens)} out
                 </span>
               )}
@@ -442,7 +443,7 @@ function ModelCard({
           <div className="flex flex-col items-end gap-1 shrink-0">
             {showTokens ? (
               <div className="text-right">
-                <div className="text-xs font-mono font-semibold">
+                <div className="text-xs font-mono font-semibold tabular-nums">
                   {formatTokens(totalTokens)}
                 </div>
                 <div className="text-xs text-text-tertiary">
@@ -452,7 +453,7 @@ function ModelCard({
             ) : (
               entry.sessions > 0 && (
                 <div className="text-right">
-                  <div className="text-xs font-mono font-semibold">
+                  <div className="text-xs font-mono font-semibold tabular-nums">
                     {entry.sessions}
                   </div>
                   <div className="text-xs text-text-tertiary">
@@ -483,13 +484,13 @@ function ModelCard({
 
             <div className="grid grid-cols-3 gap-2 text-xs">
               <div className="text-center">
-                <div className="font-mono font-semibold">{entry.sessions}</div>
+                <div className="font-mono font-semibold tabular-nums">{entry.sessions}</div>
                 <div className="text-xs text-text-tertiary">
                   {t.models.sessions}
                 </div>
               </div>
               <div className="text-center">
-                <div className="font-mono font-semibold">
+                <div className="font-mono font-semibold tabular-nums">
                   {formatTokens(entry.avg_tokens_per_session)}
                 </div>
                 <div className="text-xs text-text-tertiary">
@@ -497,8 +498,8 @@ function ModelCard({
                 </div>
               </div>
               <div className="text-center">
-                <div className="font-mono font-semibold">
-                  {entry.api_calls > 0 ? formatTokens(entry.api_calls) : "—"}
+                <div className="font-mono font-semibold tabular-nums">
+                  {entry.api_calls > 0 ? formatTokens(entry.api_calls) : "-"}
                 </div>
                 <div className="text-xs text-text-tertiary">
                   {t.models.apiCalls}
@@ -511,13 +512,13 @@ function ModelCard({
         <div className="flex items-center justify-between text-xs text-text-secondary border-t border-border/30 pt-2">
           <div className="flex items-center gap-3">
             {showTokens && entry.estimated_cost > 0 && (
-              <span className="flex items-center gap-0.5">
+              <span className="flex items-center gap-0.5 tabular-nums">
                 <DollarSign className="h-2.5 w-2.5" />
                 {formatCost(entry.estimated_cost)}
               </span>
             )}
             {showTokens && entry.tool_calls > 0 && (
-              <span className="flex items-center gap-0.5">
+              <span className="flex items-center gap-0.5 tabular-nums">
                 <Zap className="h-2.5 w-2.5" />
                 {entry.tool_calls} {t.models.toolCalls}
               </span>
@@ -852,13 +853,13 @@ function MoaModelsModal({
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <select
-              className="border border-border bg-background px-2 py-1 text-xs"
+            <Select
+              label="MoA preset"
               value={selected}
-              onChange={(event) => setSelected(event.target.value)}
-            >
-              {presetNames.map((name) => <option key={name} value={name}>{name}</option>)}
-            </select>
+              options={presetNames.map((name) => ({ value: name, label: name }))}
+              onValueChange={setSelected}
+              className="w-auto min-w-[140px] min-h-8 px-2.5 py-1 text-xs"
+            />
             <Button size="sm" outlined onClick={() => setDraft((prev) => ({ ...prev, default_preset: selected }))}>Set default</Button>
             <Button size="sm" ghost disabled={presetNames.length <= 1} onClick={deletePreset}>Delete</Button>
             <input
@@ -880,7 +881,7 @@ function MoaModelsModal({
               <div
                 key={`${selected}-${slot.provider}-${slot.model}-${index}`}
                 className={cn(
-                  "flex items-center gap-2 border border-border/50 bg-muted/20 px-3 py-2",
+                  "flex items-center gap-2 border border-border/50 px-3 py-2",
                   slot.enabled === false && "opacity-60"
                 )}
               >
@@ -905,7 +906,7 @@ function MoaModelsModal({
 
           <div className="space-y-2">
             <div className="text-display text-xs font-medium tracking-wider">Aggregator</div>
-            <div className="rounded-panel flex items-center gap-2 border border-border/50 bg-muted/20 px-3 py-2">
+            <div className="rounded-panel flex items-center gap-2 border border-border/50 px-3 py-2">
               <div className="min-w-0 flex-1 truncate font-mono text-xs text-text-secondary">{slotLabel(preset.aggregator)}</div>
               <Button size="sm" outlined onClick={() => setPicker({ kind: "aggregator" })}>Change</Button>
             </div>
@@ -1013,7 +1014,7 @@ function ModelSettingsPanel({
 
       <CardContent className="min-w-0 space-y-3 pt-3">
         {/* Main row */}
-        <div className="rounded-panel flex min-w-0 flex-col gap-2 bg-muted/20 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="rounded-panel flex min-w-0 flex-col gap-2 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-0.5">
               <Star className="h-3 w-3 text-primary" />
@@ -1037,7 +1038,7 @@ function ModelSettingsPanel({
         </div>
 
         {/* Auxiliary tasks summary + open modal */}
-        <div className="rounded-panel flex min-w-0 flex-col gap-2 bg-muted/20 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="rounded-panel flex min-w-0 flex-col gap-2 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-0.5">
               <Cpu className="h-3 w-3 text-text-tertiary" />
@@ -1061,7 +1062,7 @@ function ModelSettingsPanel({
           </Button>
         </div>
 
-        <div className="rounded-panel flex min-w-0 flex-col gap-2 bg-muted/20 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="rounded-panel flex min-w-0 flex-col gap-2 border border-border/50 px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 mb-0.5">
               <Brain className="h-3 w-3 text-text-tertiary" />
@@ -1345,7 +1346,7 @@ export default function ModelsPage() {
                   …) and provider retries, so they diverge from your provider
                   bill. Enable{" "}
                   <span className="font-mono">dashboard.show_token_analytics</span>{" "}
-                  in <a href="/config" className="underline">Config</a> to
+                  in <a href="/config" className="text-primary transition-[filter] hover:brightness-110">Config</a> to
                   show the local debug estimate anyway.
                 </p>
               )}

@@ -392,7 +392,7 @@ function SkillTable({ skills }: { skills: AnalyticsSkillEntry[] }) {
                   </td>
                   <td className="text-right py-2 px-4">{skill.total_count}</td>
                   <td className="text-right py-2 pl-4 text-muted-foreground">
-                    {skill.last_used_at ? timeAgo(skill.last_used_at) : "—"}
+                    {skill.last_used_at ? timeAgo(skill.last_used_at) : "-"}
                   </td>
                 </tr>
               ))}
@@ -516,7 +516,7 @@ export default function AnalyticsPage() {
               </p>
               <p>
                 On models with heavy auxiliary traffic (Kimi K2.6, MiniMax
-                M2.7) the local total can be 10x–100x lower than what your
+                M2.7) the local total can be 10x to 100x lower than what your
                 provider bills. Hiding these numbers is safer than letting
                 them look authoritative.
               </p>
@@ -527,7 +527,7 @@ export default function AnalyticsPage() {
                 <span className="font-mono">
                   dashboard.show_token_analytics: true
                 </span>{" "}
-                in <a href="/config" className="underline">Config</a>.
+                in <a href="/config" className="text-primary transition-[filter] hover:brightness-110">Config</a>.
               </p>
             </div>
           </CardContent>

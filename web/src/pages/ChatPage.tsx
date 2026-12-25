@@ -685,7 +685,7 @@ export default function ChatPage({ isActive = true }: { isActive?: boolean }) {
         const ws = wsRef.current;
         if (!ws || ws.readyState !== WebSocket.OPEN) {
           setBanner(
-            "Image uploaded, but chat is not connected — try again.",
+            "Image uploaded, but chat is not connected. Try again.",
           );
           return;
         }

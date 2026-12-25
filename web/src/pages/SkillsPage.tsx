@@ -405,7 +405,7 @@ export default function SkillsPage() {
       <div className="flex flex-col sm:flex-row sm:items-start gap-4">
         <aside aria-label={t.skills.title} className="sm:w-56 sm:shrink-0">
           <div className="sm:sticky sm:top-0">
-            <div className="flex flex-col rounded-control border border-border bg-muted/20">
+            <div className="flex flex-col rounded-control border border-border">
               <div className="hidden sm:flex items-center gap-2 px-3 py-2 border-b border-border">
                 <Filter className="h-3 w-3 text-text-tertiary" />
                 <span className="font-sans text-display text-xs tracking-[0.12em] text-text-secondary">
@@ -707,7 +707,7 @@ export default function SkillsPage() {
           <DialogHeader>
             <DialogTitle>Learn a skill</DialogTitle>
             <DialogDescription>
-              Point your companion at a task to create a reusable skill —
+              Point your companion at a task to create a reusable skill,
               following the house authoring standards. Fill in any combination
               below; the agent gathers the sources and writes the skill in chat.
             </DialogDescription>
@@ -735,7 +735,7 @@ export default function SkillsPage() {
             </div>
             <div className="grid gap-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                Anything else — describe the workflow, paste notes, or say
+                Anything else: describe the workflow, paste notes, or say
                 "what we just did"
               </label>
               <textarea
@@ -1118,7 +1118,7 @@ function HubBrowser({
                   Featured skills
                 </span>
                 <span className="text-xs text-text-tertiary">
-                  from the Luna index — search above for thousands more
+                  from the Luna index; search above for thousands more
                 </span>
               </div>
               {featured.map((r) => (
@@ -1230,9 +1230,9 @@ function ConnectedHubs({
             className={cn("text-xs", down && "opacity-60")}
             title={
               s.id === "github" && s.rate_limited
-                ? "GitHub API rate-limited — set GITHUB_TOKEN to raise the limit"
+                ? "GitHub API rate-limited: set GITHUB_TOKEN to raise the limit"
                 : s.id === "hermes-index" && s.available === false
-                  ? "Centralized index unavailable — falling back to live sources"
+                  ? "Centralized index unavailable: falling back to live sources"
                   : undefined
             }
           >
@@ -1306,7 +1306,7 @@ function HubResultCard({
           aria-label={`Open ${result.name}`}
         >
           <div className="flex flex-wrap items-center gap-2 mb-0.5">
-            <span className="font-mono-ui text-sm hover:underline">
+            <span className="font-mono-ui text-sm transition-colors hover:text-foreground">
               {result.name}
             </span>
             <Badge tone={trust.tone} className="text-xs">
@@ -1333,6 +1333,14 @@ function HubResultCard({
                 {tag}
               </span>
             ))}
+            {result.tags.length > 5 && (
+              <span
+                className="text-[0.65rem] font-mono text-text-tertiary px-1 py-px"
+                title={result.tags.slice(5).join(", ")}
+              >
+                +{result.tags.length - 5} more
+              </span>
+            )}
           </div>
           <p className="text-xs font-mono text-text-tertiary truncate mt-1">
             {result.identifier}
@@ -1478,7 +1486,7 @@ function SkillDetailDialog({
                 href={`https://github.com/${result.repo}`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                className="inline-flex items-center gap-1 text-xs text-primary transition-[filter] hover:brightness-110"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 {result.repo}
@@ -1596,7 +1604,7 @@ function ScanPanel({
           className={cn(
             "h-6 w-6",
             scan.verdict === "safe"
-              ? "text-emerald-400"
+              ? "text-success"
               : scan.verdict === "dangerous"
                 ? "text-destructive"
                 : "text-warning",
@@ -1631,7 +1639,7 @@ function ScanPanel({
           );
         })}
         {scan.findings.length === 0 && (
-          <span className="flex items-center gap-1 text-xs text-emerald-400">
+          <span className="flex items-center gap-1 text-xs text-success">
             <CheckCircle2 className="h-3.5 w-3.5" />
             No risky patterns detected
           </span>

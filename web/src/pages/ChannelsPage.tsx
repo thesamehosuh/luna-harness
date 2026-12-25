@@ -210,7 +210,7 @@ export default function ChannelsPage() {
       if (v.trim()) env[k] = v.trim();
     });
     if (Object.keys(env).length === 0) {
-      showToast("Nothing to save — fill in at least one field.", "error");
+      showToast("Nothing to save: fill in at least one field", "error");
       return false;
     }
     const missing = editing.env_vars.filter(
@@ -434,7 +434,7 @@ export default function ChannelsPage() {
                   href={editing.docs_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-1 inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                  className="mt-1 inline-flex items-center gap-1 text-xs text-primary transition-[filter] hover:brightness-110"
                 >
                   {editing.id === "telegram" ? "BotFather guide" : "Setup guide"}
                   <ExternalLink className="h-3 w-3" />
@@ -467,7 +467,7 @@ export default function ChannelsPage() {
                       href="https://t.me/BotFather"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      className="inline-flex items-center gap-1 text-primary transition-[filter] hover:brightness-110"
                     >
                       Open @BotFather <ExternalLink className="h-3 w-3" />
                     </a>
@@ -475,7 +475,7 @@ export default function ChannelsPage() {
                       href="https://t.me/userinfobot"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline"
+                      className="inline-flex items-center gap-1 text-primary transition-[filter] hover:brightness-110"
                     >
                       Find my user ID <ExternalLink className="h-3 w-3" />
                     </a>
@@ -518,7 +518,7 @@ export default function ChannelsPage() {
                     className="text-base leading-6 sm:text-xs sm:leading-4"
                     placeholder={
                       field.is_set
-                        ? field.redacted_value || "•••••• (set — leave blank to keep)"
+                        ? field.redacted_value || "•••••• (set, leave blank to keep)"
                         : field.key
                     }
                     value={draftEnv[field.key] ?? ""}
@@ -840,7 +840,7 @@ function WhatsAppOnboardingPanel({
         if (st.exit_code !== 0 && st.exit_code !== null) {
           onRestartNeeded();
           showToast(
-            `Gateway restart failed (exit ${st.exit_code}) — restart manually`,
+            `Gateway restart failed (exit ${st.exit_code}): restart manually`,
             "error",
           );
         }
@@ -1023,7 +1023,7 @@ function WhatsAppOnboardingPanel({
                     </ol>
                     {linkedAccountChatUrl && (
                       <a
-                        className="mt-3 inline-flex items-center gap-1 text-sm text-primary underline-offset-4 hover:underline"
+                        className="mt-3 inline-flex items-center gap-1 text-sm text-primary transition-[filter] hover:brightness-110"
                         href={linkedAccountChatUrl}
                         target="_blank"
                         rel="noreferrer"
@@ -1245,7 +1245,7 @@ function TelegramOnboardingPanel({
         if (st.exit_code !== 0 && st.exit_code !== null) {
           onRestartNeeded();
           showToast(
-            `Gateway restart failed (exit ${st.exit_code}) — restart manually`,
+            `Gateway restart failed (exit ${st.exit_code}): restart manually`,
             "error",
           );
         }
@@ -1328,7 +1328,7 @@ function TelegramOnboardingPanel({
           </div>
           <p className="text-xs text-muted-foreground">
             Scan a QR code and confirm in Telegram. The setup service configured by this install
-            creates the bot and detects your Telegram user ID, so it sees both — use this only if
+            creates the bot and detects your Telegram user ID, so it sees both. Use this only if
             you trust whoever runs it.
           </p>
           <Button

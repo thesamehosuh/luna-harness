@@ -578,7 +578,7 @@ export default function SystemPage() {
           } else if (info.update_available) {
             showToast(
               info.behind && info.behind > 0
-                ? `Update available — ${info.behind} commit${info.behind === 1 ? "" : "s"} behind`
+                ? `Update available: ${info.behind} commit${info.behind === 1 ? "" : "s"} behind`
                 : "Update available",
               "success",
             );
@@ -947,7 +947,7 @@ export default function SystemPage() {
                   <Cpu className="h-3 w-3" /> CPU
                 </div>
                 <div>
-                  {stats?.cpu_count ?? "—"} cores
+                  {stats?.cpu_count ?? "-"} cores
                   {typeof stats?.cpu_percent === "number"
                     ? ` · ${stats.cpu_percent.toFixed(0)}%`
                     : ""}
@@ -1056,7 +1056,7 @@ export default function SystemPage() {
                   href={portal.subscription_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="ml-auto text-xs text-primary underline"
+                  className="ml-auto text-xs text-primary transition-[filter] hover:brightness-110"
                 >
                   Manage subscription
                 </a>
@@ -1132,7 +1132,7 @@ export default function SystemPage() {
                 {gatewayStateDescription(status?.gateway_state, gatewayRunning)}
               </span>
               {gatewayStateNeedsLogs(status?.gateway_state) && (
-                <Link to="/logs?file=gateway" className="text-sm underline">
+                <Link to="/logs?file=gateway" className="text-sm text-primary transition-[filter] hover:brightness-110">
                   Open logs
                 </Link>
               )}
@@ -1217,12 +1217,12 @@ export default function SystemPage() {
                   {MEMORY_STATUS_LABEL[activeMemoryProvider.status]}
                 </Badge>
               )}
-              <Link to="/plugins" className="underline">
+              <Link to="/plugins" className="text-primary transition-[filter] hover:brightness-110">
                 Change in Plugins →
               </Link>
               <span className="ml-auto">
                 Provider setup:{" "}
-                <Link to="/plugins" className="underline">
+                <Link to="/plugins" className="text-primary transition-[filter] hover:brightness-110">
                   configure in Plugins
                 </Link>
               </span>
@@ -1236,18 +1236,18 @@ export default function SystemPage() {
 
             <div className="flex flex-wrap items-center gap-3 border-t border-border pt-3">
               <span className="text-xs text-muted-foreground">
-                Built-in files — MEMORY.md:{" "}
+                Built-in files · MEMORY.md:{" "}
                 {formatBytes(memory?.builtin_files.memory ?? 0)} · USER.md:{" "}
                 {formatBytes(memory?.builtin_files.user ?? 0)}
               </span>
               <div className="flex items-center gap-2 ml-auto">
-                <Button size="sm" ghost className="text-destructive" onClick={() => memoryReset.requestDelete("memory")}>
+                <Button size="sm" ghost className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => memoryReset.requestDelete("memory")}>
                   Reset MEMORY.md
                 </Button>
-                <Button size="sm" ghost className="text-destructive" onClick={() => memoryReset.requestDelete("user")}>
+                <Button size="sm" ghost className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => memoryReset.requestDelete("user")}>
                   Reset USER.md
                 </Button>
-                <Button size="sm" ghost className="text-destructive" onClick={() => memoryReset.requestDelete("all")}>
+                <Button size="sm" ghost className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => memoryReset.requestDelete("all")}>
                   Reset all
                 </Button>
               </div>
@@ -1298,7 +1298,7 @@ export default function SystemPage() {
                     <span className="font-mono text-xs text-muted-foreground">{entry.token_preview}</span>
                     <Badge tone="outline">{entry.auth_type}</Badge>
                     {entry.last_status && <Badge tone="secondary">{entry.last_status}</Badge>}
-                    <Button ghost size="icon" className="ml-auto text-destructive" aria-label="Remove credential" onClick={() => credDelete.requestDelete(`${prov.provider}|${entry.index}`)}>
+                    <Button ghost size="icon" className="ml-auto text-muted-foreground hover:text-destructive hover:bg-destructive/10" aria-label="Remove credential" onClick={() => credDelete.requestDelete(`${prov.provider}|${entry.index}`)}>
                       <Trash2 />
                     </Button>
                   </div>
@@ -1552,14 +1552,15 @@ export default function SystemPage() {
                     className="rounded-panel flex items-center gap-2 bg-background/50 border border-border px-3 py-2"
                   >
                     <Link2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                    <span className="font-mono text-xs shrink-0 w-24 truncate text-muted-foreground">
+                    <span dir="ltr" className="font-mono text-xs shrink-0 w-24 truncate text-muted-foreground">
                       {label}
                     </span>
                     <a
                       href={url}
                       target="_blank"
                       rel="noreferrer"
-                      className="font-mono text-xs truncate flex-1 text-primary hover:underline"
+                      dir="ltr"
+                      className="font-mono text-xs truncate flex-1 text-primary transition-[filter] hover:brightness-110"
                     >
                       {url}
                     </a>
@@ -1596,7 +1597,7 @@ export default function SystemPage() {
               {checkpoints?.sessions.length ?? 0} session(s) ·{" "}
               {formatBytes(checkpoints?.total_bytes ?? 0)}
             </span>
-            <Button size="sm" ghost className="text-destructive" disabled={!checkpoints?.sessions.length} prefix={<Trash2 className="h-3.5 w-3.5" />} onClick={() => checkpointsPrune.requestDelete("all")}>
+            <Button size="sm" ghost className="text-muted-foreground hover:text-destructive hover:bg-destructive/10" disabled={!checkpoints?.sessions.length} prefix={<Trash2 className="h-3.5 w-3.5" />} onClick={() => checkpointsPrune.requestDelete("all")}>
               Prune
             </Button>
           </CardContent>
@@ -1613,41 +1614,44 @@ export default function SystemPage() {
             New hook
           </Button>
         </div>
-        {(!hooks || hooks.hooks.length === 0) && (
+        {(!hooks || hooks.hooks.length === 0) ? (
           <Card>
             <CardContent className="py-6 text-center text-sm text-muted-foreground">
-              No shell hooks configured.
+              No shell hooks configured
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardContent className="p-0 divide-y divide-border">
+              {hooks.hooks.map((h: HookEntry, i) => (
+                <div key={`${h.event}-${i}`} className="flex items-center gap-3 px-4 py-3">
+                  <Badge tone="outline">{h.event}</Badge>
+                  {h.matcher && (
+                    <span dir="ltr" className="text-xs text-muted-foreground">matcher: {h.matcher}</span>
+                  )}
+                  <span dir="ltr" className="font-mono text-xs truncate flex-1">{h.command}</span>
+                  {h.executable === false && (
+                    <Badge tone="destructive">not executable</Badge>
+                  )}
+                  <Badge tone={h.allowed ? "success" : "warning"}>
+                    {h.allowed ? "allowed" : "not approved"}
+                  </Badge>
+                  <Button
+                    ghost
+                    size="icon"
+                    className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                    aria-label="Remove hook"
+                    onClick={() =>
+                      hookDelete.requestDelete(`${h.event}|${h.command ?? ""}`)
+                    }
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              ))}
             </CardContent>
           </Card>
         )}
-        {hooks?.hooks.map((h: HookEntry, i) => (
-          <Card key={`${h.event}-${i}`}>
-            <CardContent className="flex items-center gap-3 py-3">
-              <Badge tone="outline">{h.event}</Badge>
-              {h.matcher && (
-                <span className="text-xs text-muted-foreground">matcher: {h.matcher}</span>
-              )}
-              <span className="font-mono text-xs truncate flex-1">{h.command}</span>
-              {h.executable === false && (
-                <Badge tone="destructive">not executable</Badge>
-              )}
-              <Badge tone={h.allowed ? "success" : "warning"}>
-                {h.allowed ? "allowed" : "not approved"}
-              </Badge>
-              <Button
-                ghost
-                size="icon"
-                className="text-destructive"
-                aria-label="Remove hook"
-                onClick={() =>
-                  hookDelete.requestDelete(`${h.event}|${h.command ?? ""}`)
-                }
-              >
-                <Trash2 />
-              </Button>
-            </CardContent>
-          </Card>
-        ))}
       </section>
     </div>
   );

@@ -585,7 +585,7 @@ export default function ConfigPage() {
       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div className="flex min-w-0 items-center gap-2 sm:flex-1">
           <Settings2 className="h-4 w-4 shrink-0 text-muted-foreground" />
-          <code className="min-w-0 flex-1 break-words text-xs text-muted-foreground bg-muted/50 px-2 py-0.5">
+          <code dir="ltr" className="min-w-0 flex-1 break-words text-xs text-muted-foreground">
             {configPath ?? t.config.configPath}
           </code>
         </div>
@@ -697,7 +697,7 @@ export default function ConfigPage() {
         <div className="flex flex-col sm:flex-row gap-4">
           <aside aria-label={t.config.filters} className="sm:w-56 sm:shrink-0">
             <div className="sm:sticky sm:top-4">
-              <div className="rounded-panel flex flex-col border border-border bg-muted/20">
+              <div className="rounded-panel flex flex-col border border-border">
                 <div className="hidden sm:flex items-center gap-2 px-3 py-2 border-b border-border">
                   <Filter className="h-3 w-3 text-text-tertiary" />
                   <span className="font-sans text-display text-xs tracking-[0.12em] text-text-secondary">

@@ -49,7 +49,7 @@ export const en: Translations = {
     gatewayHint:
       "Messaging platforms, the API server and webhooks are configured on the Channels page. These are gateway-wide settings (proxy/relay mode and the global allowlist).",
     unsavedTitle: "Unsaved changes",
-    unsavedNavBlocked: "You have unsaved changes on {what}.",
+    unsavedNavBlocked: "You have unsaved changes on {what}",
     unsavedWhat: "Not saved:",
     unsavedDiscard: "Discard",
     unsavedStay: "Stay",
@@ -116,12 +116,12 @@ export const en: Translations = {
     managingProfile: "Managing profile",
     currentProfileOption: "this dashboard ({name})",
     managingProfileBanner:
-      "Managing profile \u201c{name}\u201d \u2014 config, keys, skills, MCPs, model, and new chats apply to that profile.",
+      "Managing profile \u201c{name}\u201d: config, keys, skills, MCPs, model, and new chats apply to that profile",
     memoryOomRestartBanner:
       "Your agent restarted unexpectedly, most likely because it ran out of memory. Long sessions and many concurrent tasks increase memory use.",
     memoryCriticalBanner:
       "Your agent is almost out of memory and may restart. Consider closing idle sessions or upgrading its memory.",
-    memoryElevatedBanner: "Your agent is running low on memory.",
+    memoryElevatedBanner: "Your agent is running low on memory",
     diskCriticalBanner:
       "Your agent's disk is almost full. New messages, memories, and settings may fail to save.",
     diskElevatedBanner:
@@ -159,7 +159,7 @@ export const en: Translations = {
     runningRemote: "Running (remote)",
     startFailed: "Start failed",
     starting: "Starting",
-    startedInBackground: "Started in background — check logs for progress",
+    startedInBackground: "Started in background: check logs for progress",
     stopped: "Stopped",
     updateLuna: "Update Luna",
     updateLunaConfirmMessage:
@@ -306,12 +306,12 @@ export const en: Translations = {
       customLabel: "Cron expression",
       customPlaceholder: "0 9 * * *",
       customHint:
-        "Five-field cron expression (minute, hour, day, month, weekday).",
+        "Five-field cron expression (minute, hour, day, month, weekday)",
       preview: "Sends as",
       previewEmpty: "(incomplete)",
     },
     scheduleDescribe: {
-      none: "—",
+      none: "None",
       everyMinutes: "Every {n} min",
       everyHours: "Every {n} h",
       everyDays: "Every {n} d",
@@ -328,7 +328,7 @@ export const en: Translations = {
     /** Replaces `next` when the stored next_run_at is already past the scheduler grace. */
     overdueSince: "Overdue since",
     /** Banner when the ticker heartbeat is stale; {when} is a relative time such as "7h ago". */
-    schedulerLastTicked: "Scheduler last ticked {when} — jobs that came due since then have not fired",
+    schedulerLastTicked: "Scheduler last ticked {when}: jobs that came due since then have not fired",
     pause: "Pause",
     resume: "Resume",
     triggerNow: "Trigger now",
@@ -350,12 +350,12 @@ export const en: Translations = {
     namePlaceholder: "e.g. coder, writer, etc.",
     nameRequired: "Name is required",
     nameRule:
-      "Lowercase letters, digits, _ and - only; must start with a letter or digit; up to 64 characters.",
+      "Lowercase letters, digits, _ and - only; must start with a letter or digit; up to 64 characters",
     invalidName: "Invalid profile name",
     cloneFrom: "Clone config from",
     cloneFromNone: "None (blank)",
     allProfiles: "Profiles",
-    noProfiles: "No profiles found.",
+    noProfiles: "No profiles found",
     defaultBadge: "default",
     hasEnv: "env",
     model: "Model",
@@ -371,7 +371,7 @@ export const en: Translations = {
     copyFailed: "Could not copy",
     confirmDeleteTitle: "Delete profile?",
     confirmDeleteMessage:
-      "This permanently deletes profile '{name}' — config, keys, memories, sessions, skills, cron jobs. Cannot be undone.",
+      "This permanently deletes profile '{name}' (config, keys, memories, sessions, skills, cron jobs). Cannot be undone.",
     created: "Created",
     deleted: "Deleted",
     renamed: "Renamed",
@@ -382,7 +382,7 @@ export const en: Translations = {
     gatewayRunning: "Gateway running",
     gatewayStopped: "Gateway stopped",
     gatewayRunningWarning:
-      "This profile's gateway is running — it will be stopped.",
+      "This profile's gateway is running and will be stopped",
     aliasBadge: "alias",
     description: "Description",
     descriptionPlaceholder:
@@ -417,7 +417,7 @@ export const en: Translations = {
     enableRuntime: "Enable",
     forceReinstall: "Force reinstall (delete existing folder first)",
     headline:
-      "Discover, install, enable, and update Luna plugins (`luna plugins` parity).",
+      "Discover, install, enable, and update Luna plugins (`luna plugins` parity)",
     identifierLabel: "Git URL or owner/repo",
     inactive: "inactive",
     installBtn: "Install",
@@ -436,12 +436,12 @@ export const en: Translations = {
       "Writes memory.provider (empty = built-in) and context.engine to config.yaml. Takes effect next session.",
     refreshDashboard: "Rescan dashboard extensions",
     removeConfirm: "Remove this plugin from ~/.luna/plugins/?",
-    removeHint: "Only user-installed plugins under ~/.luna/plugins can be removed.",
+    removeHint: "Only user-installed plugins under ~/.luna/plugins can be removed",
     rescanHeading: "SPA plugin registry",
-    rescanHint: "Rescan after adding files on disk so the dashboard sidebar picks up new manifests.",
+    rescanHint: "Rescan after adding files on disk so the dashboard sidebar picks up new manifests",
     runtimeHeading: "Gateway runtime (YAML plugins)",
     saveProviders: "Save provider settings",
-    savedProviders: "Provider settings saved.",
+    savedProviders: "Provider settings saved",
     sourceBadge: "Source",
     authRequired: "Auth required",
     authRequiredHint: "Run this command to authenticate:",
@@ -453,7 +453,7 @@ export const en: Translations = {
     catalogHint:
       "Optional plugins pinned to exact commits. Review their permissions before installing.",
     catalogSearchPlaceholder: "Search catalog...",
-    catalogEmpty: "No catalog entries match.",
+    catalogEmpty: "No catalog entries match",
     catalogEmptyDocsLink: "Learn about Luna plugins",
     catalogInstallBtn: "Install",
     catalogInstalledBadge: "Installed ✓",
@@ -461,7 +461,7 @@ export const en: Translations = {
     catalogRemovedBadge: "Removed",
     catalogConfirmTitle: "Install this plugin?",
     catalogConfirmInstallNote:
-      "Plugins install disabled; enable it after install to activate.",
+      "Plugins install disabled; enable it after install to activate",
     catalogRequiresEnv: "Requires env",
     removedFromCatalog: "Removed from catalog",
   },
@@ -477,20 +477,20 @@ export const en: Translations = {
     categories: "Categories",
     filters: "Filters",
     noSkills: "No skills installed yet. Browse the skills hub or create one here; from a terminal you can also run `luna skills search <topic>`.",
-    noSkillsMatch: "No skills match your search or filter.",
+    noSkillsMatch: "No skills match your search or filter",
     skillCount: "{count} skill{s}",
     resultCount: "{count} result{s}",
-    noDescription: "No description available.",
+    noDescription: "No description available",
     toolsets: "Toolsets",
     toolsetLabel: "{name} toolset",
-    noToolsetsMatch: "No toolsets match the search.",
+    noToolsetsMatch: "No toolsets match the search",
     setupNeeded: "Setup needed",
     disabledForCli: "Disabled for CLI",
     more: "+{count} more",
     profileSelector: "Profile",
     currentProfile: "current ({name})",
     managingProfile:
-      "Managing profile \u201c{name}\u201d — toggles apply to that profile, not this dashboard\u2019s.",
+      "Managing profile \u201c{name}\u201d: toggles apply to that profile, not this dashboard\u2019s",
   },
 
   config: {
@@ -501,8 +501,8 @@ export const en: Translations = {
     importConfig: "Import config from JSON",
     resetDefaults: "Reset to defaults",
     resetScopeTooltip: "Reset {scope} to defaults",
-    confirmResetScope: "Reset all {scope} settings to their defaults? This only updates the form — changes aren't written to config.yaml until you press Save.",
-    resetScopeToast: "{scope} reset to defaults — review and Save to persist",
+    confirmResetScope: "Reset all {scope} settings to their defaults? This only updates the form; changes aren't written to config.yaml until you press Save.",
+    resetScopeToast: "{scope} reset to defaults: review and Save to persist",
     rawYaml: "Raw YAML Configuration",
     searchResults: "Search Results",
     fields: "field{s}",
@@ -512,7 +512,7 @@ export const en: Translations = {
     failedToSave: "Failed to save",
     failedToSaveYaml: "Failed to save YAML",
     failedToLoadRaw: "Failed to load raw config",
-    configImported: "Config imported — review and save",
+    configImported: "Config imported: review and save",
     invalidJson: "Invalid JSON file",
     categories: {
       general: "General",
@@ -560,7 +560,7 @@ export const en: Translations = {
     customKeyName: "Variable name",
     customKeyNamePlaceholder: "e.g. MY_SERVICE_API_KEY",
     add: "Add",
-    invalidKeyName: "Use letters, numbers and underscores only (must start with a letter or underscore).",
+    invalidKeyName: "Use letters, numbers and underscores only (must start with a letter or underscore)",
   },
 
   oauth: {
@@ -571,8 +571,8 @@ export const en: Translations = {
     connected: "Connected",
     expired: "Expired",
     notConnected: "Not connected. Use Login when available, or run {command} in a terminal.",
-    runInTerminal: "in a terminal.",
-    noProviders: "No OAuth-capable providers detected.",
+    runInTerminal: "in a terminal",
+    noProviders: "No OAuth-capable providers detected",
     login: "Login",
     disconnect: "Disconnect",
     managedExternally: "Managed externally",
@@ -584,11 +584,11 @@ export const en: Translations = {
     connect: "Connect",
     sessionExpires: "Session expires in {time}",
     sessionExpiredNoError:
-      "Sign-in expired without reaching the provider. This usually means the sign-in page stalled in the opened tab (server-side issue) — finish signing in there, then click Retry. If it keeps failing, use an API key or the CLI fallback instead.",
+      "Sign-in expired without reaching the provider. This usually means the sign-in page stalled in the opened tab (server-side issue): finish signing in there, then click Retry. If it keeps failing, use an API key or the CLI fallback instead.",
     initiatingLogin: "Initiating login flow…",
     exchangingCode: "Exchanging code for tokens…",
     connectedClosing: "Connected! Closing…",
-    loginFailed: "Login failed.",
+    loginFailed: "Login failed",
     sessionExpired: "Session expired. Click Retry to start a new login.",
     reOpenAuth: "Re-open auth page",
     reOpenVerification: "Re-open verification page",
@@ -597,8 +597,8 @@ export const en: Translations = {
     waitingAuth: "Waiting for you to authorize in the browser…",
     enterCodePrompt: "A new tab opened. Enter this code if prompted:",
     pkceStep1: "A new tab opened to claude.ai. Sign in and click Authorize.",
-    pkceStep2: "Copy the authorization code shown after authorizing.",
-    pkceStep3: "Paste it below and submit.",
+    pkceStep2: "Copy the authorization code shown after authorizing",
+    pkceStep3: "Paste it below and submit",
     flowLabels: {
       pkce: "Browser login (PKCE)",
       device_code: "Device code",
@@ -629,7 +629,7 @@ export const en: Translations = {
       subtitle:
         "Collectible Luna badges earned from real session history. Known unfinished achievements are shown as Discovered; Secret achievements stay hidden until the first matching behavior appears.",
       scan_subtitle:
-        "Scanning Luna session history. First scan can take 5–10 seconds on large histories.",
+        "Scanning Luna session history. First scan can take 5 to 10 seconds on large histories.",
     },
     actions: {
       rescan: "Rescan",
@@ -664,7 +664,7 @@ export const en: Translations = {
     scan: {
       building_headline: "Building achievement profile…",
       building_detail:
-        "Reading sessions, tool calls, model metadata, and unlock state.",
+        "Reading sessions, tool calls, model metadata, and unlock state",
       starting_headline: "Starting achievement scan…",
       progress_detail:
         "Scanned {scanned} of {total} sessions · {pct}%. Badges unlock as more history streams in.",
@@ -681,7 +681,7 @@ export const en: Translations = {
         "Luna is scanning local history once, then cards will appear automatically. Nothing is stuck if this takes a few seconds.",
       what_scanned_header: "What is scanned",
       what_scanned_body:
-        "Sessions, tool calls, model metadata, errors, achievements, and local unlock state.",
+        "Sessions, tool calls, model metadata, errors, achievements, and local unlock state",
     },
     card: {
       share_title: "Share this achievement",
@@ -697,9 +697,9 @@ export const en: Translations = {
       header: "Recent unlocks",
     },
     empty: {
-      no_secrets_header: "No hidden secrets left in this scan.",
+      no_secrets_header: "No hidden secrets left in this scan",
       no_secrets_body:
-        "Clue: secrets usually start from unusual failure or power-user patterns — port conflicts, permission walls, missing env vars, YAML mistakes, Docker collisions, rollback/checkpoint use, cache hits, or tiny fixes after lots of red text.",
+        "Clue: secrets usually start from unusual failure or power-user patterns, such as port conflicts, permission walls, missing env vars, YAML mistakes, Docker collisions, rollback/checkpoint use, cache hits, or tiny fixes after lots of red text",
     },
     filters: {
       all_categories: "All",
@@ -714,7 +714,7 @@ export const en: Translations = {
       close: "Close",
       rendering: "Rendering…",
       card_alt: "{name} share card",
-      error_generic: "Something went wrong.",
+      error_generic: "Something went wrong",
       x_title: "Opens X with a pre-filled post",
       x_button: "Share on X",
       copy_title: "Copy the image to paste into your post",
@@ -722,9 +722,9 @@ export const en: Translations = {
       copied: "Copied ✓",
       download_button: "Download PNG",
       hint:
-        "Share on X opens a pre-filled post in a new tab. Click Copy image first if you want the 1200×630 badge attached — X lets you paste it right into the tweet composer. Download PNG saves the file for use anywhere.",
+        "Share on X opens a pre-filled post in a new tab. Click Copy image first if you want the 1200×630 badge attached: X lets you paste it right into the tweet composer. Download PNG saves the file for use anywhere.",
       clipboard_unsupported:
-        "Clipboard image copy not supported in this browser — use Download instead.",
+        "Clipboard image copy not supported in this browser; use Download instead",
       tweet_text: "Just unlocked {tier_part}\"{name}\" in Luna ☾",
     },
   },
@@ -738,9 +738,9 @@ export const en: Translations = {
     newBoard: "+ New board",
     newBoardTitle: "New board",
     newBoardDescription:
-      "Boards let you separate unrelated streams of work — one per project, repo, or domain. Workers on one board never see another board's tasks.",
+      "Boards let you separate unrelated streams of work: one per project, repo, or domain. Workers on one board never see another board's tasks.",
     slug: "Slug",
-    slugHint: "— lowercase, hyphens, e.g. atm10-server",
+    slugHint: "lowercase, hyphens, e.g. atm10-server",
     displayName: "Display name",
     displayNameHint: "(optional)",
     description: "Description",
@@ -767,11 +767,11 @@ export const en: Translations = {
     apply: "Apply",
     clear: "Clear",
     createTask: "Create task in this column",
-    noTasks: "— no tasks —",
+    noTasks: "No tasks",
     unassigned: "unassigned",
     needsAssignee: "Needs assignee",
     needsAssigneeHint:
-      "Dependencies are satisfied, but the dispatcher skips this task until you assign a profile.",
+      "Dependencies are satisfied, but the dispatcher skips this task until you assign a profile",
     untitled: "(untitled)",
     loadingDetail: "Loading…",
     addComment: "Add a comment… (Enter to submit)",
@@ -787,17 +787,17 @@ export const en: Translations = {
     workerLog: "Worker log",
     loadingLog: "Loading log…",
     noWorkerLog:
-      "— no worker log yet (task hasn't spawned or log was rotated away) —",
-    noDescription: "— no description —",
-    noComments: "— no comments —",
+      "No worker log yet (task hasn't spawned or log was rotated away)",
+    noDescription: "No description",
+    noComments: "No comments",
     edit: "edit",
     save: "Save",
     dependencies: "Dependencies",
     parents: "Parents:",
     children: "Children:",
     none: "none",
-    addParent: "— add parent —",
-    addChild: "— add child —",
+    addParent: "Add parent",
+    addChild: "Add child",
     removeDependency: "Remove dependency",
     block: "Block",
     unblock: "Unblock",
@@ -819,7 +819,7 @@ export const en: Translations = {
     renderingError: "Kanban tab hit a rendering error",
     reloadView: "Reload view",
     wsAuthFailed:
-      "WebSocket auth failed — reload the page to refresh the session token.",
+      "WebSocket auth failed: reload the page to refresh the session token",
     markDone: "Mark {n} task(s) as done?",
     markArchived: "Archive {n} task(s)?",
     warning: "Warning",
@@ -837,14 +837,14 @@ export const en: Translations = {
     taskCreatedWarning: "Task created, but: ",
     moveFailed: "Move failed: ",
     bulkFailed: "Bulk: ",
-    completionBlockedHallucination: "⚠ Completion blocked — phantom card ids",
+    completionBlockedHallucination: "⚠ Completion blocked: phantom card ids",
     suspectedHallucinatedReferences: "⚠ Prose referenced phantom card ids",
-    pickProfileFirst: "Pick a profile first.",
+    pickProfileFirst: "Pick a profile first",
     unblockedMessage: "Unblocked {id}. Task is ready for the next tick.",
     unblockFailed: "Unblock failed: ",
     reclaimedMessage: "Reclaimed {id}. Task is back to ready.",
     reclaimFailed: "Reclaim failed: ",
-    reassignedMessage: "Reassigned {id} to {profile}.",
+    reassignedMessage: "Reassigned {id} to {profile}",
     reassignFailed: "Reassign failed: ",
     selectForBulk: "Select for bulk actions",
     clickToEdit: "Click to edit",
@@ -861,11 +861,11 @@ export const en: Translations = {
       archived: "Archived",
     },
     columnHelp: {
-      triage: "Raw ideas — a specifier will flesh out the spec",
+      triage: "Raw ideas: a specifier will flesh out the spec",
       todo: "Waiting on dependencies or unassigned",
       scheduled: "Waiting on a known time delay or scheduled follow-up",
       ready: "Dependencies satisfied; assign a profile to dispatch",
-      running: "Claimed by a worker — in-flight",
+      running: "Claimed by a worker, in-flight",
       blocked: "Worker asked for human input",
       done: "Completed",
       archived: "Archived",
@@ -887,21 +887,21 @@ export const en: Translations = {
     completionSummary:
       "Completion summary for {label}. This is stored as the task result.",
     completionSummaryRequired:
-      "Completion summary is required before marking a task done.",
-    triagePlaceholder: "Rough idea — AI will spec it…",
+      "Completion summary is required before marking a task done",
+    triagePlaceholder: "Rough idea: AI will spec it…",
     taskTitlePlaceholder: "New task title…",
     specifier: "specifier",
     assigneePlaceholder: "assignee",
     priority: "Priority",
     skillsPlaceholder:
       "skills (optional, comma-separated): translation, github-code-review",
-    noParent: "— no parent —",
+    noParent: "No parent",
     workspacePathDir: "workspace path (required, e.g. ~/projects/my-app)",
     workspacePathOptional:
       "workspace path (optional, derived from assignee if blank)",
-    logTruncated: "(showing last 100 KB — full log at ",
+    logTruncated: "(showing last 100 KB, full log at ",
     logAt: ")",
-    newTaskTitle: "New task — {column}",
+    newTaskTitle: "New task: {column}",
     taskTitleLabel: "Title",
     assigneeLabel: "Assignee",
     assigneeLabelHint: "(blank = dispatcher picks)",
@@ -912,15 +912,15 @@ export const en: Translations = {
     create: "Create",
     boardSettings: "Settings",
     boardSettingsTitle:
-      "Board settings — name, description, and the default project directory new tasks inherit",
-    boardSettingsTitleFor: "Board settings — {name}",
+      "Board settings: name, description, and the default project directory new tasks inherit",
+    boardSettingsTitleFor: "Board settings: {name}",
     projectDirectoryOverrideHint:
-      "New tasks inherit this as their workspace default; each task can still override it in the create dialog.",
+      "New tasks inherit this as their workspace default; each task can still override it in the create dialog",
     saving: "Saving…",
     commentHint:
-      "Comments reach the worker on its next run or kanban_show() — no need to block the task first.",
+      "Comments reach the worker on its next run or kanban_show(), no need to block the task first",
     commentHintTitle:
-      "Comments are the channel for talking to a task's worker. They land on the thread immediately — no need to block the task first. A running worker picks the thread up on its next kanban_show() or respawn; blocking is only for when you want the worker to STOP and wait for your input.",
+      "Comments are the channel for talking to a task's worker. They land on the thread immediately, no need to block the task first. A running worker picks the thread up on its next kanban_show() or respawn; blocking is only for when you want the worker to STOP and wait for your input.",
     trash: {
       confirmTitle: "Delete task?",
       confirmManyTitle: "Delete {n} tasks?",

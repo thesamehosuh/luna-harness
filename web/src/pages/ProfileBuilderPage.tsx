@@ -283,7 +283,7 @@ export default function ProfileBuilderPage() {
       const pending = (res.hub_installs ?? []).filter((h) => h.pid).length;
       showToast(
         pending
-          ? `Profile "${n}" created — ${pending} hub skill${pending === 1 ? "" : "s"} installing`
+          ? `Profile "${n}" created: ${pending} hub skill${pending === 1 ? "" : "s"} installing`
           : `Profile "${n}" created`,
         "success",
       );
@@ -789,7 +789,7 @@ export default function ProfileBuilderPage() {
                   {mcpServers.map((s) => (
                     <div
                       key={s.name}
-                      className="rounded-panel flex items-center justify-between gap-4 border border-border bg-muted/40 p-4 text-sm"
+                      className="rounded-panel flex items-center justify-between gap-4 border border-border p-4 text-sm"
                     >
                       <span className="min-w-0">
                         <span className="flex flex-wrap items-center gap-2">
@@ -824,10 +824,10 @@ export default function ProfileBuilderPage() {
           )}
           {step === "review" && (
             <div className="space-y-3 text-sm">
-              <ReviewRow label="Name" value={name.trim() || "—"} />
+              <ReviewRow label="Name" value={name.trim() || "-"} />
               <ReviewRow
                 label="Description"
-                value={description.trim() || "—"}
+                value={description.trim() || "-"}
               />
               <ReviewRow
                 label="Model"

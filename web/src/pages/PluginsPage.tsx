@@ -1022,7 +1022,7 @@ export default function PluginsPage() {
                 <li className="text-xs text-text-secondary" key={m.name}>
 
 
-                  {m.label ?? m.name} — {m.description || m.tab?.path}
+                  {m.label ?? m.name}: {m.description || m.tab?.path}
 
 
                   {!m.tab?.hidden ? (
@@ -1127,7 +1127,9 @@ function PluginRowCard(props: PluginRowCardProps) {
               {t.pluginsPage.sourceBadge}: {row.source}
             </Badge>
 
-            <Badge tone="outline">v{row.version || "—"}</Badge>
+            <span dir="ltr" className="font-mono text-xs text-muted-foreground">
+              {row.version ? `v${row.version}` : ""}
+            </span>
 
             <Badge tone={badgeTone}>{row.runtime_status}</Badge>
 
