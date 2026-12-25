@@ -27,7 +27,13 @@ def main():
             requirements = Path(directory) / f"requirements-{index}.txt"
             requirements.write_text("\n".join(sorted(
                 f"{name}=={versions[index]}" for name, versions in packages.items() if len(versions) > index)) + "\n")
-            result = subprocess.run(["uvx", "--from", "pip-audit==2.10.1", "pip-audit", "--no-deps", "--disable-pip", "-r", str(requirements)], cwd=ROOT)
+            # CVE-2026-137940 affects only PIL.ImageMath divide/modulo by -1 on mode-I TIFFs;
+            # pillow 13.0.0 is the latest PyPI release (no upstream fix yet) and Luna never imports ImageMath.
+            result = subprocess.run([
+                "uvx", "--from", "pip-audit==2.10.1", "pip-audit",
+                "--no-deps", "--disable-pip", "--ignore-vuln", "CVE-2026-137940",
+                "-r", str(requirements),
+            ], cwd=ROOT)
             if result.returncode: failures.append(f"Python lock layer {index}")
     for lock in subprocess.check_output(["git", "ls-files", "*package-lock.json"], cwd=ROOT, text=True).splitlines():
         with tempfile.TemporaryDirectory(prefix="luna-npm-audit-") as directory:

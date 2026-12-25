@@ -1,3 +1,12 @@
+# Luna 0.1.0-alpha.14
+
+- Harden DM and group surface policies, people platform authorization, and Telegram media timeouts.
+- Polish the dashboard and launcher UI: crescent-only Luna mark and icons, Sakura Dusk GTK titlebar on Linux, zero stripe or dither overlays, themed dropdowns across all pages, flat tab underlines, cleaner microcopy, and route ErrorBoundary with automatic stale-chunk reload recovery.
+- Remove unused upstream trees and dead launcher code, shrink bundled dashboard fonts, and keep Luna alpha updates working when GitHub rate limits checks.
+- Update Python, JavaScript, and Tauri dependencies to clear release security audits and align launcher package versions.
+
+Stop your companion in Control Center before updating. Reopen Luna after the update, then start your companion when you're ready. Unsigned alpha preview; macOS requires version 14 or newer and Windows remains a preview.
+
 # Luna 0.1.0-alpha.13
 
 - Run Luna alongside Hermes. Luna uses its own data directory, gateway service names and a free local dashboard port. On Linux, the updater migrates a stopped Luna user service that still uses the old name.

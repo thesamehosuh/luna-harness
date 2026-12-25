@@ -31,7 +31,7 @@ In **group chats**, your companion behaves like a member of the room: short, pri
 - **Transport-ID identity & bounded turn-taking (`luna-room`)** — Speaker identity derives strictly from transport IDs, never display names or model text. Group replies stay bounded, topic-scoped, and privacy-redacted in code; dynamic context rides an ephemeral sidecar to preserve the prompt cache.
 - **Managed local Honcho memory (`luna-memory`)** — Guided Docker/Compose setup with a bundled offline int8 ONNX multilingual embedding model (384-dim MiniLM, zero API key required) plus a standalone `PEOPLE.md` directory that works even without Honcho.
 - **Silence-first ambient wakes (`luna-ambient`)** — A deterministic threshold cascade over typed System One judgments (`jev`) with configurable cooldowns, dry-run defaults, and an offline replay harness backed by stored verdicts.
-- **Security & contract-test discipline** — 83 Python test files and 74 TypeScript test files, AST/symbol contract gates protecting the vendored engine boundary, dependency auditing, gitleaks history scanning, and attested release builds.
+- **Security & contract-test discipline** — 83 Python test files and 75 TypeScript test files, AST/symbol contract gates protecting the vendored engine boundary, dependency auditing, gitleaks history scanning, and attested release builds.
 
 ## Architecture
 
@@ -74,7 +74,7 @@ Luna builds on the vendored [Hermes Agent](https://github.com/NousResearch/herme
 | **`luna/` product overlay** — `luna-room`, `luna-memory`, `luna-ambient`, `luna-logger`, `luna_core`, config templates, example persona, Honcho stack, and deployment scripts | **Core agent runtime** — `agent/`, `gateway/`, `tools/`, `cron/`, `providers/`, `native/`, and core CLI wiring |
 | **`web/` Sakura dashboard** — 27-view React SPA, Sakura Dusk/Day/Mono theme system, onboarding wizard, character creator, wake tuning, people & memory editors, and in-app Help | **Server & CLI scaffolding** — `hermes_cli/`, `tui_gateway/`, base REST routers extended by Luna's routers and schema contributions |
 | **`apps/bootstrap-installer/`** — Thin Rust/Tauri 2 desktop launcher with SHA-256 verified runtime installs, single-instance locking, tray/autostart, and lifetime leases | **Base Tauri shell heritage** — Adapted to download immutable Luna runtime archives instead of cloning a source checkout |
-| **Verification suites** — 83 Python tests (unit, component, contract, replay) and 74 TypeScript tests, prompt-cache & brand-gate contracts, and offline replay tools | **Vendored upstream attribution** — Preserved verbatim in [`NOTICE`](NOTICE) and tracked against base pin `59f9ff8dbc` |
+| **Verification suites** — 83 Python tests (unit, component, contract, replay) and 75 TypeScript tests, prompt-cache & brand-gate contracts, and offline replay tools | **Vendored upstream attribution** — Preserved verbatim in [`NOTICE`](NOTICE) and tracked against base pin `59f9ff8dbc` |
 
 ## Development & Docs
 

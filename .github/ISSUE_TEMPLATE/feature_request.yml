@@ -8,7 +8,7 @@ body:
     id: version
     attributes:
       label: Luna version (optional)
-      placeholder: "0.1.0-alpha.13"
+      placeholder: "0.1.0-alpha.14"
   - type: dropdown
     id: area
     attributes:
