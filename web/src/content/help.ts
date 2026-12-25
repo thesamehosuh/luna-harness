@@ -288,7 +288,7 @@ The repository's LICENSE and NOTICE preserve the engine and dependency attributi
 OpenCode, Honcho, model providers and chat platforms are separate projects or services. Their names
 identify the integrations you configure; they do not name your companion or operate this installation.
 
-The crescent-and-blossom mark identifies the Luna harness. Sakura Dusk is the default dashboard
+The crescent mark identifies the Luna harness. Sakura Dusk is the default dashboard
 and launcher theme. You can choose another theme without changing your character.`,
   },
   {
