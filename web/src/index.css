@@ -185,6 +185,9 @@ code { font-size: 0.875rem; }
   select {
     border-radius: var(--radius-control);
   }
+  button[role="tab"] {
+    border-radius: 0;
+  }
   [role="listbox"], [role="menu"], [data-slot="dialog-content"], [role="alertdialog"] {
     border-radius: var(--radius-panel);
   }
