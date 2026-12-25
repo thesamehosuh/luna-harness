@@ -8,6 +8,7 @@ import { LunaMark } from '../../../web/src/components/LunaMark'
 import { Button } from '../../../web/src/components/ui/Button'
 
 import DesktopControls from './desktop-controls'
+import { formatElapsed, formatEta } from './lib/format'
 import { formatBytes, type LauncherProgress, progressStep } from './progress'
 
 type Status = { installed: boolean; update_available: boolean; force_setup: boolean; background_launch: boolean; version?: string; available?: string }
@@ -139,7 +140,7 @@ export default function App() {
   const step = progressStep(progress?.stage)
   const fraction = progress?.total_bytes ? Math.min(1, (progress.completed_bytes ?? 0) / progress.total_bytes) : null
   const eta = progress?.bytes_per_second && progress.total_bytes ? Math.ceil((progress.total_bytes - (progress.completed_bytes ?? 0)) / progress.bytes_per_second) : null
-  const heading = busy ? installing ? 'Making room for your companion.' : 'Welcome back.' : repair ? 'A fresh start for the runtime.' : status?.update_available ? 'A new Luna is ready.' : status?.installed ? 'Welcome back.' : 'A little space for someone new.'
+  const heading = busy ? installing ? 'Setting up Luna' : 'Opening Luna' : repair ? 'Repair installation' : status?.update_available ? 'Update available' : status?.installed ? 'Ready to open Luna' : 'Install Luna'
 
   return <div className="launcher-shell">
     <div className="launcher-window-handle" data-tauri-drag-region>
@@ -160,18 +161,18 @@ export default function App() {
       <div className="launcher-content">
         <div className="launcher-main-content">
           <h1 className="launcher-heading">{heading}</h1>
-          <p className="launcher-description">{repair ? 'Reinstall Luna’s files while keeping your character, connections and memories. Stop your companion in System first.' : status?.update_available ? 'Stop your companion in System before updating. Your personal data stays here.' : status?.installed ? 'Your dashboard is right here. Settle in.' : 'Luna sets everything up here. Then you’ll choose a model and bring your companion to life.'}</p>
+          <p className="launcher-description">{repair ? 'Reinstall Luna’s files while keeping your character, connections, and memories. Stop your companion in System first.' : status?.update_available ? 'Stop your companion in System before updating. Your personal data stays on this computer.' : status?.installed ? 'Open your dashboard' : 'Download and prepare Luna here. Next, choose a model in the dashboard.'}</p>
 
           {busy && <section aria-label="Setup progress" className="launcher-progress">
-            <div className="flex items-start justify-between gap-4"><p className="text-sm font-medium" role="status">{cancelling ? 'Stopping safely…' : progress?.detail || 'Preparing Luna…'}</p><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</span></div>
+            <div className="flex items-start justify-between gap-4"><p className="text-sm font-medium" role="status">{cancelling ? 'Stopping safely…' : progress?.detail || 'Preparing Luna…'}</p><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{formatElapsed(elapsed * 1000)}</span></div>
             <div aria-label={progress?.stage === 'download' ? 'Runtime download' : 'Current setup step'} aria-valuemax={100} aria-valuemin={0} aria-valuenow={fraction === null ? undefined : Math.round(fraction * 100)} className="launcher-progress-track" role="progressbar">
               <div className={fraction === null ? 'is-pending' : ''} style={{ width: fraction === null ? '100%' : `${fraction * 100}%` }} />
             </div>
-            {fraction !== null && <div className="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted-foreground"><span>{formatBytes(progress?.completed_bytes ?? 0)} of {formatBytes(progress?.total_bytes ?? 0)}</span><span>{progress?.bytes_per_second ? `${formatBytes(progress.bytes_per_second)}/s` : ''}{eta && eta > 0 ? ` · About ${eta < 60 ? `${eta}s` : `${Math.ceil(eta / 60)} min`} left` : ''}</span></div>}
+            {fraction !== null && <div className="flex flex-wrap justify-between gap-2 text-xs tabular-nums text-muted-foreground"><span>{formatBytes(progress?.completed_bytes ?? 0)} of {formatBytes(progress?.total_bytes ?? 0)}</span><span>{progress?.bytes_per_second ? `${formatBytes(progress.bytes_per_second)}/s` : ''}{eta && eta > 0 ? ` · About ${formatEta(eta)} left` : ''}</span></div>}
             {installing && <ol className="launcher-step-list">{steps.map((label, index) => <li data-state={index < step ? 'done' : index === step ? 'current' : 'pending'} key={label}><span className="launcher-step-icon">{index < step ? <Check /> : index === step ? <LoaderCircle className="animate-spin" /> : <span />}</span><span>{label}</span></li>)}</ol>}
           </section>}
 
-          {error && <div className="launcher-error" role="alert"><h2 className="mb-2 text-sm font-semibold">Luna needs a moment</h2><p className="text-sm leading-6">{error}</p><p className="mt-3 text-xs text-muted-foreground">Your character and memories are safe. Retry to continue setup.</p></div>}
+          {error && <div className="launcher-error" role="alert"><h2 className="mb-2 text-sm font-semibold">Setup error</h2><p className="text-sm leading-6">{error}</p><p className="mt-3 text-xs text-muted-foreground">Your character and memories are safe. Retry to continue setup.</p></div>}
 
           <div className="launcher-primary-actions">{busy ? <Button disabled={cancelling || !!preview} onClick={() => void cancel()} outlined>{cancelling ? 'Stopping…' : 'Cancel'}</Button> : <Button className="launcher-primary" disabled={(!status && !error) || !!preview} onClick={() => void start(repair || !!status?.update_available)} suffix={error ? <RefreshCw /> : installing ? <Download /> : <ArrowRight />}>{!status && !error ? 'Checking installation…' : error ? 'Try again' : repair ? 'Repair Luna' : status?.update_available ? 'Install update' : status?.installed ? 'Open Luna' : 'Install Luna'}</Button>}
             {!busy && status?.installed && (repair || status.update_available || error) && <Button disabled={!!preview} ghost onClick={() => void start(false)}>Open current version</Button>}

@@ -7,6 +7,7 @@
  */
 
 import { reconnectBackoffDelayMs } from '@hermes/shared'
+import { formatDurationCompact } from '@/lib/format-duration'
 
 export const EVENTS_RECONNECT_BASE_MS = 1_000
 export const EVENTS_RECONNECT_MAX_MS = 30_000
@@ -63,10 +64,10 @@ export function isEventsAuthRejection(code: number | undefined): boolean {
 // those go to the console (ChatSidebar logs them) for diagnosis.
 const EVENTS_FEED_PREFIX = 'Live tool activity '
 
-export const EVENTS_DISCONNECTED_MESSAGE = `${EVENTS_FEED_PREFIX}paused — the chat title may not update`
+export const EVENTS_DISCONNECTED_MESSAGE = `${EVENTS_FEED_PREFIX}paused: the chat title may not update`
 
 export function eventsReconnectingMessage(delayMs: number): string {
-  return `${EVENTS_FEED_PREFIX}paused — reconnecting in ${Math.round(delayMs / 1000)}s…`
+  return `${EVENTS_FEED_PREFIX}paused: reconnecting in ${formatDurationCompact(delayMs)}…`
 }
 
 /** Auth rejection (4401/4403): the login expired, only a reload mints a new one.

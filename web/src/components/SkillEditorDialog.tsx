@@ -103,11 +103,11 @@ function EditorBody({
   const handleSave = async () => {
     setError(null);
     if (!isEdit && !name.trim()) {
-      setError("Skill name is required.");
+      setError("Skill name is required");
       return;
     }
     if (!content.trim()) {
-      setError("SKILL.md content is required.");
+      setError("SKILL.md content is required");
       return;
     }
     setSaving(true);
@@ -144,7 +144,7 @@ function EditorBody({
         <DialogDescription>
           {isEdit
             ? "Rewrite this skill's SKILL.md. Frontmatter (name, description) is validated on save."
-            : "Author a custom skill — YAML frontmatter plus markdown instructions. It becomes available to the agent and attachable to cron jobs."}
+            : "Author a custom skill with YAML frontmatter and markdown instructions. It becomes available to the agent and attachable to cron jobs."}
         </DialogDescription>
       </DialogHeader>
 
@@ -183,7 +183,7 @@ function EditorBody({
             <textarea
               id="skill-editor-content"
               spellCheck={false}
-              className="min-h-[320px] max-h-[55vh] w-full resize-y border border-border bg-background/40 px-3 py-2 font-mono text-xs leading-relaxed shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
+              className="min-h-[320px] max-h-[55vh] w-full resize-y border border-border bg-background/40 px-3 py-2 font-mono text-xs leading-relaxed placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-foreground/30 focus-visible:border-foreground/25"
               value={content}
               onChange={(e) => setContent(e.target.value)}
             />

@@ -221,12 +221,7 @@ function ThemeSwitcherOptions({
               )}
             </div>
 
-            <Check
-              className={cn(
-                "h-3 w-3 shrink-0 text-midground",
-                isActive ? "opacity-100" : "opacity-0",
-              )}
-            />
+            {isActive && <Check className="h-3 w-3 shrink-0 text-midground" />}
           </ListItem>
         );
       })}
@@ -276,12 +271,9 @@ function FontSection({ fontChoices, fontId, setFont }: FontSectionProps) {
             {t.theme?.fontDefaultHint ?? "Use the active theme's font"}
           </Typography>
         </div>
-        <Check
-          className={cn(
-            "h-3 w-3 shrink-0 text-midground",
-            fontId === THEME_DEFAULT_FONT_ID ? "opacity-100" : "opacity-0",
-          )}
-        />
+        {fontId === THEME_DEFAULT_FONT_ID && (
+          <Check className="h-3 w-3 shrink-0 text-midground" />
+        )}
       </ListItem>
 
       {order.map((cat) => {
@@ -316,12 +308,7 @@ function FontSection({ fontChoices, fontId, setFont }: FontSectionProps) {
                       {f.label}
                     </span>
                   </div>
-                  <Check
-                    className={cn(
-                      "h-3 w-3 shrink-0 text-midground",
-                      isActive ? "opacity-100" : "opacity-0",
-                    )}
-                  />
+                  {isActive && <Check className="h-3 w-3 shrink-0 text-midground" />}
                 </ListItem>
               );
             })}

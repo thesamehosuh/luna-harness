@@ -54,7 +54,7 @@ export default function DesktopControls({ runtimeBusy, preview = false }: { runt
     try {
       if (preview) {return}
       await invoke('luna_companion', { action })
-      setDetail(action === 'start' ? 'Companion is running.' : 'Companion is stopped.')
+      setDetail(action === 'start' ? 'Companion is running' : 'Companion is stopped')
     }
     catch (reason) { setError(String(reason)); setDetail('') }
     finally { setBusy(false) }

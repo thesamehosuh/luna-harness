@@ -36,21 +36,22 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
   const useMobileSheet = Boolean(dropUp && narrowViewport);
   const [dropUpPos, setDropUpPos] = useState<{ bottom: number; left: number } | null>(null);
 
+  const measureDropUpPos = () => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    const clampedLeft = Math.max(8, Math.min(rect.left, window.innerWidth - 172));
+    return { bottom: window.innerHeight - rect.top + 4, left: clampedLeft };
+  };
+
   const updateDropUpPos = () => {
     if (!dropUp || useMobileSheet) return;
-    const rect = containerRef.current?.getBoundingClientRect();
-    setDropUpPos(
-      rect ? { bottom: window.innerHeight - rect.top + 4, left: rect.left } : null,
-    );
+    setDropUpPos(measureDropUpPos());
   };
 
   useEffect(() => {
     if (!open || !dropUp || useMobileSheet) return;
     const onResize = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      setDropUpPos(
-        rect ? { bottom: window.innerHeight - rect.top + 4, left: rect.left } : null,
-      );
+      setDropUpPos(measureDropUpPos());
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
@@ -84,7 +85,7 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
   const sheetTitle = t.language.switchTo;
 
   return (
-    <div ref={containerRef} className="relative inline-flex">
+    <div ref={containerRef} dir="ltr" className="relative inline-flex">
       <Button
         ghost
         onClick={() => {
@@ -133,6 +134,7 @@ export function LanguageSwitcher({ collapsed = false, dropUp = false }: Language
           <div
             ref={dropdownRef}
             aria-label={sheetTitle}
+            dir="ltr"
             className={cn(
               "rounded-panel min-w-[10rem] border border-border bg-popover shadow-md py-1 max-h-80 overflow-y-auto",
               dropUp ? "fixed z-[100]" : "absolute z-50 right-0 top-full mt-1",
@@ -182,7 +184,7 @@ function LanguageSwitcherOptions({
             role="option"
             type="button"
           >
-            <span className="truncate">{meta.name}</span>
+            <span className="truncate" dir="auto">{meta.name}</span>
 
             {selected && <Check className="ml-auto h-3 w-3 shrink-0 text-midground" />}
           </button>

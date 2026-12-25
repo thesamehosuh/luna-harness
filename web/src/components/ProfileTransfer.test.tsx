@@ -79,8 +79,17 @@ describe("profile transfer", () => {
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
     let filename = "";
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) { filename = this.download; });
-    const select = container.querySelector<HTMLSelectElement>("#export-profile")!;
-    await act(async () => { select.value = "second"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+    const trigger = container.querySelector<HTMLButtonElement>("#export-profile")!;
+    if (!Element.prototype.scrollIntoView) {
+      Element.prototype.scrollIntoView = vi.fn();
+    }
+    await act(async () => {
+      trigger.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    const option = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find(el => el.textContent === "second")!;
+    await act(async () => {
+      option.click();
+    });
     await act(async () => button("Export profile").click());
     expect(api.exportProfile).toHaveBeenCalledWith("second");
     expect(filename).toBe("second.luna-profile.json");

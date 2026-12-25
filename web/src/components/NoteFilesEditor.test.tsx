@@ -32,7 +32,7 @@ it("opens a deep-linked file and saves the actual Markdown with its revision", a
   const changed = file.content.replace("Rowan", "Robin"); await edit(changed);
   await act(async () => button("Save PEOPLE.md").click());
   expect(api.save).toHaveBeenCalledWith("people", changed, file.revision);
-  expect(host.textContent).toContain("PEOPLE.md saved.");
+  expect(host.textContent).toContain("PEOPLE.md saved");
 });
 it("keeps a conflicting draft and offers discard without silently replacing it", async () => {
   api.save.mockRejectedValue(new Error("The companion changed this file. Reload before saving."));

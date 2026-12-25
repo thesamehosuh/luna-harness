@@ -272,7 +272,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
             </div>
           ) : !config?.has_category ? (
             <p className="text-sm text-muted-foreground py-6 text-center">
-              This toolset has no configurable backends — toggle it on or off
+              This toolset has no configurable backends. Toggle it on or off
               above. It works with no provider selection or API keys.
             </p>
           ) : config.providers.length === 0 ? (
@@ -287,7 +287,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
                   key={provider.name}
                   className={cn(
                     "rounded-panel border border-border p-3",
-                    isActive && "border-emerald-500/60 bg-emerald-500/5",
+                    isActive && "border-success/60 bg-success/5",
                   )}
                 >
                   <div className="flex items-center justify-between gap-2">
@@ -355,7 +355,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
                             className="h-8 rounded-control text-xs font-mono"
                             placeholder={
                               isSet[ev.key]
-                                ? "•••••••• (saved — leave blank to keep)"
+                                ? "•••••••• (saved, leave blank to keep)"
                                 : ev.prompt || ev.key
                             }
                             value={drafts[ev.key] ?? ""}
@@ -401,7 +401,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
                         <span className="font-mono">
                           ({provider.post_setup})
                         </span>
-                        . Runs on this host — may take a few minutes.
+                        . Runs on this host and may take a few minutes.
                       </p>
                       <Button
                         size="sm"
@@ -437,7 +437,7 @@ export function ToolsetConfigDrawer({ toolset, profile, onClose, onChanged }: Pr
           {/* Post-setup live log */}
           {(postSetupRunning || postSetupLog.length > 0) && (
             <div className="rounded-panel border border-border">
-              <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border bg-muted/30">
+              <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border">
                 <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
                 <span className="text-xs font-mono text-muted-foreground">
                   post-setup: {postSetupKey}

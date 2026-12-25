@@ -36,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ? "text-destructive hover:bg-destructive/10"
       : outlined
         ? "border border-destructive/40 bg-transparent text-destructive hover:bg-destructive/10"
-        : "bg-destructive text-destructive-foreground hover:bg-destructive/90"
+        : "bg-destructive/15 text-destructive hover:bg-destructive/25"
     : ghost
       ? "bg-transparent text-foreground hover:bg-accent"
       : outlined
@@ -54,6 +54,13 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     icon: "size-10 p-0 [&_svg]:size-4",
   };
 
+  const wrappedChildren =
+    prefix != null || suffix != null
+      ? children != null && children !== false && children !== ""
+        ? <span>{children}</span>
+        : null
+      : children;
+
   return (
     <button
       ref={ref}
@@ -70,7 +77,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...props}
     >
       {prefix != null && <span className="inline-flex shrink-0 items-center [&_svg]:size-4">{prefix}</span>}
-      {children}
+      {wrappedChildren}
       {suffix != null && <span className="inline-flex shrink-0 items-center [&_svg]:size-4">{suffix}</span>}
     </button>
   );

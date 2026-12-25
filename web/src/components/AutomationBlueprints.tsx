@@ -88,7 +88,7 @@ function BlueprintCard({
     setError(null);
     try {
       const job = await api.instantiateAutomationBlueprint({ blueprint: blueprint.key, values }, profile);
-      const when = job.schedule_display ? ` — ${job.schedule_display}` : "";
+      const when = job.schedule_display ? `: ${job.schedule_display}` : "";
       showToast(`${blueprint.title} scheduled${when}`, "success");
       setOpen(false);
       setValues(initialValues(blueprint));
@@ -202,7 +202,7 @@ export function AutomationBlueprints({ profile, onCreated }: AutomationBlueprint
     );
   }
   if (blueprints.length === 0) {
-    return <p className="opacity-70">No automation blueprints available.</p>;
+    return <p className="opacity-70">No automation blueprints available</p>;
   }
 
   return (

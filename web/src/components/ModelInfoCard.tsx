@@ -49,19 +49,19 @@ export function ModelInfoCard({
   const hasCaps = caps && Object.keys(caps).length > 0;
 
   return (
-    <div className="rounded-panel border border-border/60 bg-muted/30 px-3 py-2.5 space-y-2">
+    <div className="rounded-panel border border-border/60 px-3 py-2.5 space-y-2">
       <div className="flex items-center gap-4 text-xs">
         <div className="flex items-center gap-1.5 text-muted-foreground">
           <Gauge className="h-3.5 w-3.5" />
           <span className="font-medium">Context Window</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="font-mono font-semibold text-foreground">
+          <span className="font-mono font-semibold tabular-nums text-foreground">
             {compactNumber(info.effective_context_length)}
           </span>
           {info.config_context_length > 0 ? (
-            <span className="text-warning text-xs">
-              (override — auto: {compactNumber(info.auto_context_length)})
+            <span className="text-warning text-xs tabular-nums">
+              (override, auto: {compactNumber(info.auto_context_length)})
             </span>
           ) : (
             <span className="text-text-tertiary text-xs">
@@ -77,7 +77,7 @@ export function ModelInfoCard({
             <Lightbulb className="h-3.5 w-3.5" />
             <span className="font-medium">Max Output</span>
           </div>
-          <span className="font-mono font-semibold text-foreground">
+          <span className="font-mono font-semibold tabular-nums text-foreground">
             {compactNumber(caps.max_output_tokens)}
           </span>
         </div>
@@ -96,12 +96,12 @@ export function ModelInfoCard({
             </span>
           )}
           {caps.supports_reasoning && (
-            <span className="inline-flex items-center gap-1 bg-purple-500/10 px-2 py-0.5 text-xs font-medium text-purple-600 dark:text-purple-400">
+            <span className="inline-flex items-center gap-1 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
               <Brain className="h-2.5 w-2.5" /> Reasoning
             </span>
           )}
           {caps.model_family && (
-            <span className="inline-flex items-center gap-1 bg-muted px-2 py-0.5 text-xs font-medium text-text-secondary">
+            <span className="inline-flex items-center gap-1 border border-border/60 px-2 py-0.5 text-xs font-medium text-text-secondary">
               {caps.model_family}
             </span>
           )}

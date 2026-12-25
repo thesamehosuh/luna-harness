@@ -78,7 +78,7 @@ export const sakuraDuskTheme: DashboardTheme = {
     midground: { hex: "#f6eefa", alpha: 1 },
     foreground: { hex: "#ffffff", alpha: 0 },
     warmGlow: "rgba(243, 214, 171, 0.24)",
-    noiseOpacity: 0.18,
+    noiseOpacity: 0,
   },
   typography: {
     ...DEFAULT_TYPOGRAPHY,
@@ -129,10 +129,10 @@ export const sakuraDayTheme: DashboardTheme = {
 export const monoTheme: DashboardTheme = {
   name: "mono",
   label: "Mono",
-  description: "Clean grayscale — minimal and focused",
+  description: "Clean grayscale, minimal and focused",
   palette: {
     ...webPresetFromShared(THEME_PRESET_PALETTES.mono),
-    noiseOpacity: 0.6,
+    noiseOpacity: 0,
   },
   typography: {
     ...DEFAULT_TYPOGRAPHY,

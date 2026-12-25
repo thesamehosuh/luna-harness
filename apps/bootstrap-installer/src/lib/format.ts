@@ -33,3 +33,17 @@ export function formatElapsed(ms: number): string {
 
   return `${h}:${String(m - h * 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
+
+// Remaining download time scaled into seconds, minutes, or hours.
+export function formatEta(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds))
+
+  if (s < 60) {return `${s}s`}
+  const m = Math.ceil(s / 60)
+
+  if (m < 60) {return `${m} min`}
+  const h = Math.floor(m / 60)
+  const remM = m - h * 60
+
+  return remM > 0 ? `${h}h ${remM} min` : `${h}h`
+}

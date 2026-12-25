@@ -352,14 +352,14 @@ html[dir="rtl"] {
 .control-tab.is-active { background: color-mix(in srgb, var(--color-primary) 13%, transparent); color: var(--color-primary); }
 .control-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
 .control-section { border: 1px solid var(--color-border); border-radius: var(--radius-panel); padding: 24px; background: var(--color-card); }
-.control-icon { display: inline-flex; align-items: center; justify-content: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 14px; background: color-mix(in srgb, var(--color-primary) 11%, transparent); color: var(--color-primary); }
+.control-icon { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--color-primary); }
 .model-choice { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-control); padding: 18px; background: var(--background-base); cursor: pointer; }
-.model-choice:hover { border-color: var(--color-primary); }
+.model-choice:hover { border-color: color-mix(in srgb, var(--midground-base) 28%, transparent); }
 .control-link { display: flex; gap: 14px; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-panel); text-decoration: none; background: var(--color-card); }
 .control-link:hover { border-color: color-mix(in srgb, var(--color-primary) 50%, var(--color-border)); background: var(--color-accent); }
 .control-note { padding: 8px 6px 12px; }
-.control-search:focus-within { outline: 2px solid var(--color-ring); outline-offset: 3px; }
-.control-search input:focus-visible { outline: none; }
+.control-search:focus-within { outline: none; }
+.control-search input:focus-visible, input[type="search"]:focus-visible { outline: none; }
 .route-skeleton { min-height: 220px; border: 1px solid var(--color-border); border-radius: var(--radius-panel); background: var(--color-card); }
 .luna-chat { width: 100%; max-width: 1120px; margin-inline: auto; background: var(--chat-background, var(--color-background)); border-radius: var(--radius-panel); padding: 16px 22px; }
 .chat-heading { display: flex; align-items: center; gap: 12px; padding: 0 0 12px; }
@@ -463,8 +463,10 @@ button.text-display:focus-visible {
 /* Small, consistent interaction feedback without moving the page canvas. */
 .control-tab, .control-link, .model-choice, .sidebar-more > summary { transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out; }
 .sidebar-more > summary:hover { color: var(--midground); background: var(--color-accent); }
-.model-choice:hover { background: var(--color-accent); border-color: var(--color-primary); }
-button:focus-visible, summary:focus-visible, .control-link:focus-visible, .control-tab:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.model-choice:hover { background: var(--color-accent); border-color: color-mix(in srgb, var(--midground-base) 28%, transparent); }
+.model-choice:focus-visible { border-color: var(--color-primary); outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.control-tab:focus:not(:focus-visible), [role="tab"]:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+button:focus-visible, summary:focus-visible, .control-link:focus-visible, .control-tab:focus-visible, [role="tab"]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 
 /* xterm's scroll container has its own opaque default canvas. Keep every
    terminal layer on the selected chat background, including the left gutter. */
@@ -514,7 +516,8 @@ button:focus-visible, summary:focus-visible, .control-link:focus-visible, .contr
 /* Portalled menus inherit the theme and stay inside the viewport. */
 .luna-select-trigger { display: inline-flex; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.6rem; width: 100%; padding: .55rem .8rem; border: 1px solid var(--color-input); border-radius: var(--radius-control); background: var(--color-background); color: var(--color-foreground); text-align: left; font-size: .875rem; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
 .luna-select-trigger > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.luna-select-trigger:hover, .luna-select-trigger[data-state=open] { border-color: var(--color-primary); }
+.luna-select-trigger:hover { border-color: color-mix(in srgb, var(--midground-base) 28%, transparent); }
+.luna-select-trigger[data-state=open] { border-color: var(--color-primary); }
 .luna-select-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .luna-select-trigger:disabled { cursor: not-allowed; opacity: .5; }
 .luna-select-menu { z-index: 100; min-width: var(--radix-select-trigger-width); max-width: calc(100vw - 24px); max-height: min(20rem, var(--radix-select-content-available-height)); overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-card); color: var(--color-foreground); box-shadow: 0 12px 32px #0004; }

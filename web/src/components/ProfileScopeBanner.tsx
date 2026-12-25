@@ -19,7 +19,7 @@ export function ProfileScopeBanner() {
       <span>
         {(
           t.app.managingProfileBanner ??
-          "Managing profile “{name}” — config, keys, skills, MCPs, model, and new chats apply to that profile."
+          "Managing profile “{name}”: config, keys, skills, MCPs, model, and new chats apply to that profile"
         ).replace("{name}", profile)}
       </span>
     </div>
