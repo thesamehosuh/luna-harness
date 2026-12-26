@@ -1,12 +1,12 @@
 <div align="center">
 
 <picture>
-  <img src="assets/luna-hero.svg" alt="Luna — Self-hosted AI companion harness for Telegram groups & DMs" width="960">
+  <img src="assets/luna-hero.svg" alt="Luna: self-hosted AI companion harness for Telegram groups and DMs" width="960">
 </picture>
 
 <br>
 
-**A self-hosted AI companion harness for Telegram groups and DMs — configured entirely through a local dashboard.**
+A self-hosted AI companion harness for Telegram groups and DMs, configured from a local dashboard.
 
 <br>
 
@@ -18,20 +18,18 @@
 
 </div>
 
----
+Luna is the harness; you set up your own companion. Name, persona, voice, wake rules, memory, and model providers (including free models through native OpenCode) are all configured in a local dashboard instead of a terminal or raw YAML files.
 
-Luna is the harness — **every user creates their own companion**. Choose its name, persona, voice, wake behavior, memory, and model providers (including free models via native OpenCode) without touching a terminal or hand-editing YAML.
+In group chats, your companion acts like another person in the room. Replies stay short and privacy-bounded, speakers are identified at the code level, and it stays quiet when it has nothing to add. In your own DM, it switches to a full assistant with approval-gated tools.
 
-In **group chats**, your companion behaves like a member of the room: short, privacy-bounded replies, code-level speaker identity, and judgment about when to stay quiet. In the **owner's DM**, it unlocks full assistant capabilities with approval-gated tools.
+## What Luna includes
 
-## Highlights
-
-- **Sakura Dusk / Day local dashboard** — 27 dedicated views for onboarding, character editing, wake tuning, people, memory, groups, models, and operations. Zero-terminal setup with automatic profile import/export.
-- **Thin Rust / Tauri 2 desktop launcher** — Downloads versioned runtimes with SHA-256 verification, exposes opt-in tray/autostart and companion lifecycle controls, and coexists cleanly with existing Hermes installations.
-- **Transport-ID identity & bounded turn-taking (`luna-room`)** — Speaker identity derives strictly from transport IDs, never display names or model text. Group replies stay bounded, topic-scoped, and privacy-redacted in code; dynamic context rides an ephemeral sidecar to preserve the prompt cache.
-- **Managed local Honcho memory (`luna-memory`)** — Guided Docker/Compose setup with a bundled offline int8 ONNX multilingual embedding model (384-dim MiniLM, zero API key required) plus a standalone `PEOPLE.md` directory that works even without Honcho.
-- **Silence-first ambient wakes (`luna-ambient`)** — A deterministic threshold cascade over typed System One judgments (`jev`) with configurable cooldowns, dry-run defaults, and an offline replay harness backed by stored verdicts.
-- **Security & contract-test discipline** — 83 Python test files and 75 TypeScript test files, AST/symbol contract gates protecting the vendored engine boundary, dependency auditing, gitleaks history scanning, and attested release builds.
+- A 27-view local dashboard (`web/`) with Sakura Dusk, Day, and Mono themes covering onboarding, character editing, wake tuning, people, memory, groups, models, and daily operations, with profile import and export built in.
+- A thin Rust and Tauri 2 desktop launcher (`apps/bootstrap-installer/`) that downloads versioned runtime archives, verifies their SHA-256 hashes, handles companion lifecycle controls plus opt-in tray and autostart, and leaves existing Hermes installs alone.
+- Code-enforced room behavior (`luna-room`) where speaker identity comes from transport IDs, so display names or chat text cannot spoof another member. Group replies stay short, on-topic, and redacted in code, while per-turn context goes through an ephemeral sidecar to keep the prompt cache intact.
+- Local Honcho memory (`luna-memory`) with guided Docker/Compose setup and a bundled offline int8 ONNX multilingual embedding model (384-dim MiniLM, no API key needed), alongside a standalone `PEOPLE.md` directory that works without Honcho.
+- Silence-first ambient wakes (`luna-ambient`) built as a deterministic threshold cascade over typed System One judgments (`jev`), with configurable cooldowns, dry-run defaults, and an offline replay harness backed by stored verdicts.
+- 83 Python test files and 75 TypeScript test files, including AST and symbol contract gates around the vendored engine boundary. CI runs dependency audits, gitleaks history scans, and attested release builds.
 
 ## Architecture
 
@@ -53,47 +51,47 @@ flowchart LR
     M --> E["Bundled ONNX Embeddings<br/>(int8 multilingual MiniLM)"]
 ```
 
-## Quick Install
+## Install
 
-1. Download your platform's launcher from [GitHub Releases](https://github.com/thesamehosuh/luna-harness/releases).
+1. Download the launcher for your platform from [GitHub Releases](https://github.com/thesamehosuh/luna-harness/releases).
 2. Open Luna and let it fetch and verify the runtime archive.
-3. Complete **Setup** in the dashboard. Telegram, Honcho memory, and ambient wakes are all optional.
+3. Walk through Setup in the dashboard. Telegram, Honcho memory, and ambient wakes are all optional.
 
-> **Platform notes:** On Linux, an AppImage may require **Properties → Permissions → Allow executing as a program**. macOS requires **14 or newer**. macOS and Windows builds are currently **unsigned alpha previews** — see the release notes for tested platforms and limitations.
+> Platform notes: on Linux, an AppImage may need executable permissions (Properties > Permissions > Allow executing as a program). macOS requires version 14 or newer. macOS and Windows builds are unsigned alpha previews; check the release notes for tested platforms and current limits.
 
-- Models, account sign-in, API keys, and appearance live in **Control Center**.
-- Existing installations are preserved. Always run **one gateway per Telegram bot token**.
-- Memory reasoning can follow your companion's configured model; native OpenCode free-model availability depends on upstream providers.
+- Models, account sign-in, API keys, and appearance live in Control Center.
+- Existing installs are left intact. Run only one gateway per Telegram bot token.
+- Memory reasoning can follow your companion's configured model. Free-model availability through native OpenCode depends on upstream providers.
 
-## Original Engineering vs. Vendored Engine
+## Luna vs. the vendored engine
 
-Luna builds on the vendored [Hermes Agent](https://github.com/NousResearch/hermes-agent) `0.21.3` runtime (MIT). Engine files stay flat at the repository root so deliberate upstream re-vendors remain cheap and diffable, with every Luna edit recorded in [`luna/docs/engine-vendor.md`](luna/docs/engine-vendor.md) and gated by `luna/tests/contract/`.
+Luna runs on a vendored copy of [Hermes Agent](https://github.com/NousResearch/hermes-agent) `0.21.3` (MIT). Engine files stay flat at the repo root so upstream re-vendors stay cheap and diffable. Every Luna change to an engine file is listed in [`luna/docs/engine-vendor.md`](luna/docs/engine-vendor.md) and checked by `luna/tests/contract/`.
 
-| Original Luna Engineering | Vendored Engine (`hermes-agent` 0.21.3) |
+| Luna | Vendored engine (`hermes-agent` 0.21.3) |
 | --- | --- |
-| **`luna/` product overlay** — `luna-room`, `luna-memory`, `luna-ambient`, `luna-logger`, `luna_core`, config templates, example persona, Honcho stack, and deployment scripts | **Core agent runtime** — `agent/`, `gateway/`, `tools/`, `cron/`, `providers/`, `native/`, and core CLI wiring |
-| **`web/` Sakura dashboard** — 27-view React SPA, Sakura Dusk/Day/Mono theme system, onboarding wizard, character creator, wake tuning, people & memory editors, and in-app Help | **Server & CLI scaffolding** — `hermes_cli/`, `tui_gateway/`, base REST routers extended by Luna's routers and schema contributions |
-| **`apps/bootstrap-installer/`** — Thin Rust/Tauri 2 desktop launcher with SHA-256 verified runtime installs, single-instance locking, tray/autostart, and lifetime leases | **Base Tauri shell heritage** — Adapted to download immutable Luna runtime archives instead of cloning a source checkout |
-| **Verification suites** — 83 Python tests (unit, component, contract, replay) and 75 TypeScript tests, prompt-cache & brand-gate contracts, and offline replay tools | **Vendored upstream attribution** — Preserved verbatim in [`NOTICE`](NOTICE) and tracked against base pin `59f9ff8dbc` |
+| `luna/` product overlay: `luna-room`, `luna-memory`, `luna-ambient`, `luna-logger`, `luna_core`, config templates, example persona, Honcho stack, and deploy scripts | Core agent runtime: `agent/`, `gateway/`, `tools/`, `cron/`, `providers/`, `native/`, and core CLI wiring |
+| `web/` Sakura dashboard: 27-view React SPA, Sakura Dusk/Day/Mono themes, onboarding, character creator, wake tuning, people and memory editors, and in-app Help | Server and CLI scaffolding: `hermes_cli/`, `tui_gateway/`, and base REST routers extended by Luna's routers and schema |
+| `apps/bootstrap-installer/`: thin Rust/Tauri 2 desktop launcher with SHA-256 verified runtime installs, single-instance locking, tray/autostart, and lifetime leases | Base Tauri shell, adapted to download immutable Luna runtime archives instead of cloning a source checkout |
+| Verification suites: 83 Python test files (unit, component, contract, replay) and 75 TypeScript test files, prompt-cache and brand-gate contracts, and offline replay tools | Upstream attribution kept verbatim in [`NOTICE`](NOTICE), pinned to base commit `59f9ff8dbc` |
 
-## Development & Docs
+## Development and docs
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup and check commands, [`AGENTS.md`](AGENTS.md) for repository invariants, and [`PRODUCT_PLAN.md`](PRODUCT_PLAN.md) for the roadmap.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for local setup and test commands, [`AGENTS.md`](AGENTS.md) for repo invariants, and [`PRODUCT_PLAN.md`](PRODUCT_PLAN.md) for the roadmap.
 
 | Guide | Covers |
 | --- | --- |
-| [Desktop builds and releases](luna/docs/desktop-release.md) | Release pipeline, runtime ownership, tray/autostart, and signing gates |
-| [Profiles, defaults, and people](luna/docs/profiles-and-people.md) | Portable profile export/import, neutral defaults, and scoped `PEOPLE.md` / group memory |
-| [Native OpenCode engine](luna/docs/opencode-engine.md) | Isolated free-model runtime, authenticated MCP tool bridge, and context contract |
+| [Desktop builds and releases](luna/docs/desktop-release.md) | Release pipeline, runtime ownership, tray and autostart, signing gates |
+| [Profiles, defaults, and people](luna/docs/profiles-and-people.md) | Portable profile export/import, neutral defaults, and scoped `PEOPLE.md` memory |
+| [Native OpenCode engine](luna/docs/opencode-engine.md) | Isolated free-model runtime, authenticated MCP tool bridge, context contract |
 | [Ambient wakes (`jev`)](luna/docs/jev.md) | System One protocol, cascade thresholds, fallback routing, and offline replay |
-| [Testing guide](luna/docs/testing.md) | Test tiers, contract gates, determinism rules, and regression corpus |
+| [Testing guide](luna/docs/testing.md) | Test tiers, contract gates, determinism rules, and the regression corpus |
 | [Engine vendor inventory](luna/docs/engine-vendor.md) | Every Luna edit to vendored engine files (re-vendor checklist) |
-| [Upstream sync](luna/docs/upstream-sync.md) | Pin history and contract-gated re-vendor workflow |
+| [Upstream sync](luna/docs/upstream-sync.md) | Pin history and the contract-gated re-vendor workflow |
 | [Threat model](luna/docs/threat-model.md) | Trust boundaries, fail-closed controls, and operational limits |
 | [Release security gates](luna/docs/security-release-gates.md) | Dependency audits, history scanning, and release acceptance checks |
-| [Release readiness](luna/docs/release-readiness.md) | Verification evidence, migration snapshots, and safe cutover |
+| [Release readiness](luna/docs/release-readiness.md) | Verification evidence, migration snapshots, and cutover checks |
 | [Security policy](SECURITY.md) | Private vulnerability reporting and trust model |
 
-## License & Attribution
+## License and attribution
 
 MIT, with Apache-2.0 portions in the native OpenCode integration. See [`LICENSE`](LICENSE), [`NOTICE`](NOTICE), and [`luna/lib/luna_core/OPENCODE_NOTICES.txt`](luna/lib/luna_core/OPENCODE_NOTICES.txt).
